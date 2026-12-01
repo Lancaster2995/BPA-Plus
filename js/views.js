@@ -445,6 +445,14 @@
         campo('ia_ruc', 'RUC', inp('ia_ruc', d.ruc, { mono: true, attrs: ' inputmode="numeric" maxlength="11"' }), 'Ingresa un RUC de 11 dígitos.') +
         campo('ia_dt', 'Director técnico', inp('ia_dt', d.dt)) +
       '</div></section>' +
+      '<section class="box"><h2 class="box-title">Registro DIGEMID</h2><div class="grid-2">' +
+        campo('ia_registro', 'N° de registro', inp('ia_registro', d.registroDigemid, { mono: true })) +
+        campo('ia_inicio', 'Fecha de inicio', inp('ia_inicio', d.fechaInicio, { attrs: ' type="date"' })) +
+        campo('ia_actividad', 'Actividad', inp('ia_actividad', d.actividad)) +
+        campo('ia_horario', 'Horario de funcionamiento', inp('ia_horario', d.horario)) +
+        campo('ia_representantes', 'Representantes legales (uno por línea)', '<textarea class="inp" id="ia_representantes" rows="3">' + esc(d.representantes || '') + '</textarea>') +
+        campo('ia_grupos', 'Grupos de producto (uno por línea)', '<textarea class="inp" id="ia_grupos" rows="3">' + esc(d.gruposProducto || '') + '</textarea>') +
+      '</div></section>' +
       '<section class="box"><h2 class="box-title">Almacén</h2><div class="grid-2">' +
         campo('ia_direccion', 'Dirección', inp('ia_direccion', d.direccion)) +
         campo('ia_direccion_almacen', 'Dirección del almacén', inp('ia_direccion_almacen', d.direccionAlmacen)) +
@@ -467,6 +475,9 @@
       direccion: form.querySelector('#ia_direccion').value.trim(), direccionAlmacen: form.querySelector('#ia_direccion_almacen').value.trim(),
       areaAlmacen: form.querySelector('#ia_area').value, tipoCuarentena: form.querySelector('#ia_cuarentena').value.trim(),
       dt: form.querySelector('#ia_dt').value.trim(), tipoAlmacenamiento: form.querySelector('#ia_almacenamiento').value,
+      registroDigemid: form.querySelector('#ia_registro').value.trim(), fechaInicio: form.querySelector('#ia_inicio').value,
+      actividad: form.querySelector('#ia_actividad').value.trim(), horario: form.querySelector('#ia_horario').value.trim(),
+      representantes: form.querySelector('#ia_representantes').value.trim(), gruposProducto: form.querySelector('#ia_grupos').value.trim(),
       init: razon.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase()
     });
     store.save('droguerias', obj).then(function () { UI.note('Información del almacén guardada'); })
