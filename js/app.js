@@ -205,10 +205,9 @@
       var nuevos = 0, actualizados = 0, fallidos = 0, ultimoError = '';
       var uploads = drafts.filter(function (d) { return d._file && !d.driveFileId; });
       function saveAll() {
-        var prepareUpload = global.BPAPLUS.drive.prepareUpload || global.BPAPLUS.drive.prepararUpload;
         var canUpload = true, done = 0;
         var progress = UI.note('Guardando 0/' + drafts.length + ' documento(s)…', { duration: 600000 });
-        (uploads.length && prepareUpload ? prepareUpload().catch(function (err) {
+        (uploads.length ? global.BPAPLUS.drive.prepareUpload().catch(function (err) {
           canUpload = false; ultimoError = err && err.message || String(err);
         }) : Promise.resolve()).then(function () { return Promise.all(drafts.map(function (d) {
         var existing = d.existingId ? store.find('documentos', d.existingId) : null;
@@ -235,7 +234,6 @@
       })); }).then(function () { progress.remove(); UI.note(nuevos + ' nuevo(s), ' + actualizados + ' actualizado(s)' + (fallidos ? ', ' + fallidos + ' sin archivo: ' + ultimoError : '') + ' en la biblioteca', { duration: fallidos ? 10000 : 4000 }); })
           .catch(function (err) { UI.note('No se pudieron subir los archivos: ' + (err && err.message || err)); });
       }
-      if (uploads.length && !global.BPAPLUS.drive.getClientId()) return global.BPAPLUS.drive.connectPanel(saveAll);
       saveAll();
     }, store.byDg('documentos'));
   }

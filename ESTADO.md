@@ -312,7 +312,7 @@ arranque era una cadena de esperas, cada una detrás de la anterior:
   primera instalación no se recarga.
 - **SW network-first** → *stale-while-revalidate*: los archivos propios salen de la caché y se
   actualizan por detrás. El SW ya no toca otros orígenes (Firestore, Auth, Drive, CDN).
-  El procedimiento de despliegue no cambia: subir `?v=` y `CACHE`; si se olvida `CACHE`, la
+  Al desplegar se sube `CACHE` (desde el 27/11 los scripts no llevan `?v=`); si se olvida `CACHE`, la
   versión nueva llega una apertura más tarde en vez de nunca.
 - **Fuentes con `@import`** en `styles.css`: ni la página ni los scripts arrancaban hasta que
   respondiera Google Fonts. Pasaron a un `<link>` que no bloquea en `index.html` (y en el
@@ -374,7 +374,7 @@ ahora se enfocan con Tab y se abren con Enter.
 ## App móvil (2026-11-03) — `movil-app/` → bpa-db.web.app/movil/
 
 PWA aparte en React + Vite (React 18.3.1, Vite 8.2.0, `vite-plugin-pwa` 1.3.0), hecha a partir del
-boceto aprobado [boceto-movil-bpaplus.html](boceto-movil-bpaplus.html). No es la web en pequeño:
+boceto aprobado `boceto-movil-bpaplus.html` (borrado el 27/11; queda en el historial de git). No es la web en pequeño:
 es el acta REGISTRO_004 en la mano para recorrer el almacén, más el Panorama de la droguería activa
 y la consulta de documentos. Cuatro pantallas: **Panorama** (acta en curso, anillo de cumplimiento,
 «Qué hacer ahora» con «Iniciar acta» y «Realizada»), **Acta** (mapa de las 16 secciones, datos
@@ -404,7 +404,7 @@ y `docsSeccion`). Para verla sin cuenta: `npm run demo` (sin Firebase, datos de 
 IndexedDB, como la web abierta sin `cloud.js`); el build de producción no trae ese modo.
 
 **Publicación:** el código está en `movil-app/` y `npm run build` compila en `movil/`, que Hosting
-sirve como **https://bpa-db.web.app/movil/** (mismo sitio que la web: misma sesión, PIN, caché de
+sirve como **https://bpa-db.web.app/movil/** (mismo sitio que la web: misma sesión, caché de
 Firestore y Client ID de Drive). `movil/` se versiona a propósito: un despliegue de la web hecho
 desde un clon sin compilar sigue publicando la app móvil. `firebase.json` ignora `movil-app/**`,
 redirige `/movil` a `/movil/` (sin la barra las rutas relativas se rompen) y sirve sin caché su

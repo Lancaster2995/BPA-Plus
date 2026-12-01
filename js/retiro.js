@@ -297,12 +297,12 @@
       UI.note('Usá PDF, Word, Excel, JPG, PNG o ZIP de menos de 25 MB.');
       return Promise.resolve(null);
     }
-    var dgId = store().dg().id, fallo = null;
+    var fallo = null;
     UI.note('Subiendo ' + files.length + ' archivo(s) a Google Drive…');
     return Promise.all(files.map(function (f) {
       var nombre = 'RETIRO_' + slug(r.lote) + '_' + slug(key === 'otro' ? f.name.replace(/\.[^.]+$/, '') : label) +
         '.' + f.name.split('.').pop().toLowerCase();
-      return global.BPAPLUS.drive.subirArchivo('droguerias/' + dgId + '/retiros/' + r.id + '/' + key, f, nombre)
+      return global.BPAPLUS.drive.subirArchivo(f, nombre)
         .then(function (meta) { return Object.assign({ doc: key }, meta); })
         .catch(function (e) { fallo = e; return null; });
     })).then(function (metas) {

@@ -83,11 +83,8 @@ la app sigue funcionando sin conexión después del primer acceso.
 - **Cronogramas Excel** — interpreta encabezados y fechas aunque usen nombres
   como tema/curso, frecuencia/periodicidad o área/unidad; permite revisar cada
   capacitación y autoinspección antes de incorporarla.
-- **Cuenta + PIN local** — se inicia sesión con correo y contraseña; después,
-  en la primera apertura de cada dispositivo se crea y confirma
-  un PIN de 4 a 6 dígitos; luego se pide al abrir la app. El PIN (salteado y
-  con hash SHA-256) vive solo en este dispositivo. Se cambia desde la barra
-  lateral. “Cerrar sesión” cierra también la cuenta Firebase.
+- **Cuenta** — se inicia sesión con correo y contraseña y Firebase la recuerda
+  en el equipo, sin PIN. “Cerrar sesión” la cierra.
 - **Tema claro / oscuro**, atajos de teclado, deshacer al eliminar.
 
 ## Cómo usarla
@@ -134,8 +131,7 @@ problema porque por dentro sigue siendo Chrome real.
    ventana.
 
 Abrir el enlace no expone los datos: cada usuario solo puede leer y escribir
-su espacio, según las reglas de Firestore. El PIN agrega una segunda barrera
-local en cada dispositivo.
+su espacio, según las reglas de Firestore.
 
 ## Conectar Google Drive
 

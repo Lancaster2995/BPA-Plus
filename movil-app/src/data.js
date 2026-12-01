@@ -2,7 +2,7 @@
 // Estados, puntaje, hallazgos y checklist siguen en ../js/domain.js (window.BPAPLUS.domain).
 
 const GUION = /^\s*[-–—]\s*/;
-export const clave = (sec, i) => sec.seccion + "::" + i;
+export const clave = (sec, i) => window.BPAPLUS.domain.clave(sec, i); // la misma que la web
 
 // «ALMACÉN — ÁREA DE CUARENTENA/APROBADOS/ALMACENAMIENTO» → «Área de cuarentena / aprobados / almacenamiento»
 export function nombreCorto(seccion) {

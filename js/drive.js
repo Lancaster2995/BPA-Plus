@@ -44,20 +44,9 @@
     });
   }
 
-  function validClientId(id) { return /\.apps\.googleusercontent\.com$/i.test(String(id || '').trim()); }
-  /* Clave nueva a propósito: el Client ID propio de BPA Plus que quedó guardado con la clave
-     anterior ya no sirve (con drive.file no vería lo de Sentinel), así que se pide el de Sentinel. */
-  var CLAVE_CLIENT_ID = 'bpa-plus-sentinel-client-id';
   /* El Client ID de Sentinel es público (va en la página) y es el mismo en todas las apps
-     (DataBase, Cosing): va por defecto para no pedirlo en cada navegador. */
-  var SENTINEL_CLIENT_ID = '161641607766-vv5th22dmp45t78tlo7e7drtmr85p85j.apps.googleusercontent.com';
-  function getClientId() {
-    try {
-      var id = localStorage.getItem(CLAVE_CLIENT_ID) || '';
-      return validClientId(id) ? id : SENTINEL_CLIENT_ID;
-    } catch (e) { return SENTINEL_CLIENT_ID; }
-  }
-  function setClientId(id) { try { localStorage.setItem(CLAVE_CLIENT_ID, id); } catch (e) {} }
+     (DataBase, Cosing). */
+  var CLIENT_ID = '161641607766-vv5th22dmp45t78tlo7e7drtmr85p85j.apps.googleusercontent.com';
 
   function isConnected() { return !!state.token && Date.now() < state.expiresAt; }
 
@@ -65,15 +54,6 @@
      venció a mitad de un flujo (p. ej. al volver del selector de archivos, que gasta el clic),
      se pide un clic propio en vez de dejar que la ventana se bloquee. Un solo pedido a la vez. */
   function ensureAuth() {
-    var clientId = getClientId();
-    /* El Client ID vive en el localStorage de cada navegador: en otra PC no está. Se pide
-       acá, para cualquier llamada a Drive, en vez de fallar con un error crudo. Un panel a la vez. */
-    if (!clientId) {
-      if (!state.panel) state.panel = new Promise(function (resolve, reject) {
-        connectPanel(function () { resolve(state.token); }, reject);
-      }).finally(function () { state.panel = null; });
-      return state.panel;
-    }
     if (isConnected()) return Promise.resolve(state.token);
     if (state.pending) return state.pending;
     state.pending = loadScript(GIS_SRC).then(function () {
@@ -87,7 +67,7 @@
             client.requestAccessToken({ prompt: '' });
           };
           var client = google.accounts.oauth2.initTokenClient({
-            client_id: clientId, scope: SCOPE, login_hint: state.email || undefined,
+            client_id: CLIENT_ID, scope: SCOPE, login_hint: state.email || undefined,
             callback: function (resp) {
               clearTimeout(popupTimer);
               if (resp.error) { reject(new Error(resp.error)); return; }
@@ -382,8 +362,9 @@
   /* Bordes sin \b: el _ es carácter de palabra y standardName pega el código con _ al resto. */
   var CODIGO_CONOCIDO = /(?<![A-Za-z0-9])(POE|REGISTRO|FORMATO|FOR|MANUAL|INSTRUCTIVO|INS)(?:[\s._-]+([A-Z]{2,8}))?[\s._-]+0*(\d{1,4})(?![A-Za-z0-9])/i;
   /* Cualquier otra sigla, en mayúsculas y unida con - o _: «Manual de usuario 2019»,
-     «COVID-19» o «DS-014-2011» no pasan por códigos. */
-  var CODIGO_LIBRE = /(?<![A-Za-z0-9])([A-Z]{2,12}((?:[-_][A-Z]{2,12}){0,3}))[-_](\d{1,4})(?![A-Za-z0-9]|-\d)/g;
+     «COVID-19» o «DS-014-2011» no pasan por códigos. Una sola letra vale si le sigue otra
+     sigla, como en isStandardCode: «F-ALM-002» es F-ALM-002, no ALM-002. */
+  var CODIGO_LIBRE = /(?<![A-Za-z0-9])((?:[A-Z]{2,12}|[A-Z](?=[-_][A-Z]{2}))((?:[-_][A-Z]{2,12}){0,3}))[-_](\d{1,4})(?![A-Za-z0-9]|-\d)/g;
   function codigoFromName(name) {
     var s = String(name || ''), k = s.match(CODIGO_CONOCIDO);
     var libre = Array.from(s.matchAll(CODIGO_LIBRE)).filter(function (m) {
@@ -490,7 +471,7 @@
     required: ['codigo', 'nombre', 'tipo', 'area', 'version']
   };
   var AI_SYSTEM = 'Sos un asistente documental de Buenas Prácticas de Almacenamiento (Perú). ' +
-    'Del texto de un documento devolvés su código (formato TIPO-AREA-NNN, ej. POE-ALM-001; ' +
+    'Del texto de un documento devolvés su código tal como está escrito (siglas y número separados por guiones; ' +
     'cadena vacía si no aparece), su título, su tipo, el área responsable y el número de versión. ' +
     'Nunca inventes un código que no esté en el texto.';
 
@@ -526,7 +507,9 @@
       '\n\n' + String(text).slice(0, 3000);
     return aiAsk(prompt).then(function (out) {
       if (!out) return base;
-      if (!base.codigo && out.codigo && isStandardCode(out.codigo)) { base.codigo = normalizeCode(out.codigo); base._origen = 'ia'; }
+      /* El modelo copia ejemplos: un código que no está escrito en el documento no se toma. */
+      var enTexto = normCodigo(text).indexOf(normCodigo(out.codigo)) >= 0;
+      if (!base.codigo && out.codigo && isStandardCode(out.codigo) && enTexto) { base.codigo = normalizeCode(out.codigo); base._origen = 'ia'; }
       if (out.nombre && (!base.nombre || base._origen === 'ia')) base.nombre = String(out.nombre).slice(0, 120);
       if (base.tipo === 'Otro' && out.tipo) base.tipo = out.tipo;
       if (out.area && base.area === 'Almacén') base.area = String(out.area).trim().slice(0, 60);
@@ -612,15 +595,16 @@
       }).then(function (id) { folderId = id; return id; });
   }
 
-  function driveRequest(run, label, attempt) {
+  /* `sesion`: un 404 también se reintenta (la sesión de subida venció; `run` abre otra). */
+  function driveRequest(run, label, sesion, attempt) {
     attempt = attempt || 0;
     return run().then(function (res) {
       if (res.ok) return res;
       return res.text().then(function (body) {
-        var retryable = res.status === 429 || res.status >= 500 || /(?:user)?rateLimitExceeded|backendError/i.test(body);
+        var retryable = (sesion && res.status === 404) || res.status === 429 || res.status >= 500 || /(?:user)?rateLimitExceeded|backendError/i.test(body);
         if (retryable && attempt < 4) {
           return new Promise(function (resolve) { setTimeout(resolve, Math.pow(2, attempt) * 1000 + Math.random() * 500); })
-            .then(function () { return driveRequest(run, label, attempt + 1); });
+            .then(function () { return driveRequest(run, label, sesion, attempt + 1); });
         }
         var message = body;
         try { message = JSON.parse(body).error.message || body; } catch (e) {}
@@ -629,10 +613,11 @@
     });
   }
 
-  /* Resumable en un solo PUT. `uploadType=multipart` corta en 5 MB y acá se admiten 25. */
+  /* Resumable en un solo PUT. `uploadType=multipart` corta en 5 MB y acá se admiten 25.
+     Si el PUT falla, el reintento abre una sesión nueva. */
   function driveUpload(file, name) {
     var contentType = mimeFromFile(file) || 'application/octet-stream';
-    function attemptUpload(attempt) {
+    return driveRequest(function () {
       return appFolder().then(function (parent) {
         return ensureAuth().then(function (token) {
           return driveRequest(function () { return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
@@ -650,21 +635,8 @@
         var headers = { 'Content-Type': contentType };
         if (file.size) headers['Content-Range'] = 'bytes 0-' + (file.size - 1) + '/' + file.size;
         return fetch(session, { method: 'PUT', headers: headers, body: file });
-      }).then(function (res) {
-        if (res.ok) return res.json();
-        return res.text().then(function (body) {
-          var retryable = res.status === 404 || res.status === 429 || res.status >= 500 || /(?:user)?rateLimitExceeded|backendError/i.test(body);
-          if (retryable && attempt < 4) {
-            return new Promise(function (resolve) { setTimeout(resolve, Math.pow(2, attempt) * 1000 + Math.random() * 500); })
-              .then(function () { return attemptUpload(attempt + 1); });
-          }
-          var message = body;
-          try { message = JSON.parse(body).error.message || body; } catch (e) {}
-          throw new Error('No se pudo subir el archivo (' + res.status + '): ' + String(message || 'error de Google Drive').slice(0, 180));
-        });
       });
-    }
-    return attemptUpload(0).then(function (f) {
+    }, 'No se pudo subir el archivo', true).then(function (res) { return res.json(); }).then(function (f) {
       return {
         driveId: f.id, name: name || file.name, originalName: file.name,
         size: file.size, contentType: contentType, uploadedAt: Date.now(),
@@ -674,7 +646,7 @@
   }
 
   /* Único punto de subida. Drive guarda plano dentro de la carpeta de la app. */
-  function subirArchivo(relative, file, name) {
+  function subirArchivo(file, name) {
     /* ponytail: una cola por pestaña; separar por cuenta solo si se permiten sesiones simultáneas. */
     var job = uploadQueue.catch(function () {}).then(function () {
       return driveUpload(file, name || file.name);
@@ -683,17 +655,15 @@
     return job;
   }
   /* Todo el mundo sube por el export, incluidos storeFile y storeMaterial acá abajo:
-     así hay un solo punto que sustituir —lo hace formatos.js y lo hace el harness— en
-     vez de una copia interna que se escapa. */
-  function subir(relative, file, name) { return global.BPAPLUS.drive.subirArchivo(relative, file, name); }
+     así hay un solo punto que sustituir —lo hace el harness— en vez de una copia
+     interna que se escapa. */
+  function subir(file, name) { return global.BPAPLUS.drive.subirArchivo(file, name); }
 
   function storeFile(dgId, doc, file, role, version) {
     role = role || (doc.tipo === 'Formato' ? 'plantilla' : 'controlado');
     version = +version || +doc.version || 1;
     var name = standardName(doc, file, role, version);
-    var folder = role === 'registro' ? 'registros' : 'versiones';
-    var relative = 'droguerias/' + dgId + '/documentos/' + doc.id + '/' + folder + '/' + Date.now() + '_' + name;
-    return subir(relative, file, name).then(function (meta) {
+    return subir(file, name).then(function (meta) {
       if (role === 'registro') {
         return Object.assign({}, doc, {
           role: doc.file ? (doc.role || 'plantilla') : 'plantilla',
@@ -710,6 +680,43 @@
   /* Un documento puede tener varios archivos: `file` es el principal (el vigente, el que
      versiona) y `anexos` el resto. Todo lo que ya lee `d.file` sigue funcionando igual. */
   function archivos(doc) { return doc ? [doc.file].concat(doc.anexos || []).filter(Boolean) : []; }
+
+  /* El nombre en Drive empieza con el código de la ficha (standardName). Si la ficha cambia de
+     código o de nombre, sus archivos se renombran: si no, quedan con un código que ya no es el
+     suyo. Solo se tocan los que siguen ese patrón; un original del cliente se deja como está. */
+  function nombreNuevo(doc, f, versionado) {
+    var m = String(f.name || '').match(/^([A-Z0-9]+(?:-[A-Z0-9]+)*)_(.+?)(?:_V(\d{2,}))?(\.[A-Za-z0-9]{1,5})$/);
+    if (!m || !isStandardCode(m[1])) return f.name;
+    if (versionado && m[3]) return standardName(doc, f, 'controlado', +m[3]);
+    return normalizeCode(doc.codigo) + '_' + m[2] + (m[3] ? '_V' + m[3] : '') + m[4];
+  }
+  function renombrarArchivos(doc) {
+    var listas = ['file', 'history', 'anexos', 'records'], out = Object.assign({}, doc), cambios = [];
+    listas.forEach(function (k) {
+      if (!doc[k]) return;
+      var lista = [].concat(doc[k]).map(function (f) {
+        var name = f && f.driveId ? nombreNuevo(doc, f, k === 'file' || k === 'history') : '';
+        if (!name || name === f.name) return f;
+        var g = Object.assign({}, f, { name: name }); cambios.push({ antes: f.name, g: g }); return g;
+      });
+      out[k] = k === 'file' ? lista[0] : lista;
+    });
+    var r = { doc: out, renombrados: 0, fallidos: 0, error: '' };
+    if (!cambios.length) return Promise.resolve(r);
+    function fallo(c, err) { c.g.name = c.antes; r.fallidos++; r.error = err && err.message || String(err); }
+    return ensureAuth().then(function (token) {
+      return cambios.reduce(function (p, c) {
+        return p.then(function () {
+          return driveRequest(function () {
+            return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(c.g.driveId) + '?fields=id', {
+              method: 'PATCH', body: JSON.stringify({ name: c.g.name }),
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8' }
+            });
+          }, 'No se pudo renombrar ' + c.antes).then(function () { r.renombrados++; }, function (err) { fallo(c, err); });
+        });
+      }, Promise.resolve());
+    }, function (err) { cambios.forEach(function (c) { fallo(c, err); }); }).then(function () { return r; });
+  }
   function sinArchivo(doc, index) {
     var resto = archivos(doc).filter(function (_, i) { return i !== index; });
     return Object.assign({}, doc, { file: resto[0] || null, anexos: resto.slice(1) });
@@ -717,7 +724,7 @@
   function storeAnexo(dgId, doc, file) {
     var ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
     var name = normalizeCode(doc.codigo) + '_' + safePart(file.name.replace(/\.[^.]+$/, '')) + '.' + ext;
-    return subir('droguerias/' + dgId + '/documentos/' + doc.id + '/anexos/' + Date.now() + '_' + name, file, name)
+    return subir(file, name)
       .then(function (meta) { return Object.assign({}, doc, { anexos: (doc.anexos || []).concat(meta) }); });
   }
   /* Varios archivos de una vez, uno tras otro. Los registros se apilan como siempre; si no,
@@ -735,13 +742,8 @@
       });
     }, Promise.resolve()).then(function () { return out; });
   }
-  /* Material de una capacitación (presentación, manual, lo que se usó para dictarla).
-     Misma convención de rutas privadas que los documentos. */
-  function storeMaterial(dgId, capId, file) {
-    var relative = 'droguerias/' + dgId + '/capacitaciones/' + capId + '/' + Date.now() + '_' + safePart(file.name) + '.' +
-      ((file.name.split('.').pop() || 'pdf').toLowerCase());
-    return subir(relative, file, file.name);
-  }
+  /* Material de una capacitación (presentación, manual, lo que se usó para dictarla). */
+  function storeMaterial(dgId, capId, file) { return subir(file, file.name); }
   /* Texto de un archivo ya guardado en la nube. Reusa los lectores del escaneo
      de documentos. El .pptx no tiene lector: devuelve '' y la evaluación se
      genera solo con el tema. */
@@ -822,7 +824,6 @@
         if (i && ws['!rows'] && ws['!rows'][start]) ws['!rows'][start + i] = Object.assign({}, ws['!rows'][start]);
       });
     }
-    function cloneSheet(ws) { return JSON.parse(JSON.stringify(ws)); }
     function sheetName(name, index) {
       return String(name || ('Participante ' + (index + 1))).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31) || ('Participante ' + (index + 1));
     }
@@ -854,7 +855,7 @@
         documentos.forEach(function (doc, i) {
           var name = sheetName(doc.nombreHoja, i), unique = name;
           while (wb.Sheets[unique]) unique = name.slice(0, 28) + '-' + (i + 1);
-          wb.SheetNames.push(unique); wb.Sheets[unique] = cloneSheet(base); fill(wb.Sheets[unique], doc);
+          wb.SheetNames.push(unique); wb.Sheets[unique] = structuredClone(base); fill(wb.Sheets[unique], doc);
         });
       } else fill(base, documentos[0] || { valores: {}, filas: [] });
       var blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellStyles: true })], {
@@ -1123,7 +1124,6 @@
   }
   function deleteStored(meta) {
     if (!meta || !meta.driveId) return Promise.resolve();
-    if (!getClientId()) return Promise.reject(new Error('Conectá Google Drive para eliminar el archivo.'));
     return ensureAuth().then(function (token) {
       return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(meta.driveId), {
         method: 'DELETE', headers: { Authorization: 'Bearer ' + token }
@@ -1169,31 +1169,6 @@
         };
       }
     });
-  }
-
-  /* ------------------------------ Panel de conexión ------------------------------ */
-  function connectPanel(onConnected, onCancelled) {
-    var clientId = getClientId(), connected = false;
-    var m = UI.dialog({
-      title: 'Conectar Google Drive',
-      body:
-        '<p class="dialog-note">La app se conecta directo a tu cuenta de Google desde el navegador — no hay servidor propio de por medio. Usá el Client ID de Sentinel (lo ves en sus Ajustes): todas las apps comparten el mismo y así BPA Plus ve las carpetas que Sentinel prepara.</p>' +
-        '<div class="field"><label for="dr_cid">Client ID de Sentinel</label><input class="inp mono" id="dr_cid" value="' + UI.esc(clientId) + '" placeholder="xxxxx.apps.googleusercontent.com"></div>',
-      footer: '<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="dr_connect">Conectar</button>',
-      onMount: function (root) {
-        root.querySelector('#dr_connect').onclick = function () {
-          var v = root.querySelector('#dr_cid').value.trim();
-          if (!v) return;
-          if (!validClientId(v)) { UI.note('El Client ID debe terminar en .apps.googleusercontent.com'); return; }
-          setClientId(v);
-          var btn = root.querySelector('#dr_connect'); btn.disabled = true; btn.textContent = 'Conectando…';
-          ensureAuth().then(function () { connected = true; m.close(); UI.note('Google Drive conectado'); if (onConnected) onConnected(); })
-            .catch(function (e) { btn.disabled = false; btn.textContent = 'Conectar'; UI.note('No se pudo conectar: ' + (e && e.message || e)); });
-        };
-      },
-      onClose: function () { if (!connected && onCancelled) onCancelled(new Error('Conexión con Google Drive cancelada.')); }
-    });
-    return m;
   }
 
   function withAuth(run) {
@@ -1354,7 +1329,7 @@
 
   /* Por qué una ficha necesita ojo humano. Cadena vacía = lista para guardar. */
   function revisionPendiente(d) {
-    if (!isStandardCode(d.codigo)) return 'Sin código — escribilo como figura en el documento (ej. POE-ALM-001).';
+    if (!isStandardCode(d.codigo)) return 'Sin código — escribilo como figura en el documento. Si no tiene, asignale uno que no use otro documento.';
     if (d._origen === 'texto' && d._nuevas && d._nuevas.length) return 'Código leído dentro del documento, con siglas que no se conocen — confirmá que sea el suyo.';
     if (!String(d.nombre || '').trim()) return 'Sin nombre — escribilo.';
     if (d._ia) return 'Completado por el modelo local del navegador — confirmá los datos.';
@@ -1411,7 +1386,7 @@
           (aviso ? '<div class="rv-aviso">' + UI.esc(aviso) + '</div>' : '') +
           '<div class="rv-origen">' + UI.esc(d._fileName || '') + ' — ' + UI.esc(procedencia(d)) + '</div>' +
           '<div class="grid-2">' +
-            '<div class="field"><label>Código</label><input class="inp mono rv-codigo" value="' + UI.esc(d.codigo) + '" placeholder="POE-ALM-001"></div>' +
+            '<div class="field"><label>Código</label><input class="inp mono rv-codigo" value="' + UI.esc(d.codigo) + '" placeholder="Siglas y número"></div>' +
             '<div class="field"><label>Tipo</label><select class="inp rv-tipo">' +
               opciones(TYPES, 'tipo', d.tipo).map(function (t) { return '<option' + (t === d.tipo ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>' +
           '</div>' +
@@ -1463,12 +1438,21 @@
           if (b) { e.preventDefault(); b.closest('.rv-card').remove(); recount(); }
         });
         save.onclick = function () {
-          var invalid = null;
+          var invalid = null, motivo = '', vistos = {};
+          function marcar(r, texto) { if (!invalid) { invalid = r; motivo = texto; } return null; }
           var results = Array.prototype.map.call(root.querySelectorAll('.rv-card'), function (r) {
             var d = drafts[+r.dataset.i];
             var vNum = parseInt(r.querySelector('.rv-version').value.trim(), 10);
             var code = normalizeCode(r.querySelector('.rv-codigo').value);
-            if (!isStandardCode(code)) { invalid = invalid || r; return null; }
+            if (!isStandardCode(code)) return marcar(r, 'Falta el código: siglas y número, como figura en el documento.');
+            /* Un código es de un solo documento: repetirlo es cómo 19 formatos terminaron con el del
+               ejemplo. Los formatos llenados sí llevan el código de su plantilla. */
+            if (r.querySelector('.rv-role').value !== 'registro') {
+              var otro = existingByCode[normCodigo(code)];
+              if (vistos[code]) return marcar(r, code + ' está dos veces en el lote. Cada documento lleva su propio código; si es el mismo, quitá uno.');
+              if (otro && otro.id !== r.dataset.existing) return marcar(r, code + ' ya es el código de «' + otro.nombre + '». Cada documento lleva el suyo.');
+              vistos[code] = true;
+            }
             return Object.assign({}, d, {
               codigo: code,
               nombre: r.querySelector('.rv-nombre').value.trim() || d.nombre,
@@ -1485,7 +1469,7 @@
             invalid.open = true;
             if (invalid.scrollIntoView) invalid.scrollIntoView({ block: 'center' });
             invalid.querySelector('.rv-codigo').focus();
-            UI.note('Falta el código: siglas y número, como figura en el documento (ej. POE-ALM-001).');
+            UI.note(motivo, { duration: 8000 });
             return;
           }
           m.close();
@@ -1647,18 +1631,16 @@
 
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.drive = {
-    isConnected: isConnected, getClientId: getClientId, setClientId: setClientId,
-    connectPanel: connectPanel, importPanel: importPanel, reviewPanel: reviewPanel, cronogramaPanel: cronogramaPanel,
-    analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma, analizarArchivo: analizarArchivo,
+    importPanel: importPanel, reviewPanel: reviewPanel, cronogramaPanel: cronogramaPanel,
+    analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma,
     codigoFromName: codigoFromName, normalizeCode: normalizeCode, isStandardCode: isStandardCode,
     SIGLAS_BASE: SIGLAS_BASE, siglasDe: siglasDe, leerCodigo: leerCodigo, significado: significado, opciones: opciones, siglasPanel: siglasPanel,
     standardName: standardName, tipoFromName: tipoFromName, localFiles: localFiles, leerFormato: leerFormato,
-    prepareUpload: appFolder, prepararUpload: appFolder, subirArchivo: subirArchivo, storeFile: storeFile, storeMaterial: storeMaterial,
-    storeFiles: storeFiles, archivos: archivos, sinArchivo: sinArchivo,
-    textoDeArchivo: textoDeArchivo, materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
-    exportarFormato: exportarFormato, exportarFormatoXlsx: exportarFormatoXlsx, exportarFormatoDocx: exportarFormatoDocx,
-    camposRequeridos: camposRequeridos,
+    prepareUpload: appFolder, subirArchivo: subirArchivo, storeFile: storeFile, storeMaterial: storeMaterial,
+    storeFiles: storeFiles, archivos: archivos, sinArchivo: sinArchivo, renombrarArchivos: renombrarArchivos,
+    materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
+    exportarFormato: exportarFormato, camposRequeridos: camposRequeridos,
     deleteStored: deleteStored, filePanel: filePanel,
-    linkPanel: linkPanel, extractIdFromUrl: extractIdFromUrl, carpetasSentinel: carpetasSentinel
+    linkPanel: linkPanel, carpetasSentinel: carpetasSentinel
   };
 })(window);

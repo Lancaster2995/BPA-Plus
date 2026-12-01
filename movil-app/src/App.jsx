@@ -784,16 +784,8 @@ function HojaAlertas({ dg, setDg, alertas }) {
 }
 
 /* =============================== Acceso =============================== */
-function mensaje(err) {
-  const c = (err && err.code) || "";
-  if (/invalid-credential|wrong-password|user-not-found/.test(c)) return "Correo o contraseña incorrectos.";
-  if (/network-request-failed/.test(c)) return "Sin conexión. Conéctate para iniciar sesión por primera vez.";
-  if (/too-many-requests/.test(c)) return "Demasiados intentos. Espera un momento y vuelve a probar.";
-  if (/invalid-email/.test(c)) return "Escribe un correo válido.";
-  return (err && err.message) || "No se pudo iniciar sesión.";
-}
-
 function Login() {
+  const mensaje = Cloud.authMessage;
   const [email, setEmail] = useState(""), [clave, setClave] = useState("");
   const [msg, setMsg] = useState(""), [ok, setOk] = useState(false), [ocupado, setOcupado] = useState(false);
   const entrar = (e) => {

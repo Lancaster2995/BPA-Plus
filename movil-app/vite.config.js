@@ -2,10 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-// BPA Plus móvil (boceto aprobado el 2026-11-02, ../boceto-movil-bpaplus.html).
-// Importa tal cual los scripts de ../js (domain.js, cloud.js, lock.js…): por eso el servidor
+// BPA Plus móvil (boceto aprobado el 2026-11-02).
+// Importa tal cual los scripts de ../js (domain.js, cloud.js…): por eso el servidor
 // de desarrollo puede leer la carpeta de arriba. Compila en ../movil, que Firebase Hosting sirve
-// como bpa-db.web.app/movil/ (mismo sitio que la web: misma sesión, PIN y Drive). Base relativa.
+// como bpa-db.web.app/movil/ (mismo sitio que la web: misma sesión y Drive). Base relativa.
 export default defineConfig({
   base: "./",
   server: { fs: { allow: [".."] } },

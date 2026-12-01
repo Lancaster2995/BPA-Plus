@@ -31,7 +31,7 @@
   function itemsHtml(sec, respuestas) {
     respuestas = respuestas || {};
     return sec.items.map(function (it, idx) {
-      var key = sec.seccion + '::' + idx, r = respuestas[key] || {}, cur = r.v, obs = r.obs || '';
+      var key = D.clave(sec, idx), r = respuestas[key] || {}, cur = r.v, obs = r.obs || '';
       var sevBadge = it.severidad ? '<span class="chk-sev ' + it.severidad + '">' + esc(D.SEV_LABEL[it.severidad] || it.severidad) + '</span>' : '';
       return '<div class="chk-item"><div class="chk-text">' + (it.ref ? '<b>' + esc(it.ref) + ')</b> ' : '') + esc(it.texto) + sevBadge + '</div>' +
         '<div class="chk-row"><div class="chk-opts" data-key="' + esc(key) + '">' +
@@ -149,7 +149,7 @@
     var out = [];
     secciones.forEach(function (sec) {
       sec.items.forEach(function (it, idx) {
-        var r = resp[sec.seccion + '::' + idx];
+        var r = resp[D.clave(sec, idx)];
         if (!r || !r.v) return;
         out.push({
           seccion: sec.seccion, texto: (it.ref ? it.ref + ') ' : '') + it.texto,
@@ -169,7 +169,7 @@
 
     var cuerpo = secciones.map(function (sec) {
       var filas = sec.items.map(function (it, idx) {
-        var key = sec.seccion + '::' + idx;
+        var key = D.clave(sec, idx);
         var v = resp[key] && resp[key].v;
         var obs = (resp[key] && resp[key].obs) || '';
         var si = v === 'si' ? '✓' : '', no = v === 'no' ? '✓' : '';
