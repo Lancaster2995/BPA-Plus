@@ -767,6 +767,7 @@
   global.BPAPLUS.retiro = {
     view: view, form: form, panel: panel, documentos: documentos,
     imprimir: imprimir, imprimirTodo: imprimirTodo, ejemplo: ejemplo, nuevo: nuevo,
-    desdeLogistics: desdeLogistics, adjuntar: adjuntar, cargarForm: cargarForm
+    desdeLogistics: desdeLogistics, adjuntar: adjuntar, cargarForm: cargarForm,
+    recuperado: recuperado, distribuida: distribuida
   };
 })(window);

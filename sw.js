@@ -4,7 +4,7 @@
    de la caché y se actualizan por detrás para la próxima apertura. Un despliegue
    cambia CACHE, el SW nuevo precarga todo y recarga las ventanas abiertas.
    ========================================================================== */
-var CACHE = 'bpa-plus-v88';
+var CACHE = 'bpa-plus-v89';
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.json',
   './js/config.js', './js/cloud.js', './js/auth.js', './js/domain.js', './js/db.js', './js/ui.js', './js/formatos.js', './js/actas.js', './js/retiro.js', './js/views.js', './js/drive.js', './js/alerts.js', './js/avisos.js', './js/app.js',

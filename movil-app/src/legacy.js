@@ -8,6 +8,8 @@ import "../../js/ui.js";
 import "../../js/db.js";
 import "../../js/alerts.js";
 import "../../js/avisos.js";
+import "../../js/actas.js"; // membrete de los documentos del retiro
+import "../../js/retiro.js"; // simulacros de retiro: las mismas cifras y documentos que la web
 
 const B = window.BPAPLUS;
 // Modo demo (npm run demo): sin Firebase, como la web abierta sin cloud.js. db.js cae solo en
@@ -19,3 +21,4 @@ export const DB = B.db;
 export const UI = B.ui;
 export const Alerts = B.alerts;
 export const Avisos = B.avisos;
+export const R = B.retiro;

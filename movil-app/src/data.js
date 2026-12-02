@@ -82,7 +82,14 @@ export const urlDrive = (f) => f.driveUrl || (f.driveId ? "https://drive.google.
 // atrás del teléfono las cierra. Los ítems van de 1 en la URL, como se leen.
 export function ruta(hash) {
   const p = String(hash || "").replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  // Listas con ficha (hoja) y formulario: …/ficha/<id>, …/nueva, …/editar/<id>, …/resultado/<id>.
+  const sub = (r) => (["ficha", "nueva", "editar", "resultado"].includes(r[0]) ? { modo: r[0], id: r[1] || "" } : { modo: "", id: "" });
+  if (p[0] === "actas" && p[1] === "programa") return { tab: "actas", vista: "programa", ...sub(p.slice(2)) };
   if (p[0] === "actas") return { tab: "actas", nueva: p[1] === "nueva", insp: p[1] === "nueva" ? p[2] || "" : "" };
+  if (p[0] === "retiro") return { tab: "retiro", ...sub(p.slice(1)) };
+  if (p[0] === "mas") return { tab: "mas" };
+  if (p[0] === "capacitaciones") return { tab: "mas", vista: "capacitaciones", ...sub(p.slice(1)) };
+  if (p[0] === "almacen") return { tab: "mas", vista: "almacen" };
   if (p[0] === "acta" && p[1]) {
     if (p[2] === "datos" || p[2] === "cierre") return { acta: p[1], pantalla: p[2] };
     const s = +p[2] - 1, i = +p[3] - 1;

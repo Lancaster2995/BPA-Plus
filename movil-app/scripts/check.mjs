@@ -68,6 +68,26 @@ assert.deepEqual(ruta("#/acta/x1/4/8"), { acta: "x1", pantalla: "item", s: 3, i:
 assert.deepEqual(ruta("#/acta/x1/0/0"), { acta: "x1", pantalla: "mapa" }, "posición inválida cae en el mapa");
 assert.deepEqual(ruta("#/acta/x1/cierre"), { acta: "x1", pantalla: "cierre" });
 assert.deepEqual(ruta("#/documentos/expediente/ficha/d9"), { tab: "documentos", vista: "exp", ficha: "d9" });
+assert.deepEqual(ruta("#/retiro"), { tab: "retiro", modo: "", id: "" });
+assert.deepEqual(ruta("#/retiro/editar/r1"), { tab: "retiro", modo: "editar", id: "r1" });
+assert.deepEqual(ruta("#/retiro/raro"), { tab: "retiro", modo: "", id: "" }, "un tramo desconocido cae en la lista");
+assert.deepEqual(ruta("#/actas/programa/resultado/i1"), { tab: "actas", vista: "programa", modo: "resultado", id: "i1" });
+assert.deepEqual(ruta("#/actas"), { tab: "actas", nueva: false, insp: "" });
+assert.deepEqual(ruta("#/capacitaciones/nueva"), { tab: "mas", vista: "capacitaciones", modo: "nueva", id: "" });
+assert.deepEqual(ruta("#/almacen"), { tab: "mas", vista: "almacen" });
+assert.deepEqual(ruta("#/mas"), { tab: "mas" });
+
+// retiro.js (el mismo de la web): recuperado = suma de stocks; distribuida = la declarada o la mayor entrega
+globalThis.document = { createElement: () => ({}), addEventListener() {}, documentElement: { classList: {} } };
+await import("../../js/ui.js");
+await import("../../js/actas.js");
+await import("../../js/retiro.js");
+const R = window.BPAPLUS.retiro;
+const rr = { dests: [{ tipo: "almacen", entregada: 10, stock: 2 }, { tipo: "cliente", entregada: 6, stock: 5 }] };
+assert.equal(R.recuperado(rr), 7);
+assert.equal(R.distribuida(rr), 10);
+assert.equal(R.distribuida({ ...rr, distribuida: 30 }), 30);
+assert.equal(R.documentos({ nombre: "ITC" }, rr).length, 1 + 3 * 2 + 3, "carta, 3 por destinatario y 3 de cierre");
 
 // domain.queHacer (Panorama de la web y del móvil): urgente, después pronto, después agenda
 const off = D.isoDesdeHoy;
@@ -112,4 +132,4 @@ ventanas = [ventana("https://bpa-db.web.app/#/")];
 await tocar("#/alertas");
 assert.equal(abierta, "./#/alertas", "con solo la web abierta, abre la app móvil");
 
-console.log("OK: acta (contexto, mover, pendiente, donde quedó, responder), rutas, queHacer, expediente y aviso push del SW");
+console.log("OK: acta (contexto, mover, pendiente, donde quedó, responder), rutas, retiro.js, queHacer, expediente y aviso push del SW");

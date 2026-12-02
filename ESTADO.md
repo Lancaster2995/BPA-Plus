@@ -383,6 +383,16 @@ por pantalla; Sí pasa solo al siguiente, No abre la observación) y **Documento
 expediente de inspección; los archivos se abren en Drive). Imprimir, cargar archivos, retiro,
 formatos propios y todo lo administrativo siguen en la web.
 
+**Paridad con la web (02/12/2026, spec `specs/002-movil-paridad-web/`).** La barra inferior pasa a cinco
+destinos: Panorama · Acta · Documentos · **Retiro** · **Más**. Retiro: lista, ficha (datos, recuperado,
+documentos del expediente por nombre, archivos a Drive) y formulario de simulacro con destinatarios;
+importa `js/actas.js` y `js/retiro.js`, que ahora exporta `recuperado` y `distribuida` (las cifras son
+las de la web). Más: **Capacitaciones** (filtros, realizada/pendiente con deshacer, alta, edición con
+participantes y nota 0–20, eliminar con deshacer), **Información del almacén** (mismos campos y
+validaciones que la web) y enlace a la web. Acta gana el segmento **Programa** (autoinspecciones:
+programar, editar, iniciar/seguir acta, registrar resultado, eliminar). Siguen solo en la web: imprimir,
+cargar archivos, «Cargar expediente», LogisticS, eliminar retiros, material y formato de asistencia.
+
 Lo que no conviene aflojar:
 
 - **No copia reglas.** [movil-app/src/legacy.js](movil-app/src/legacy.js) importa tal cual `config.js`,
