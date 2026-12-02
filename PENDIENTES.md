@@ -5,6 +5,11 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **02/12:** desplegado y pusheado `d2ba2fa`: la app móvil gana Retiro de mercado, Capacitaciones,
+  Programa de autoinspecciones e Información del almacén (ESTADO.md § App móvil), `CACHE` v89.
+  Desplegado desde un worktree en ese commit: lo del escaneo flexible (`drive.js`, `views.js`,
+  `worker/`, `runner/`) seguía sin commit y **no** está en producción. **Falta:** probar las pantallas
+  nuevas con la cuenta real en el teléfono (se probaron con clics en el modo demo).
 - **30/11:** desplegado y pusheado todo lo del 27/11 (abajo) con `movil/` compilada y `CACHE` v88.
   Antes, el mismo día, «Información del almacén» → sección **Registro DIGEMID** (N° de registro,
   fecha de inicio, actividad, horario, representantes, grupos de producto; `e099b12`, `CACHE` v87).
