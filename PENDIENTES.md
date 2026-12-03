@@ -9,7 +9,8 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
   «REG-002-05 …» (código, versión, nombre), el encabezado de los Word y toma como próxima revisión el fin
   de la vigencia; el campo de la revisión del lote se llama «Próxima revisión / vencimiento». Prueba:
   `node test_drive_codigos.js`. Ese día se cargaron los 62 documentos de OPEN MEDIC a mano en la revisión.
-  Publicado con `CACHE` v91.
+  Publicado con `CACHE` v91; v92 arregla `loadScript` (con varios archivos a la vez solo el primero
+  se leía entero: los demás quedaban sin texto, vigencia ni área) y quita «(1)» del nombre.
 - **02/12:** desplegado y pusheado `d2ba2fa`: la app móvil gana Retiro de mercado, Capacitaciones,
   Programa de autoinspecciones e Información del almacén (ESTADO.md § App móvil), `CACHE` v89.
   Desplegado desde un worktree en ese commit: lo del escaneo flexible (`drive.js`, `views.js`,

@@ -35,13 +35,16 @@
     try { localStorage.setItem(CLAVE_ACCESO, JSON.stringify({ token: state.token, expiresAt: state.expiresAt, email: state.email })); } catch (e) {}
   }
 
+  /* Una promesa por script: si varios archivos lo piden a la vez, todos esperan a que termine de
+     cargar (antes el segundo seguía sin esperar y su lectura fallaba en silencio). */
+  var cargando = {};
   function loadScript(src) {
-    return new Promise(function (resolve, reject) {
-      if (document.querySelector('script[src="' + src + '"]')) return resolve();
+    if (!cargando[src]) cargando[src] = new Promise(function (resolve, reject) {
       var s = document.createElement('script'); s.src = src; s.async = true;
-      s.onload = function () { resolve(); }; s.onerror = function () { reject(new Error('No se pudo cargar ' + src)); };
+      s.onload = function () { resolve(); }; s.onerror = function () { delete cargando[src]; reject(new Error('No se pudo cargar ' + src)); };
       document.head.appendChild(s);
     });
+    return cargando[src];
   }
 
   /* El Client ID de Sentinel es público (va en la página) y es el mismo en todas las apps
@@ -608,7 +611,7 @@
     }
     /* La versión que sigue al código no es parte del nombre: «REVISION 07 …», «-05 …» (REG-002-05). */
     base = base.replace(/^[\s._-]*(?:REVI[SC]I[OÓ]N|VERSI[OÓ]N|REV\.?)\s*N?[°º]?\s*\d{1,3}(?!\d)/i, '').replace(/^[-.]\d{1,2}(?!\d)/, '');
-    base = base.replace(/^[\s._-]+/, '');
+    base = base.replace(/^[\s._-]+/, '').replace(/(?:\s*\(\d+\)|\s+-\s+copia)+$/i, '');   // «… (1)», «… - copia»
     return base.charAt(0).toUpperCase() + base.slice(1);
   }
 
@@ -721,7 +724,7 @@
       base.tipo = tipoDe(text);
       base._texto = text.replace(/__BPA_FILLED__/g, '').replace(/\s+/g, ' ').trim().slice(0, 1200);
       base._lleno = /__BPA_FILLED__/.test(text);
-      var area = text.match(/(?:Área|Proceso|Unidad)\s*:?[ \t]*([^\n|]{3,60})/i);
+      var area = text.match(/(?:Área|Proceso|Unidad)\s*:[ \t]*([^\n|]{3,60})/i);   // con «:»: «Unidades» no es un área
       if (revDate) base.rev = revDate;
       if (area) base.area = area[1].trim();
       if (verM) { var vNum = parseInt(verM[1], 10); base.version = isNaN(vNum) ? 1 : vNum; }
