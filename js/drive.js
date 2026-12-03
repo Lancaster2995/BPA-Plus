@@ -181,9 +181,21 @@
   }
 
   /* ------------------------------ Lectura de contenido y extracción de datos ------------------------------ */
+  /* Texto de partes de Word (encabezados, pies): un párrafo por línea. */
+  function textoDeXml(xmls) {
+    return xmls.join('').split(/<\/w:p>/).map(function (p) {
+      return (p.match(/<w:t(?:\s[^>]*)?>[^<]*<\/w:t>/g) || []).map(function (t) { return t.replace(/<[^>]+>/g, ''); }).join('');
+    }).filter(function (l) { return l.trim(); }).join('\n');
+  }
+  /* Código, revisión y vigencia de un POE suelen estar en el encabezado o el pie, que mammoth
+     no lee: van primero, un párrafo por línea. */
   function textFromDocx(buf) {
-    return loadScript(MAMMOTH_SRC).then(function () {
-      return mammoth.extractRawText({ arrayBuffer: buf }).then(function (r) { return r.value || ''; });
+    return Promise.all([loadScript(MAMMOTH_SRC), loadScript(JSZIP_SRC)]).then(function () {
+      var cuerpo = mammoth.extractRawText({ arrayBuffer: buf.slice(0) }).then(function (r) { return r.value || ''; });
+      var bordes = JSZip.loadAsync(buf.slice(0)).then(function (zip) {
+        return Promise.all(zip.file(/^word\/(header|footer)\d*\.xml$/).map(function (f) { return f.async('string'); }));
+      }).then(textoDeXml).catch(function () { return ''; });
+      return Promise.all([bordes, cuerpo]).then(function (r) { return (r[0] ? r[0] + '\n' : '') + r[1]; });
     });
   }
   function rowsFromXlsx(buf) {
@@ -471,7 +483,8 @@
     }).filter(Boolean)[0] || '';
   }
   /* Bordes sin \b: el _ es carácter de palabra y standardName pega el código con _ al resto. */
-  var CODIGO_CONOCIDO = /(?<![A-Za-z0-9])(POE|REGISTRO|FORMATO|FOR|MANUAL|INSTRUCTIVO|INS)(?:[\s._-]+([A-Z]{2,8}))?[\s._-]+0*(\d{1,4})(?![A-Za-z0-9])/i;
+  /* «POE ALM N°001»: el N° entre la sigla y el número es parte del código, no lo corta. */
+  var CODIGO_CONOCIDO = /(?<![A-Za-z0-9])(POE|REGISTRO|FORMATO|FOR|MANUAL|INSTRUCTIVO|INS)(?:[\s._-]+([A-Z]{2,8}))?[\s._-]+(?:N\s*[°º.]?\s*)?0*(\d{1,4})(?![A-Za-z0-9])/i;
   /* Cualquier otra sigla, en mayúsculas y unida con - o _: «Manual de usuario 2019»,
      «COVID-19» o «DS-014-2011» no pasan por códigos. Una sola letra vale si le sigue otra
      sigla, como en isStandardCode: «F-ALM-002» es F-ALM-002, no ALM-002. */
@@ -494,6 +507,7 @@
     for (var i = 0; i < w.length; i++) {
       var partes = [], j = i;
       while (j < w.length && partes.length < 4 && siglas[w[j]]) partes.push(w[j++]);
+      if (partes.length && /^(N|NO|NRO)$/.test(w[j] || '') && /^\d/.test(w[j + 1] || '')) j++;   // «SGC N° 001»
       if (partes.length && /^(0\d{1,3}|\d{1,3})$/.test(w[j] || '')) {
         var c = normalizeCode(partes.join('-') + '-' + w[j]);
         if (isStandardCode(c)) return c;
@@ -572,12 +586,28 @@
     if (role === 'registro') return code + '_' + date + '_' + Date.now() + '.' + ext;
     return code + '_' + safePart(doc.nombre) + '_V' + String(version || doc.version || 1).padStart(2, '0') + '.' + ext;
   }
+  /* Versión escrita en el nombre: «REVISION 07», «REV 3», «REG-002-05» o «_V05» (standardName). */
+  function versionFromName(name) {
+    var s = String(name || ''), m = s.match(/(?:^|[^A-Za-z])(?:REVI[SC]I[OÓ]N|VERSI[OÓ]N|REV\.?)\s*N?[°º]?\s*0*(\d{1,3})(?!\d)/i) ||
+      s.match(/(?<![A-Za-z0-9])[A-Z]{2,12}(?:[-_][A-Z]{2,12}){0,3}[-_]\d{3}[-.](\d{1,2})(?!\d)/) ||
+      s.match(/_V(\d{1,3})(?=\.[a-z0-9]+$|$)/i);
+    return m ? parseInt(m[1], 10) || 0 : 0;
+  }
+  /* Fin de la vigencia: «Periodo de vigencia: 05-06-2026 – 05-06-2028» vence el 05-06-2028.
+     Es la próxima revisión; la fecha de inicio daría el documento por vencido. */
+  function finVigencia(text) {
+    var m = String(text || '').match(/(?:Fecha|Periodo|Período) de vigencia\s*:?\s*([\s\S]{0,60})/i);
+    var fechas = m ? (m[1].match(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|20\d{2}-\d{1,2}-\d{1,2}/g) || []).slice(0, 2) : [];
+    return fechas.length ? parseFechaTexto(fechas[fechas.length - 1]) : null;
+  }
   function nombreFromFile(name, codigo) {
     var base = name.replace(/\.[^.]+$/, '');
     if (codigo) {
-      var head = codigo.split('-').map(function (part) { return /^\d+$/.test(part) ? part.replace(/^0+/, '') : part; }).join('\\W*0*');
+      var head = codigo.split('-').map(function (part) { return /^\d+$/.test(part) ? part.replace(/^0+/, '') : part; }).join('\\W*(?:N\\W*)?0*');
       base = base.replace(new RegExp('^' + head, 'i'), '').trim();
     }
+    /* La versión que sigue al código no es parte del nombre: «REVISION 07 …», «-05 …» (REG-002-05). */
+    base = base.replace(/^[\s._-]*(?:REVI[SC]I[OÓ]N|VERSI[OÓ]N|REV\.?)\s*N?[°º]?\s*\d{1,3}(?!\d)/i, '').replace(/^[-.]\d{1,2}(?!\d)/, '');
     base = base.replace(/^[\s._-]+/, '');
     return base.charAt(0).toUpperCase() + base.slice(1);
   }
@@ -666,7 +696,7 @@
       driveFileId: file.localFile ? undefined : file.id, driveUrl: file.localFile ? undefined : (file.webViewLink || ('https://drive.google.com/file/d/' + file.id + '/view')),
       sourceId: file.id,
       codigo: codigo, nombre: nombreFromFile(file.name, codigo), tipo: tipoDe(''),
-      version: 1, rev: '', area: areaFromName(file.name, siglas) || areaFromName(String(file.folderName || ''), siglas) || 'Almacén',
+      version: versionFromName(file.name) || 1, rev: '', area: areaFromName(file.name, siglas) || areaFromName(String(file.folderName || ''), siglas) || 'Almacén',
       modifiedTime: file.modifiedTime || '', _file: file.localFile || null,
       _fileName: file.name, _folderName: file.folderName || '', _origen: codigo ? 'nombre' : '', _via: 'reglas'
     };
@@ -678,11 +708,12 @@
       return rowsFromXlsx(buf).then(function (rows) { return rows.map(function (r) { return r.join(' | '); }).join('\n'); });
     });
     return reader.then(function (text) {
-      var vig = text.match(/Fecha de vigencia\s*:?\s*([^\n|]+)/i);
       var revF = text.match(/Fecha de revisi[oó]n\s*:?\s*([^\n|]+)/i);
       var verM = text.match(/(?<!de\s)(?<!de)\bRevisi[oó]n\s*N?\.?°?\s*:?\s*0*([0-9]{1,3})\b(?!\s*[./]\s*\d)/i) ||
         text.match(/(?<!de\s)(?<!de)\bVersi[oó]n\s*:?\s*0*([0-9]{1,3})\b(?!\s*[./]\s*\d)/i);
-      var revDate = parseFechaTexto(revF && revF[1]) || parseFechaTexto(vig && vig[1]);
+      /* «Fecha de revisión» suele ser la de la última revisión: sirve de próxima solo si es futura. */
+      var revPasada = parseFechaTexto(revF && revF[1]);
+      var revDate = finVigencia(text) || (revPasada && revPasada > D.isoHoy() ? revPasada : null);
       if (!base.codigo) {
         base.codigo = codigoFromName(text);
         if (base.codigo) { base.nombre = nombreFromFile(file.name, base.codigo); base._origen = 'texto'; }
@@ -1630,7 +1661,7 @@
       : d._origen === 'texto' ? 'código leído dentro del documento'
       : d._origen === 'ia' ? 'código sugerido por el modelo local'
       : 'sin código detectado'];
-    if (d.rev) bits.push('fecha de revisión leída');
+    if (d.rev) bits.push('próxima revisión leída');
     if (d.version > 1) bits.push('versión ' + d.version + ' leída');
     var sig = significado(d.codigo); if (sig) bits.push(sig);
     if (d._mergedFrom && d._mergedFrom.length > 1) bits.push('fusionado de ' + d._mergedFrom.length + ' duplicados');
@@ -1687,7 +1718,7 @@
           '</div>' +
           '<div class="grid-2">' +
             '<div class="field"><label>Versión</label><input class="inp mono rv-version" type="number" min="1" value="' + UI.esc(d.version) + '"></div>' +
-            '<div class="field"><label>Fecha de revisión</label><input class="inp rv-rev" type="date" value="' + UI.esc(d.rev) + '"></div>' +
+            '<div class="field"><label>Próxima revisión / vencimiento</label><input class="inp rv-rev" type="date" value="' + UI.esc(d.rev) + '"></div>' +
           '</div>' +
           '<button class="link-btn rv-rm" type="button" data-rm>' + UI.icon('trash', 14) + ' Quitar del lote</button>' +
         '</div>' +
@@ -1929,6 +1960,7 @@
     importPanel: importPanel, reviewPanel: reviewPanel, cronogramaPanel: cronogramaPanel,
     analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma,
     codigoFromName: codigoFromName, normalizeCode: normalizeCode, isStandardCode: isStandardCode,
+    nombreFromFile: nombreFromFile, versionFromName: versionFromName, finVigencia: finVigencia, textoDeXml: textoDeXml,
     SIGLAS_BASE: SIGLAS_BASE, siglasDe: siglasDe, leerCodigo: leerCodigo, significado: significado, opciones: opciones, siglasPanel: siglasPanel,
     standardName: standardName, tipoFromName: tipoFromName, localFiles: localFiles, leerFormato: leerFormato,
     codigoFlexible: codigoFlexible, areaFromName: areaFromName, asignarCodigos: asignarCodigos, tomarDeClaude: tomarDeClaude,
