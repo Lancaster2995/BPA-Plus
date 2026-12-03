@@ -11,6 +11,8 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
   `node test_drive_codigos.js`. Ese día se cargaron los 62 documentos de OPEN MEDIC a mano en la revisión.
   Publicado con `CACHE` v91; v92 arregla `loadScript` (con varios archivos a la vez solo el primero
   se leía entero: los demás quedaban sin texto, vigencia ni área) y quita «(1)» del nombre.
+  Probado en producción el 03/12: escaneo de 5 archivos de OPEN MEDIC (nombres originales del ZIP),
+  código, versión, nombre y próxima revisión correctos; cancelado sin guardar.
 - **02/12:** desplegado y pusheado `d2ba2fa`: la app móvil gana Retiro de mercado, Capacitaciones,
   Programa de autoinspecciones e Información del almacén (ESTADO.md § App móvil), `CACHE` v89.
   Desplegado desde un worktree en ese commit: lo del escaneo flexible (`drive.js`, `views.js`,
