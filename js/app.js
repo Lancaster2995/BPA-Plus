@@ -185,7 +185,6 @@
   }
   function toolOptions() {
     return [
-      { label: 'Escanear carpeta BPA', icon: 'folder', onClick: driveImport },
       { label: 'Importar cronograma', icon: 'calendar', onClick: function () { importCronograma(); } }
     ];
   }
@@ -313,7 +312,7 @@
     idx.push({ type: 'Acción', name: 'Cargar acta llenada', run: function () { V.open.cargarActa(); } });
     idx.push({ type: 'Acción', name: 'Exportar respaldo', run: exportData });
     idx.push({ type: 'Acción', name: 'Importar respaldo', run: importData });
-    idx.push({ type: 'Acción', name: 'Escanear carpeta BPA', run: driveImport });
+    idx.push({ type: 'Acción', name: 'Escanear documentos', run: driveImport });
     idx.push({ type: 'Acción', name: 'Importar cronograma', run: function () { importCronograma(); } });
     idx.push({ type: 'Acción', name: 'Cambiar tema claro/oscuro', run: toggleTheme });
     idx.push({ type: 'Acción', name: 'Nueva droguería', run: function () { V.open.dgForm(null); } });

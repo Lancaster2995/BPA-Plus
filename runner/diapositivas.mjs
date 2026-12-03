@@ -1,13 +1,16 @@
 /* ==========================================================================
    BPA-Plus — runner/diapositivas.mjs
-   Crea la presentación de una capacitación con el skill slide-maker, usando la
-   suscripción de Claude Code de esta PC (no la API). Corre en la PC, no en la
-   nube: la app le habla a http://127.0.0.1:8787 y, cuando el .pptx está listo,
-   el navegador lo sube al material de la capacitación con su sesión de Drive.
+   Usa la suscripción de Claude Code de esta PC (no la API) para dos cosas:
+   - «Crear diapositiva»: la presentación de una capacitación con el skill
+     slide-maker; cuando el .pptx está listo, el navegador lo sube al material
+     de la capacitación con su sesión de Drive.
+   - «Escanear documentos»: Claude clasifica tandas de documentos (POST /clasificar).
+   Corre en la PC, no en la nube: la app le habla a http://127.0.0.1:8787.
 
    Iniciar:  node runner/diapositivas.mjs   (o doble clic en runner/iniciar.cmd)
-   Requiere: Claude Code con sesión iniciada (`claude`), Python y LibreOffice
-             (los del skill slide-maker, instalado en ~/.claude/skills).
+   Requiere: Claude Code con sesión iniciada (`claude auth login`, o un token de
+             `claude setup-token` en la variable CLAUDE_CODE_OAUTH_TOKEN), Python y
+             LibreOffice (los del skill slide-maker, instalado en ~/.claude/skills).
 
    Cada presentación tarda minutos y descuenta del límite de uso de la
    suscripción, así que corren de a una.
@@ -28,7 +31,8 @@ const ORIGENES = [
   'https://bpa-db.web.app',
   'https://bpa-db.firebaseapp.com',
   'http://localhost:8080',
-  'http://127.0.0.1:8080'
+  'http://127.0.0.1:8080',
+  'http://localhost:8093'   // segundo servidor local de .claude/launch.json
 ];
 const LIMITE_MIN = 90;                  // un deck colgado no bloquea la cola para siempre
 const CUERPO_MAX = 15 * 1024 * 1024;    // material en base64 (PDF ~10 MB)
@@ -159,6 +163,107 @@ function crear(d) {
   return { id };
 }
 
+/* ------------------------------ Clasificación de documentos ------------------------------ */
+/* «Escanear documentos»: una tanda de hasta 15 documentos (nombre, carpeta y el comienzo del
+   texto) por llamada. Sin herramientas (--tools ""): el texto de un documento no puede hacer
+   que el agente ejecute nada. Haiku: rápido y gasta poco del límite de la suscripción. En una
+   carpeta vacía y solo con los ajustes de proyecto, para no cargar hooks ni plugins del usuario.
+   Cola propia: una diapositiva tarda minutos y no debe frenar un escaneo. */
+const CLASIF_DIR = join(BASE, 'clasificar');
+const CLASIF_DOCS = 15, CLASIF_TEXTO = 1200, CLASIF_SEG = 120;
+const ESQUEMA_CLASIF = {
+  type: 'object',
+  properties: {
+    docs: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          i: { type: 'integer' }, codigo: { type: 'string' }, nombre: { type: 'string' },
+          categoria: { type: 'string' }, tipo: { type: 'string' }, sigla: { type: 'string' },
+          area: { type: 'string' }, version: { type: 'integer' }, duda: { type: 'string' }
+        },
+        required: ['i', 'codigo', 'nombre', 'categoria', 'tipo', 'sigla', 'area', 'version', 'duda'],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ['docs'],
+  additionalProperties: false
+};
+const SISTEMA_CLASIF =
+  'Clasificás los documentos del sistema de Buenas Prácticas de Almacenamiento (BPA) de una droguería peruana: ' +
+  'POE, formatos, registros, instructivos, manuales, programas, planes, políticas. De cada documento recibís el ' +
+  'nombre del archivo, su carpeta y el comienzo del texto. Respondés solo con el JSON pedido.';
+let colaClasif = Promise.resolve();
+
+function pedidoClasif(d) {
+  const docs = Array.isArray(d.docs) ? d.docs.slice(0, CLASIF_DOCS) : [];
+  if (!docs.length) throw Object.assign(new Error('No hay documentos para clasificar.'), { status: 400 });
+  const lista = (x, n) => (Array.isArray(x) ? x : []).slice(0, n).map((s) => String(s).slice(0, 60));
+  const criterios = lista(d.criterios, 40);
+  const siglas = Object.entries(d.siglas && typeof d.siglas === 'object' ? d.siglas : {}).slice(0, 80)
+    .map(([sg, v]) => String(sg).slice(0, 12) + ' = ' + String(v && v.s || '').slice(0, 60) + (v && v.k === 'area' ? ' (área)' : ' (categoría)'));
+  const limpio = (s, n) => String(s || '').replace(/"""/g, '"').slice(0, n);
+  return [
+    'Droguería: ' + limpio(d.drogueria, 120),
+    'Categorías (criterios de clasificación): ' + (criterios.join(', ') || 'POEs, Formatos, Instructivos, Registros, Manuales'),
+    'Siglas de los códigos: ' + (siglas.join('; ') || 'ninguna'),
+    '',
+    'Para cada documento devolvé:',
+    '- codigo: el código tal como está escrito en el nombre del archivo o en el texto (siglas y número). Cadena vacía si no aparece escrito. Nunca lo inventes ni lo armes.',
+    '- nombre: el título del documento, sin el código ni la versión, con mayúscula inicial.',
+    '- categoria: una de las categorías de la lista, escrita igual. Solo si claramente no encaja en ninguna, una categoría nueva en plural (p. ej. «Programas»).',
+    '- tipo: la categoría en singular (POEs → POE, Formatos → Formato, Manuales → Manual).',
+    '- sigla: la sigla de la lista que corresponde a esa categoría; si no hay, una de 2 a 4 letras mayúsculas que la represente.',
+    '- area: el área responsable (Almacén, Calidad, Dirección Técnica…); «Almacén» si no se dice.',
+    '- version: el número de versión o revisión; 1 si no se dice.',
+    '- duda: vacía si estás seguro; si no, en una frase qué hay que confirmar.',
+    '- i: el número del documento.',
+    '',
+    'Documentos:',
+    ...docs.map((x, n) => '[' + (Number.isInteger(x && x.i) ? x.i : n) + '] archivo: «' + limpio(x && x.archivo, 200) + '» · carpeta: «' +
+      limpio(x && x.carpeta, 200) + '»\n"""\n' + limpio(x && x.texto, CLASIF_TEXTO) + '\n"""')
+  ].join('\n');
+}
+
+function clasificar(d) {
+  const pedido = pedidoClasif(d);   // valida antes de hacer cola
+  const run = colaClasif.then(() => new Promise((resolve, reject) => {
+    mkdirSync(CLASIF_DIR, { recursive: true });
+    const env = Object.assign({}, process.env);
+    delete env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_AUTH_TOKEN;   // ver correr(): la suscripción, no la API
+    const p = spawn('claude', ['-p', '--output-format', 'json', '--json-schema', JSON.stringify(ESQUEMA_CLASIF),
+      '--tools', '', '--strict-mcp-config', '--model', 'haiku', '--no-session-persistence',
+      '--setting-sources', 'project', '--system-prompt', SISTEMA_CLASIF], { cwd: CLASIF_DIR, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    let out = '', err = '', vencido = false;
+    p.stdout.on('data', (b) => { out += b; });
+    p.stderr.on('data', (b) => { err += b; });
+    /* El pedido por stdin: 15 textos no entran en la línea de comandos de Windows (32 k). */
+    p.stdin.end(pedido);
+    const reloj = setTimeout(() => { vencido = true; p.kill(); }, CLASIF_SEG * 1000);
+    const falla = (status, msg) => reject(Object.assign(new Error(msg), { status }));
+    p.on('error', (e) => { clearTimeout(reloj); falla(503, 'No se pudo lanzar `claude` en esta PC: ' + e.message); });
+    p.on('close', () => {
+      clearTimeout(reloj);
+      if (vencido) return falla(504, 'Claude no respondió en ' + CLASIF_SEG + ' s.');
+      let r = null;
+      try { r = JSON.parse(out); } catch (e) { return falla(502, 'Claude no devolvió JSON. ' + (err || out).slice(-300)); }
+      if (r.is_error) {
+        const msg = String(r.result || 'error');
+        if (/authenticat|log ?in|token/i.test(msg)) return falla(503, 'Claude Code no tiene sesión en esta PC: ejecutá «claude setup-token» (o «claude auth login») y reiniciá el runner.');
+        return falla(502, msg.slice(0, 300));
+      }
+      let s = r.structured_output;
+      if (!s) { try { s = JSON.parse(r.result); } catch (e) { /* lo ataja la línea de abajo */ } }
+      if (!s || !Array.isArray(s.docs)) return falla(502, 'Claude devolvió una respuesta sin documentos.');
+      resolve({ docs: s.docs.filter((x) => x && Number.isInteger(x.i)) });
+    });
+  }));
+  colaClasif = run.catch(() => {});
+  return run;
+}
+
 const servidor = http.createServer(async (req, res) => {
   const origen = req.headers.origin || '';
   const cab = {
@@ -177,6 +282,8 @@ const servidor = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     const t = trabajos.get(url.searchParams.get('id') || '');
     if (req.method === 'POST' && url.pathname === '/crear') return json(crear(await leerCuerpo(req)));
+    if (req.method === 'GET' && url.pathname === '/salud') return json({ ok: true });
+    if (req.method === 'POST' && url.pathname === '/clasificar') return json(await clasificar(await leerCuerpo(req)));
     if (!t) return json({ error: 'No existe ese trabajo (¿se reinició el runner?).' }, 404);
     if (req.method === 'GET' && url.pathname === '/estado') {
       return json({ estado: t.estado, mensaje: t.mensaje, minutos: t.inicio ? Math.round((Date.now() - t.inicio) / 60000) : 0 });
@@ -213,7 +320,7 @@ if (process.argv.includes('--probar')) {
 } else {
 mkdirSync(BASE, { recursive: true });
 servidor.listen(PUERTO, '127.0.0.1', () => {
-  console.log('Runner de diapositivas en http://127.0.0.1:' + PUERTO + ' · decks en ' + BASE);
-  console.log('Dejá esta ventana abierta mientras uses «Crear diapositiva» en BPA-Plus.');
+  console.log('Runner de BPA-Plus en http://127.0.0.1:' + PUERTO + ' · decks en ' + BASE);
+  console.log('Dejá esta ventana abierta mientras uses «Crear diapositiva» o «Escanear documentos» en BPA-Plus.');
 });
 }

@@ -618,6 +618,14 @@ textarea.inp { min-height: 88px; resize: vertical; }
 .drive-pick-folder { color: var(--ink-3); font-weight: 400; }
 .drive-pick-date { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
 .drive-row { align-items: center; flex-wrap: wrap; }
+/* Revisión del cronograma en el celular: el tema ocupa toda la fila, el resto debajo. */
+@media (max-width: 560px) {
+  .cron-cap, .cron-insp { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .cron-cap .cr-tema { flex: 1 1 100%; }
+  .cron-cap .cr-area, .cron-cap .cr-frec { flex: 1 1 40%; max-width: none !important; }
+  .cron-cap .cr-fecha, .cron-insp .cr-fecha { flex: 1 1 60%; max-width: none !important; }
+  .cron-insp .cr-area { flex: 1 1 100%; }
+}
 
 /* Revisión del escaneo: una ficha por documento, plegada salvo que necesite algo */
 .rv-resumen { font-size: 13.5px; color: var(--ink-2); margin-bottom: 10px; }

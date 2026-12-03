@@ -126,6 +126,7 @@
       '<div class="view-header"><div><div class="view-title">Documentos</div>' +
         '<div class="view-sub">' + all.length + ' documento(s) · ' + esc(store.dg().nombre) + '</div></div>' +
         '<div class="header-actions"><button class="btn btn-ghost" data-action="criterios">' + icon('settings', 16) + 'Criterios</button>' +
+        '<button class="btn btn-ghost" data-action="escanear">' + icon('folder', 16) + 'Escanear documentos</button>' +
         '<button class="btn btn-primary" data-action="nuevo-doc">' + icon('plus', 16) + 'Nuevo</button></div></div>' +
       '<div class="toolbar"><div class="search-input">' + icon('search', 16) +
         '<input type="text" id="qDoc" placeholder="Buscar por código, nombre o área…" value="' + esc(S.qDoc) + '" aria-label="Buscar documentos"></div></div>' +
@@ -1246,7 +1247,7 @@
             /* Lo siguiente a crear una droguería es escanear la carpeta BPA de su cliente: va en el aviso. */
             m.close(); store.renderChrome();
             if (existing) UI.note('Droguería actualizada');
-            else UI.note('Droguería creada', { actionLabel: 'Escanear carpeta BPA', onAction: global.BPAPLUS.app.driveImport, duration: 10000 });
+            else UI.note('Droguería creada', { actionLabel: 'Escanear documentos', onAction: global.BPAPLUS.app.driveImport, duration: 10000 });
           }).catch(function () { UI.note('No se pudo leer el logo.'); });
         };
         var del = root.querySelector('#e_del');
@@ -1364,6 +1365,7 @@
         var a = act.dataset.action;
         if (a === 'nuevo-doc') return docForm(null);
         if (a === 'criterios') return criteriosForm();
+        if (a === 'escanear') return global.BPAPLUS.app.driveImport();
         if (a === 'nueva-cap') return capForm(null);
         if (a === 'programar-insp') return inspForm(null);
         if (a === 'nueva-acta') return actaForm(null);

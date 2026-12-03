@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8080"],
+      "port": 8080
+    },
+    {
+      "name": "web-8093",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8093"],
+      "port": 8093
+    },
+    {
+      "name": "movil-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "movil-app", "run", "demo", "--", "--port", "5173", "--strictPort"],
+      "port": 5173
+    },
+    {
+      "name": "movil-demo-5174",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "movil-app", "run", "demo", "--", "--port", "5174", "--strictPort"],
+      "port": 5174
+    }
+  ]
+}

@@ -71,10 +71,14 @@ la app sigue funcionando sin conexión después del primer acceso.
   puede, y fusiona automáticamente el mismo código si aparece repetido en
   carpetas distintas) o vinculá un documento existente a su archivo
   original para abrirlo con un clic. Ver la sección de abajo para conectarlo.
-- **Escaneo de carpeta BPA** — seleccioná una carpeta local con PDF editables,
-  Word o Excel. BPA-Plus lee el texto, propone código, tipo, versión, área y
-  fecha de revisión, fusiona duplicados y pide confirmación antes de guardar.
-  Al confirmar, guarda los archivos en la biblioteca privada de Firebase.
+- **Escanear documentos** (cabecera de Documentos) — seleccioná una carpeta local
+  con PDF, Word o Excel, o la carpeta «BPA Plus» de Sentinel. Con el runner de la
+  PC abierto (`runner/iniciar.cmd`), Claude clasifica el lote con tu suscripción de
+  Claude Code (no la API): código, nombre, categoría, área y versión. Sin runner,
+  clasifican las reglas de la app (códigos del nombre en minúsculas o con espacios,
+  sinónimos de tipo, la carpeta como pista). Un documento sin código recibe el
+  siguiente libre. Todo pasa por una revisión antes de guardar, y cada ficha dice
+  quién la clasificó.
 - **Control documental** — exige códigos estándar (`POE-ALM-001`,
   `FOR-ALM-011`), renombra el archivo guardado, permite descargarlo o
   reemplazarlo y conserva las versiones anteriores. Las plantillas vacías y
@@ -170,7 +174,7 @@ Drive no es solo de lectura: los archivos que cargues (documentos, formatos,
 material de capacitación) también se guardan ahí, en una carpeta `BPA-Plus`
 que la app crea sola. Pide un solo permiso, `drive.file`: con el Client ID de
 Sentinel ve lo que crearon Sentinel y ella misma, nunca el resto de tu Drive.
-«Escanear carpeta BPA» lee la carpeta «BPA Plus» del cliente que prepara Sentinel
+«Escanear documentos» lee la carpeta «BPA Plus» del cliente que prepara Sentinel
 («Preparar para BPA Plus»). Lo que subiste a mano a Drive entra primero a Sentinel
 («Traer de Drive», que lo mueve sin cambiarle el id).
 

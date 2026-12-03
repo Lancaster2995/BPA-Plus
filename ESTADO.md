@@ -191,6 +191,20 @@ guardados: solo afecta a los próximos escaneos.
 
 ---
 
+**2026-12-02 — escaneo flexible** ([specs/001-escaneo-flexible](specs/001-escaneo-flexible/spec.md)).
+El botón vive en la cabecera de Documentos («Escanear documentos»), no en el menú de la cuenta.
+Con el runner de la PC abierto (`runner/iniciar.cmd`), **Claude con la suscripción de Claude Code**
+(nunca la API) clasifica el lote en tandas de 15: código, nombre, categoría dentro de los criterios,
+área, versión y una duda. Corre `claude -p` con Haiku, sin herramientas y con `--json-schema`
+(`POST /clasificar` del runner). Un código que Claude dé y no esté escrito en el nombre, la
+carpeta o el texto no se toma. Sin runner, o si una tanda falla, las reglas locales: códigos
+en minúsculas y con espacios **solo en el nombre del archivo** y con siglas conocidas
+(`poe 12` → POE-012), sinónimos de tipo, criterios y siglas de la droguería, la carpeta como
+pista de tipo y área. Un documento sin código recibe el siguiente libre (`asignarCodigos`,
+«código asignado»: va a Revisar pero no frena el lote). Una categoría de Claude que ningún
+criterio nombra se ofrece en el paso de siglas nuevas. El runner necesita la sesión del CLI:
+`claude setup-token` (token de un año en `CLAUDE_CODE_OAUTH_TOKEN`) o `claude auth login`.
+
 ## Sub-programa Autoinspecciones (2026-08-30) — `autoinspecciones/`
 
 Página aparte (`autoinspecciones/index.html` + `main.js`) para llenar el acta de
