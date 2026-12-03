@@ -5,6 +5,9 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **03/12 (publicado, `3986efa`, `CACHE` v94):** reescanear un documento con ficha conserva su
+  tipo, uso y área; solo cambian archivo, versión y vigencia. Probado con clics en local con dos POE
+  de OPEN MEDIC. **Falta:** la subida a Drive con tu cuenta (en local el origen 5180 no está autorizado).
 - **03/12 (en local, sin publicar):** escaneo de documentos. Lee «POE ALM N°001 REVISION 07 …» y
   «REG-002-05 …» (código, versión, nombre), el encabezado de los Word y toma como próxima revisión el fin
   de la vigencia; el campo de la revisión del lote se llama «Próxima revisión / vencimiento». Prueba:
