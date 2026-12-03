@@ -1700,6 +1700,12 @@
       var codeKey = normCodigo(d.codigo), match = existingBySource[d.sourceId];
       if (!match && codeKey && existingByCode[codeKey] && !claimedExisting[existingByCode[codeKey].id]) match = existingByCode[codeKey];
       if (match) claimedExisting[match.id] = true;
+      /* Actualizar una ficha cambia su archivo, no cómo está clasificada: tipo, uso y área
+         vienen de la ficha (el escaneo solo los adivina). La fecha también, si el archivo
+         no trae vigencia (`rev` vacío = no se leyó). */
+      if (match) d = Object.assign({}, d, {
+        tipo: match.tipo || d.tipo, role: match.role || d.role, area: match.area || d.area, rev: d.rev || match.rev || ''
+      });
       var aviso = revisionPendiente(d);
       var estado = aviso ? 'revisar' : match ? 'actualiza' : 'nuevo';
       var etiqueta = aviso ? 'Revisar' : match ? 'Actualiza el existente' : 'Nuevo';
