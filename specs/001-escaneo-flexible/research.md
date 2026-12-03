@@ -24,8 +24,11 @@
   `ANTHROPIC_API_KEY`, nunca la suscripción); Sonnet u Opus (más lentos y gastan más para una
   tarea de clasificación).
 - **Verificado el 2026-12-02**: la invocación corre en ~0,6 s hasta autenticar. El login del CLI de
-  esta PC venció («this login reached its time limit»); el formato exacto del resultado
-  estructurado (`structured_output` o `result`) se confirma en la implementación una vez renovado.
+  esta PC venció («this login reached its time limit»).
+- **Verificado el 2026-12-03** con `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`): la salida llega
+  en `structured_output` (objeto validado contra el esquema) y también en `result` (el mismo JSON
+  como texto). El runner usa `structured_output` y cae a `result`. Una tanda de 2 documentos tardó
+  9,4 s.
 
 ## 3. Autenticación del runner
 

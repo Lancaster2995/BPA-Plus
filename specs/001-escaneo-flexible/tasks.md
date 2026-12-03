@@ -9,7 +9,7 @@ este checkout. Solo ediciones puntuales; nunca reescribir esos archivos.
 
 ## Phase 1: Setup
 
-- [ ] T001 Con la sesión del CLI renovada (`claude setup-token` o `claude auth login`, lo hace el usuario), correr una clasificación de prueba con los argumentos de research.md §2 y anotar en `specs/001-escaneo-flexible/research.md` en qué campo del JSON llega la salida estructurada
+- [X] T001 Con la sesión del CLI renovada (`claude setup-token` o `claude auth login`, lo hace el usuario), correr una clasificación de prueba con los argumentos de research.md §2 y anotar en `specs/001-escaneo-flexible/research.md` en qué campo del JSON llega la salida estructurada
 
 ## Phase 2: Foundational
 
@@ -23,7 +23,7 @@ este checkout. Solo ediciones puntuales; nunca reescribir esos archivos.
 
 - [X] T004 [P] [US1] En `js/views.js`: botón «Escanear documentos» (`data-action="escanear"`) en `listaDocumentos`, entre Criterios y Nuevo; en `bind`, `escanear` → `global.BPAPLUS.app.driveImport()`; el aviso «Droguería creada» usa la etiqueta «Escanear documentos»
 - [X] T005 [P] [US1] En `js/app.js`: quitar el escaneo de `toolOptions` y renombrar la entrada de la paleta a «Escanear documentos»
-- [ ] T006 [US1] En `styles.css` (solo si hace falta): que la cabecera de Documentos entre a 375 px sin tapar botones
+- [X] T006 [US1] En `styles.css` (solo si hace falta): que la cabecera de Documentos entre a 375 px sin tapar botones — no hizo falta: a 375 px «Nuevo» baja a una segunda línea, sin desborde
 - [X] T007 [US1] En `../bpa-plus-test/regression.js`: el menú de la cuenta ya no ofrece el escaneo; Documentos tiene el botón y abre `#im_local`; el aviso de droguería creada busca «Escanear documentos»
 
 ## Phase 4: User Story 2 - Clasificación con el plan de Claude (P1)
@@ -59,7 +59,7 @@ este checkout. Solo ediciones puntuales; nunca reescribir esos archivos.
 
 - [X] T019 [P] `README.md` y `ESTADO.md`: el escaneo con Claude por el runner, las reglas flexibles, el código asignado y cómo renovar la sesión del CLI
 - [X] T020 Correr `cd ../bpa-plus-test && node regression.js` → `OK`
-- [ ] T021 Validar `quickstart.md` con clics reales a 1920 y 375 px (con runner y sin runner)
+- [X] T021 Validar `quickstart.md` con clics reales a 1920 y 375 px (con runner y sin runner) — 2026-12-03: los 8 escenarios pasan; la carpeta se cargó por script (el selector nativo no se puede manejar) y la subida a Drive se cortó para no ensuciar el Drive del usuario
 
 ## Dependencies & Execution Order
 

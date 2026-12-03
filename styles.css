@@ -661,6 +661,9 @@ textarea.inp { min-height: 88px; resize: vertical; }
 .rv-group[open] .rv-group-sum { border-bottom: 1px solid var(--border); }
 .rv-group > .rv-list { padding: 10px; }
 .sg-row { padding: 10px 12px 0; }
+.cat-row { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; cursor: pointer; min-width: 0; }
+.cat-row small { font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-list + .dialog-note { margin-top: 16px; }
 .sg-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 8px; min-width: 0; }
 .sg-head b { font-size: 14px; flex: none; }
 .sg-head small { font-size: 11.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

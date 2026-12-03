@@ -510,6 +510,10 @@
     for (var i = 0; i < w.length; i++) {
       var partes = [], j = i;
       while (j < w.length && partes.length < 4 && siglas[w[j]]) partes.push(w[j++]);
+      /* «pg alm 02» sin PG definida: la sigla desconocida es parte del código; tomar «ALM-002»
+         sería inventarlo. */
+      var antes = w[i - 1] || '';
+      if (partes.length && /^[A-Z]{2,4}$/.test(antes) && !/^(DE|DEL|LA|EL|EN|LOS|LAS|CON|SIN|POR|PARA)$/.test(antes)) continue;
       if (partes.length && /^(N|NO|NRO)$/.test(w[j] || '') && /^\d/.test(w[j + 1] || '')) j++;   // «SGC N° 001»
       if (partes.length && /^(0\d{1,3}|\d{1,3})$/.test(w[j] || '')) {
         var c = normalizeCode(partes.join('-') + '-' + w[j]);
@@ -781,6 +785,8 @@
         };
         return fetch(runnerUrl() + '/clasificar', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(150000)
+        }).catch(function (e) {
+          throw e && e.name === 'TimeoutError' ? e : new Error('se cortó la conexión con el runner');   // no «Failed to fetch»
         }).then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok) throw new Error(b.error || 'el runner respondió ' + r.status); return b; });
         }).then(function (b) {
@@ -824,7 +830,11 @@
       if (isStandardCode(d.codigo)) return;
       /* Ya guardado de un escaneo anterior: conserva su código. */
       var previo = porFuente[d.sourceId];
-      if (previo && isStandardCode(previo.codigo)) { d.codigo = previo.codigo; return aplicarSiglas(d, siglas); }
+      if (previo && isStandardCode(previo.codigo)) {
+        d.codigo = previo.codigo; aplicarSiglas(d, siglas);
+        if (d.tipo === 'Otro') delete d._nuevas;
+        return;
+      }
       var cuenta = {}, p = '';
       existentes.forEach(function (e) {
         if (!isStandardCode(e.codigo) || D.normTxt(e.tipo) !== D.normTxt(d.tipo)) return;
@@ -843,6 +853,8 @@
       d.codigo = p + '-' + String(max[p]).padStart(3, '0');
       d._asignado = true;
       aplicarSiglas(d, siglas);
+      /* DOC (sin tipo) la eligió la app: no hay nada que preguntar ni un tipo «Documento» que crear. */
+      if (d.tipo === 'Otro') delete d._nuevas;
     });
     return drafts;
   }
