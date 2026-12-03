@@ -1,7 +1,7 @@
 /* ==========================================================================
    BPA-Plus — db.js
-   Firestore es la fuente principal y conserva cache offline. IndexedDB se
-   mantiene solo para migrar automáticamente datos de versiones anteriores.
+   Firestore es la fuente principal y conserva cache offline. IndexedDB queda
+   para cuando no hay nube: el modo demo del móvil y el harness.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -50,11 +50,6 @@
       });
     });
   }
-
-  function localGetMeta(k, def) {
-    return tx('meta', 'readonly').then(function (os) { return reqP(os.get(k)); }).then(function (r) { return r ? r.v : def; });
-  }
-  function localSetMeta(k, v) { return localPut('meta', { k: k, v: v }); }
 
   function cloud() { return global.BPAPLUS.cloud; }
   function getAll(store, cached) { return cloud() ? cloud().all(store, cached) : localGetAll(store); }
@@ -131,18 +126,7 @@
 
   function ensureSeed() {
     return getMeta('seeded', false).then(function (done) {
-      if (done) return false;
-      if (cloud()) {
-        return localGetMeta('seeded', false).then(function (hasLocal) {
-          if (!hasLocal) return seed().then(function () { return true; });
-          return Promise.all(STORES.map(function (s) { return localGetAll(s); })).then(function (groups) {
-            return Promise.all(STORES.map(function (s, i) {
-              return groups[i].length ? cloud().putMany(s, groups[i]) : null;
-            }));
-          }).then(function () { return true; });
-        });
-      }
-      return seed().then(function () { return true; });
+      return done ? false : seed().then(function () { return true; });
     });
   }
 

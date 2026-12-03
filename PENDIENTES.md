@@ -5,6 +5,33 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **02/12:** desplegado y pusheado `d2ba2fa`: la app móvil gana Retiro de mercado, Capacitaciones,
+  Programa de autoinspecciones e Información del almacén (ESTADO.md § App móvil), `CACHE` v89.
+  Desplegado desde un worktree en ese commit: lo del escaneo flexible (`drive.js`, `views.js`,
+  `worker/`, `runner/`) seguía sin commit y **no** está en producción. **Falta:** probar las pantallas
+  nuevas con la cuenta real en el teléfono (se probaron con clics en el modo demo).
+- **30/11:** desplegado y pusheado todo lo del 27/11 (abajo) con `movil/` compilada y `CACHE` v88.
+  Antes, el mismo día, «Información del almacén» → sección **Registro DIGEMID** (N° de registro,
+  fecha de inicio, actividad, horario, representantes, grupos de producto; `e099b12`, `CACHE` v87).
+  Alta de OPEN MEDIC S.A.C. (RUC 20524232104) con esos datos.
+- **27/11 (publicado el 30/11):** códigos de documento. El lector reconoce `F-ALM-002`;
+  no quedan códigos de ejemplo (`POE-ALM-001`, `FOR-ALM-011`) en casillas, avisos ni en el prompt del
+  modelo local, y un código del modelo que no está en el documento se descarta. La ficha y la importación
+  no dejan guardar un código que ya usa otro documento. Guardar una ficha renombra sus archivos en Drive
+  (`renombrarArchivos`). Harness arreglado (cargaba `lock.js`) y en OK; `views.js?v=68`, `drive.js?v=60`,
+  `formatos.js?v=52`, `CACHE` v88. ALMA BONITA: los archivos de los 17 formatos ya se llaman
+  `F-ALM-0xx_…` en Drive. **Falta:** código para el organigrama y la relación de personal (hoy
+  `POE-ALM-001`, el mismo de «Elaboración, manejo y control de la documentación»).
+- **27/11 (publicado el 30/11):** poda de sobreingeniería. Drive usa fijo el Client ID
+  de Sentinel (fuera el panel «Conectar Google Drive», que ya no se abría); `subirArchivo(file, name)`
+  sin la ruta que se descartaba; la subida reintenta por `driveRequest`. Fuera la migración
+  IndexedDB → Firestore de agosto, `boceto-movil-bpaplus.html` y `.nojekyll`. Una sola clave para las
+  respuestas del acta (`D.clave`: web, sub-programa y móvil) y un solo texto de errores de acceso
+  (`Cloud.authMessage`). Los scripts ya no llevan `?v=`: al desplegar basta subir `CACHE`. Harness
+  (`../bpa-plus-test/regression.js`, adaptado a la firma nueva) en OK, `npm run check` y avisos en OK;
+  probado con clics en local (acta web y móvil a 375 px, ventana de Google con el Client ID) y una
+  subida real a tu Drive desde «Cargar archivo» (vigente + anexo en la carpeta `BPA-Plus`, vista previa
+  OK).
 - **25/11:** desplegado y pusheado `6cd8ccf` (`views.js?v=65`, `CACHE` v84); `main` = `feat/crear-diapositiva`
   = producción (fast-forward). Panorama → «Descargar todos los documentos»: un ZIP por droguería con
   una carpeta por módulo (sin versiones anteriores). Probado en local (`localhost:8080`, el origen que
@@ -24,8 +51,8 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 - Antes del 03/11: `main` pusheado y producción (`https://bpa-db.web.app/`) igual al árbol,
   desplegado el 03/10. GitHub Pages está desactivado.
 - **Push no es despliegue.** Producción se publica aparte con
-  `firebase deploy --only hosting --project bpa-db`, subiendo antes el `?v=` del archivo
-  tocado en `index.html` y `sw.js`, y el `CACHE` de `sw.js`.
+  `firebase deploy --only hosting --project bpa-db`, subiendo antes el `CACHE` de `sw.js`
+  (los scripts ya no llevan `?v=`) y compilando `movil/` si cambió `movil-app/` o `js/`.
 - El Worker de Cloudflare **ya está desplegado** y conectado en `workerUrl`, con KV y secreto.
 
 ## App móvil y avisos push (2026-11-03)

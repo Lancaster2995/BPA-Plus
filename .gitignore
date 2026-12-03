@@ -4,3 +4,4 @@ worker/.wrangler/
 .firebase/
 movil-app/node_modules/
 worker/.dev.vars
+.prueba-escaneo/

@@ -10,6 +10,11 @@ El proyecto de Firebase (`bpa-db`) está en el plan **Spark** y así se queda: e
 Cloud Functions y Cloud Storage, y es la razón de la forma que tiene el backend.
 El harness de regresión vive **fuera** del repo, en `../bpa-plus-test/`.
 
+**Sin PIN (25/11/2026, pedido del usuario).** Se quitó el bloqueo con PIN de la web y del móvil
+(`js/lock.js` borrado): basta la sesión de la cuenta, que Firebase recuerda en el equipo. Lo que
+abajo habla del PIN es historia. Los códigos aceptan una sola letra inicial si le sigue otra sigla
+(`F-ALM-002`, sigla `F` = Formato) en `isStandardCode` de `js/drive.js`.
+
 ---
 
 ## Verificación
@@ -186,6 +191,20 @@ guardados: solo afecta a los próximos escaneos.
 
 ---
 
+**2026-12-02 — escaneo flexible** ([specs/001-escaneo-flexible](specs/001-escaneo-flexible/spec.md)).
+El botón vive en la cabecera de Documentos («Escanear documentos»), no en el menú de la cuenta.
+Con el runner de la PC abierto (`runner/iniciar.cmd`), **Claude con la suscripción de Claude Code**
+(nunca la API) clasifica el lote en tandas de 15: código, nombre, categoría dentro de los criterios,
+área, versión y una duda. Corre `claude -p` con Haiku, sin herramientas y con `--json-schema`
+(`POST /clasificar` del runner). Un código que Claude dé y no esté escrito en el nombre, la
+carpeta o el texto no se toma. Sin runner, o si una tanda falla, las reglas locales: códigos
+en minúsculas y con espacios **solo en el nombre del archivo** y con siglas conocidas
+(`poe 12` → POE-012), sinónimos de tipo, criterios y siglas de la droguería, la carpeta como
+pista de tipo y área. Un documento sin código recibe el siguiente libre (`asignarCodigos`,
+«código asignado»: va a Revisar pero no frena el lote). Una categoría de Claude que ningún
+criterio nombra se ofrece en el paso de siglas nuevas. El runner necesita la sesión del CLI:
+`claude setup-token` (token de un año en `CLAUDE_CODE_OAUTH_TOKEN`) o `claude auth login`.
+
 ## Sub-programa Autoinspecciones (2026-08-30) — `autoinspecciones/`
 
 Página aparte (`autoinspecciones/index.html` + `main.js`) para llenar el acta de
@@ -307,7 +326,7 @@ arranque era una cadena de esperas, cada una detrás de la anterior:
   primera instalación no se recarga.
 - **SW network-first** → *stale-while-revalidate*: los archivos propios salen de la caché y se
   actualizan por detrás. El SW ya no toca otros orígenes (Firestore, Auth, Drive, CDN).
-  El procedimiento de despliegue no cambia: subir `?v=` y `CACHE`; si se olvida `CACHE`, la
+  Al desplegar se sube `CACHE` (desde el 27/11 los scripts no llevan `?v=`); si se olvida `CACHE`, la
   versión nueva llega una apertura más tarde en vez de nunca.
 - **Fuentes con `@import`** en `styles.css`: ni la página ni los scripts arrancaban hasta que
   respondiera Google Fonts. Pasaron a un `<link>` que no bloquea en `index.html` (y en el
@@ -369,7 +388,7 @@ ahora se enfocan con Tab y se abren con Enter.
 ## App móvil (2026-11-03) — `movil-app/` → bpa-db.web.app/movil/
 
 PWA aparte en React + Vite (React 18.3.1, Vite 8.2.0, `vite-plugin-pwa` 1.3.0), hecha a partir del
-boceto aprobado [boceto-movil-bpaplus.html](boceto-movil-bpaplus.html). No es la web en pequeño:
+boceto aprobado `boceto-movil-bpaplus.html` (borrado el 27/11; queda en el historial de git). No es la web en pequeño:
 es el acta REGISTRO_004 en la mano para recorrer el almacén, más el Panorama de la droguería activa
 y la consulta de documentos. Cuatro pantallas: **Panorama** (acta en curso, anillo de cumplimiento,
 «Qué hacer ahora» con «Iniciar acta» y «Realizada»), **Acta** (mapa de las 16 secciones, datos
@@ -377,6 +396,16 @@ generales, cierre con «Registrar resultado» en la autoinspección vinculada), 
 por pantalla; Sí pasa solo al siguiente, No abre la observación) y **Documentos** (búsqueda, ficha y
 expediente de inspección; los archivos se abren en Drive). Imprimir, cargar archivos, retiro,
 formatos propios y todo lo administrativo siguen en la web.
+
+**Paridad con la web (02/12/2026, spec `specs/002-movil-paridad-web/`).** La barra inferior pasa a cinco
+destinos: Panorama · Acta · Documentos · **Retiro** · **Más**. Retiro: lista, ficha (datos, recuperado,
+documentos del expediente por nombre, archivos a Drive) y formulario de simulacro con destinatarios;
+importa `js/actas.js` y `js/retiro.js`, que ahora exporta `recuperado` y `distribuida` (las cifras son
+las de la web). Más: **Capacitaciones** (filtros, realizada/pendiente con deshacer, alta, edición con
+participantes y nota 0–20, eliminar con deshacer), **Información del almacén** (mismos campos y
+validaciones que la web) y enlace a la web. Acta gana el segmento **Programa** (autoinspecciones:
+programar, editar, iniciar/seguir acta, registrar resultado, eliminar). Siguen solo en la web: imprimir,
+cargar archivos, «Cargar expediente», LogisticS, eliminar retiros, material y formato de asistencia.
 
 Lo que no conviene aflojar:
 
@@ -399,7 +428,7 @@ y `docsSeccion`). Para verla sin cuenta: `npm run demo` (sin Firebase, datos de 
 IndexedDB, como la web abierta sin `cloud.js`); el build de producción no trae ese modo.
 
 **Publicación:** el código está en `movil-app/` y `npm run build` compila en `movil/`, que Hosting
-sirve como **https://bpa-db.web.app/movil/** (mismo sitio que la web: misma sesión, PIN, caché de
+sirve como **https://bpa-db.web.app/movil/** (mismo sitio que la web: misma sesión, caché de
 Firestore y Client ID de Drive). `movil/` se versiona a propósito: un despliegue de la web hecho
 desde un clon sin compilar sigue publicando la app móvil. `firebase.json` ignora `movil-app/**`,
 redirige `/movil` a `/movil/` (sin la barra las rutas relativas se rompen) y sirve sin caché su

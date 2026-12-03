@@ -185,14 +185,12 @@
   }
   function toolOptions() {
     return [
-      { label: 'Escanear carpeta BPA', icon: 'folder', onClick: driveImport },
       { label: 'Importar cronograma', icon: 'calendar', onClick: function () { importCronograma(); } }
     ];
   }
   function accountOptions() {
     return [
       { label: isDark() ? 'Tema claro' : 'Tema oscuro', icon: isDark() ? 'sun' : 'moon', onClick: toggleTheme },
-      { label: 'Cambiar PIN', icon: 'settings', onClick: function () { global.BPAPLUS.lock.openSettings(); } },
       { sep: true },
       { label: 'Importar respaldo', icon: 'upload', onClick: importData },
       { label: 'Exportar respaldo', icon: 'download', onClick: exportData },
@@ -206,10 +204,9 @@
       var nuevos = 0, actualizados = 0, fallidos = 0, ultimoError = '';
       var uploads = drafts.filter(function (d) { return d._file && !d.driveFileId; });
       function saveAll() {
-        var prepareUpload = global.BPAPLUS.drive.prepareUpload || global.BPAPLUS.drive.prepararUpload;
         var canUpload = true, done = 0;
         var progress = UI.note('Guardando 0/' + drafts.length + ' documento(s)…', { duration: 600000 });
-        (uploads.length && prepareUpload ? prepareUpload().catch(function (err) {
+        (uploads.length ? global.BPAPLUS.drive.prepareUpload().catch(function (err) {
           canUpload = false; ultimoError = err && err.message || String(err);
         }) : Promise.resolve()).then(function () { return Promise.all(drafts.map(function (d) {
         var existing = d.existingId ? store.find('documentos', d.existingId) : null;
@@ -236,7 +233,6 @@
       })); }).then(function () { progress.remove(); UI.note(nuevos + ' nuevo(s), ' + actualizados + ' actualizado(s)' + (fallidos ? ', ' + fallidos + ' sin archivo: ' + ultimoError : '') + ' en la biblioteca', { duration: fallidos ? 10000 : 4000 }); })
           .catch(function (err) { UI.note('No se pudieron subir los archivos: ' + (err && err.message || err)); });
       }
-      if (uploads.length && !global.BPAPLUS.drive.getClientId()) return global.BPAPLUS.drive.connectPanel(saveAll);
       saveAll();
     }, store.byDg('documentos'));
   }
@@ -316,7 +312,7 @@
     idx.push({ type: 'Acción', name: 'Cargar acta llenada', run: function () { V.open.cargarActa(); } });
     idx.push({ type: 'Acción', name: 'Exportar respaldo', run: exportData });
     idx.push({ type: 'Acción', name: 'Importar respaldo', run: importData });
-    idx.push({ type: 'Acción', name: 'Escanear carpeta BPA', run: driveImport });
+    idx.push({ type: 'Acción', name: 'Escanear documentos', run: driveImport });
     idx.push({ type: 'Acción', name: 'Importar cronograma', run: function () { importCronograma(); } });
     idx.push({ type: 'Acción', name: 'Cambiar tema claro/oscuro', run: toggleTheme });
     idx.push({ type: 'Acción', name: 'Nueva droguería', run: function () { V.open.dgForm(null); } });
@@ -409,7 +405,7 @@
     var saved; try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
     applyTheme(saved || 'light');
 
-    var Lock = global.BPAPLUS.lock, Auth = global.BPAPLUS.auth;
+    var Auth = global.BPAPLUS.auth;
     function start() {
       V.setStore(store);
       if (global.BPAPLUS.alerts) global.BPAPLUS.alerts.setStore(store, V);
@@ -428,14 +424,10 @@
     }
     function gate(mod) { return new Promise(function (ok) { if (mod) mod.gate(ok); else ok(); }); }
 
-    /* Con el PIN ya creado, su pantalla sale al instante y Firebase (módulos, sesión y datos)
-       carga mientras se escribe: antes el PIN esperaba a Firebase y los datos esperaban al PIN.
-       Si no hay sesión, el login sale encima (z-index mayor). En un equipo sin PIN se mantiene
-       el orden cuenta → PIN, para no pedir un PIN antes de saber de quién es la cuenta. */
+    /* Sin PIN: basta la sesión de la cuenta, que Firebase recuerda en este equipo. */
     var authed = gate(Auth);
-    var unlocked = Lock && Lock.isEnabled() ? gate(Lock) : authed.then(function () { return gate(Lock); });
     var loaded = authed.then(loadData);
-    Promise.all([loaded, unlocked.then(start)]).then(function (r) {
+    Promise.all([loaded, authed.then(start)]).then(function (r) {
       route();
       if (r[0]) refresh();
     }).catch(function (err) {

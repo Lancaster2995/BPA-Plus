@@ -2,14 +2,14 @@
 // No es la web en pequeño: es el acta REGISTRO_004 en la mano para recorrer el almacén, el
 // panorama de la droguería activa y la consulta de documentos. Lo administrativo queda en la web.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alerts, Avisos, Cloud, D, DB, Lock, UI } from "./legacy.js";
+import { Alerts, Avisos, Cloud, D, DB, R, UI } from "./legacy.js";
 import {
   archivos, clave, contexto, dondeQuedo, mover, nombreCorto, pendiente, primeroDe, respondidos, responder, ruta, textoItem, urlDrive,
 } from "./data.js";
 
 const WEB_URL = "https://bpa-db.web.app/";
 const THEME_KEY = "bpa-plus-theme-v2"; // la misma clave que la web: mismo tema en el mismo sitio
-const KINDS = ["droguerias", "documentos", "documentosInspeccion", "capacitaciones", "inspecciones", "actas"];
+const KINDS = ["droguerias", "documentos", "documentosInspeccion", "capacitaciones", "inspecciones", "actas", "retiros"];
 const NIVEL = { urgente: "Urgente", pronto: "Pronto", agenda: "Agenda" };
 const DIAS_CLS = { late: "urgente", soon: "pronto", ok: "ok", muted: "agenda" };
 const KIND_LABEL = { doc: "Documento", cap: "Capacitación", insp: "Autoinspección" };
@@ -54,7 +54,6 @@ function cambiarTema() {
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined = cargando Firebase, null = sin sesión
   const [errArranque, setErrArranque] = useState("");
-  const [abierto, setAbierto] = useState(false); // PIN
   const [data, setData] = useState(null);
   const [errDatos, setErrDatos] = useState("");
   const [dgId, setDgId] = useState("");
@@ -106,7 +105,7 @@ export default function App() {
     if (!user) return;
     let vivo = true;
     // En el modo demo se siembra el ejemplo de la web (db.ensureSeed, que también siembra un retiro).
-    const sembrar = Cloud ? Promise.resolve() : import("../../js/retiro.js").then(() => DB.ensureSeed());
+    const sembrar = Cloud ? Promise.resolve() : Promise.resolve().then(() => DB.ensureSeed());
     sembrar.then(() => cargar(true)).catch(() => null)
       .then((x) => (x && x.d.droguerias.length ? x : cargar(false)))
       .then((x) => { if (!vivo) return; setData(x.d); setDgId((v) => v || x.dg || ""); refrescar(); })
@@ -136,6 +135,13 @@ export default function App() {
     return () => { removeEventListener("pagehide", vaciar); document.removeEventListener("visibilitychange", oculto); };
   }, []);
 
+  // Eliminar con «Deshacer», como removeWithUndo de la web: deshacer vuelve a escribir el mismo registro.
+  const borrar = useCallback((kind, obj, msg) => {
+    setData((d) => ({ ...d, [kind]: d[kind].filter((x) => x.id !== obj.id) }));
+    Promise.resolve().then(() => DB.del(kind, obj.id)).catch((err) => avisar("No se pudo eliminar: " + (err?.message || err)));
+    avisar(msg, { label: "Deshacer", fn: () => guardar(kind, obj) });
+  }, [guardar]);
+
   const setDg = (id) => { setDgId(id); Promise.resolve().then(() => DB.setMeta("dgActiva", id)).catch(() => {}); };
   const dg = data && (data.droguerias.find((x) => x.id === dgId) || data.droguerias[0]);
   const byDg = (k) => (data && dg ? data[k].filter((x) => x.e === dg.id) : []);
@@ -144,17 +150,18 @@ export default function App() {
   // Los vencimientos van al Worker para los avisos push (js/avisos.js); solo manda si algo cambió.
   useEffect(() => { if (data && Cloud) Avisos.programar(); }, [data]);
 
-  const llave = r.acta ? r.acta + r.pantalla + r.s + "." + r.i : r.tab + (r.vista || "") + (r.nueva ? "n" : "");
+  // Las fichas son hojas sobre la lista: abrirlas no vuelve arriba; los formularios sí.
+  const llave = r.acta ? r.acta + r.pantalla + r.s + "." + r.i : r.tab + (r.vista || "") + (r.nueva ? "n" : "") + (r.modo && r.modo !== "ficha" ? r.modo + r.id : "");
   useEffect(() => { window.scrollTo(0, 0); }, [llave]);
 
   if (errArranque) return <Aviso titulo="No se pudo abrir BPA Plus" texto={(online ? errArranque : "Sin conexión.") + " La primera vez hace falta señal para cargar Firebase."} />;
   if (user === null) return <><Login /><Toasts /></>;
-  if (!abierto && (Lock.isEnabled() || user)) return <Pin crear={!Lock.isEnabled()} onOk={() => setAbierto(true)} />;
   if (errDatos) return <Aviso titulo="No se pudieron cargar tus datos" texto={errDatos + (online ? "" : " · Sin conexión: ábrela una vez con señal.")} />;
   if (!user || !data) return <Cargando />;
   if (!dg) return <Aviso titulo="Todavía no hay droguerías" texto="Créalas en la versión web; aparecen aquí solas." web />;
 
-  const ctx = { data, dg, byDg, guardar, setDg, alertas, online };
+  const ctx = { data, dg, byDg, guardar, borrar, setDg, alertas, online };
+  const formu = r.modo && r.modo !== "ficha"; // los formularios ocupan la pantalla, sin barra inferior
   let pantalla, tabs = true, hoja = null;
   if (r.acta) {
     tabs = false;
@@ -169,7 +176,15 @@ export default function App() {
     else pantalla = <Mapa a={a} insp={insp} />;
   } else if (r.tab === "actas") {
     if (r.nueva) { tabs = false; pantalla = <NuevaActa dg={dg} byDg={byDg} guardar={guardar} insp={r.insp} />; }
+    else if (r.vista === "programa") { tabs = !formu; pantalla = <Programa {...ctx} r={r} />; }
     else pantalla = <Actas dg={dg} byDg={byDg} />;
+  } else if (r.tab === "retiro") {
+    tabs = !formu;
+    pantalla = <Retiros {...ctx} r={r} />;
+  } else if (r.tab === "mas") {
+    if (r.vista === "capacitaciones") { tabs = !formu; pantalla = <Capacitaciones {...ctx} r={r} />; }
+    else if (r.vista === "almacen") { tabs = false; pantalla = <InfoAlmacen dg={dg} guardar={guardar} />; }
+    else pantalla = <Mas dg={dg} byDg={byDg} />;
   } else if (r.tab === "documentos") {
     pantalla = <Documentos dg={dg} byDg={byDg} vista={r.vista} ficha={r.ficha} />;
   } else {
@@ -288,7 +303,8 @@ function ActaCta({ a, insp }) {
 }
 
 function Tabs({ tab }) {
-  const T = [["panorama", "/", "dashboard", "Panorama"], ["actas", "/actas", "clipboard", "Acta"], ["documentos", "/documentos", "doc", "Documentos"]];
+  const T = [["panorama", "/", "dashboard", "Panorama"], ["actas", "/actas", "clipboard", "Acta"], ["documentos", "/documentos", "doc", "Documentos"],
+    ["retiro", "/retiro", "flag", "Retiro"], ["mas", "/mas", "menu", "Más"]];
   return (
     <nav className="tabs" aria-label="Secciones">
       {T.map(([id, p, ic, l]) => (
@@ -306,7 +322,7 @@ function Actas({ dg, byDg }) {
   const actas = byDg("actas").map(normalizar).sort((x, y) => (x.completada ? 1 : 0) - (y.completada ? 1 : 0) || porFecha(x, y));
   return (
     <>
-      <header className="ptop"><h1>Actas de inspección</h1><p>REGISTRO_004 · {dg.nombre}</p></header>
+      <header className="ptop"><h1>Actas de inspección</h1><p>REGISTRO_004 · {dg.nombre}</p><SegActa vista="actas" /></header>
       <main className="pad cuerpo">
         <button className="btn pri" onClick={() => nav.push("/actas/nueva")}><Ico n="plus" />Nueva acta</button>
         {actas.length ? (
@@ -692,6 +708,561 @@ function ArchivosDrive({ lista, enlace }) {
   );
 }
 
+/* =============================== Formularios: un campo por línea, error debajo =============================== */
+function useForm(init) {
+  const [f, setF] = useState(init);
+  const [err, setErr] = useState({});
+  const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErr((e) => (e[k] ? { ...e, [k]: "" } : e)); };
+  const t = (k) => String(f[k] ?? "").trim();
+  // o: { type, mono, area, rows, ph, attrs }
+  const inp = (k, l, o = {}) => (
+    <label key={k}>{l}
+      {o.area
+        ? <textarea id={"f_" + k} className="inp" rows={o.rows || 3} value={f[k] ?? ""} placeholder={o.ph} onChange={(e) => set(k, e.target.value)} />
+        : <input id={"f_" + k} className={"inp" + (o.mono ? " mono" : "") + (err[k] ? " bad" : "")} type={o.type || "text"} value={f[k] ?? ""}
+            placeholder={o.ph} aria-invalid={err[k] ? true : undefined} onChange={(e) => set(k, e.target.value)} {...o.attrs} />}
+      {err[k] && <span className="err" role="alert">{err[k]}</span>}
+    </label>
+  );
+  const sel = (k, l, opciones) => (
+    <label key={k}>{l}
+      <select className="inp" value={f[k] ?? ""} onChange={(e) => set(k, e.target.value)}>
+        {opciones.map((o) => (Array.isArray(o) ? <option key={o[0]} value={o[0]}>{o[1]}</option> : <option key={o}>{o}</option>))}
+      </select>
+    </label>
+  );
+  const falla = (k, msg) => { setErr({ [k]: msg }); setTimeout(() => document.getElementById("f_" + k)?.focus(), 0); return false; };
+  return { f, set, setF, t, inp, sel, falla };
+}
+
+function Cabecera({ titulo, sub, volver, fallback }) {
+  return (
+    <header className="ahead compacto">
+      <button className="back" onClick={() => nav.back(fallback)}>‹ {volver}</button>
+      <h3>{titulo}</h3>
+      {sub && <div className="meta">{sub}</div>}
+    </header>
+  );
+}
+
+const num = (v) => +v || 0;
+const ArchivoLink = ({ a }) => {
+  const u = urlDrive(a), nombre = a.name || a.originalName || "Archivo";
+  return u
+    ? <a className="file" href={u} target="_blank" rel="noopener noreferrer"><Ico n="doc" s={18} /><span>{nombre}</span></a>
+    : <span className="file"><Ico n="doc" s={18} /><span>{nombre}</span></span>;
+};
+
+/* =============================== Retiro de mercado (js/retiro.js) =============================== */
+const esSim = (x) => x.simulacro !== false;
+const TagRetiro = ({ x }) => <span className={"tag " + (esSim(x) ? "pronto" : "urgente")}>{esSim(x) ? "Simulacro" : "Retiro real"}</span>;
+
+function Retiros({ dg, byDg, guardar, r }) {
+  const rs = byDg("retiros").slice().sort((a, b) => String(b.cartaFabFecha || "").localeCompare(String(a.cartaFabFecha || "")));
+  const x = r.id && rs.find((y) => y.id === r.id);
+  if (r.modo === "nueva" || (r.modo === "editar" && x)) return <FormRetiro dg={dg} x={r.modo === "editar" ? x : null} guardar={guardar} />;
+  if (r.modo && r.modo !== "nueva" && !x) return <Aviso titulo="Ese retiro ya no está" texto="Quizá se eliminó desde la web." volver />;
+  return (
+    <>
+      <header className="ptop"><h1>Retiro de mercado</h1><p>{plural(rs.length, "simulacro", "simulacros")} · {dg.nombre}</p></header>
+      <main className="pad cuerpo">
+        <button className="btn pri" onClick={() => nav.push("/retiro/nueva")}><Ico n="plus" />Nuevo simulacro</button>
+        {rs.length ? (
+          <section className="card lista" style={{ marginTop: 14 }}>
+            {rs.map((y) => (
+              <button key={y.id} className="arow" onClick={() => nav.push("/retiro/ficha/" + y.id)}>
+                <span className="tx">
+                  <b>{y.producto}</b>
+                  <span className="sub">Lote <span className="mono">{y.lote}</span> · {D.fLocal(y.cartaFabFecha)}</span>
+                  <span className="sub">{y.manual ? "Expediente cargado" : `Recuperado ${R.recuperado(y)} de ${R.distribuida(y)} · ${plural((y.dests || []).length, "destinatario", "destinatarios")}`}</span>
+                </span>
+                <TagRetiro x={y} />
+              </button>
+            ))}
+          </section>
+        ) : <p className="vacio-txt">Sin simulacros de retiro. Carga el producto, el lote y a quién se le distribuyó: BPA Plus arma los documentos del expediente.</p>}
+      </main>
+      {x && r.modo === "ficha" && <FichaRetiro x={x} dg={dg} onClose={() => nav.back("/retiro")} />}
+    </>
+  );
+}
+
+function FichaRetiro({ x, dg, onClose }) {
+  const docs = x.manual ? [] : R.documentos(dg, x), arch = x.archivos || [];
+  const keys = docs.map((d) => d.key);
+  const otros = arch.filter((a) => !keys.includes(a.doc));
+  return (
+    <Hoja onClose={onClose} titulo={x.producto}>
+      <div className="fhead"><code>Lote {x.lote}</code><TagRetiro x={x} /></div>
+      <h4>{x.producto}</h4>
+      <dl className="kv">
+        {x.manual ? <><dt>Fecha del retiro</dt><dd>{D.fLocal(x.cartaFabFecha)}</dd></> : <>
+          <dt>Fabricante</dt><dd>{x.fabricante || "—"}</dd>
+          <dt>Carta</dt><dd><span className="mono">{x.cartaFabNum || "—"}</span> · {D.fLocal(x.cartaFabFecha)}</dd>
+          <dt>Motivo</dt><dd>{x.motivo || "—"}</dd>
+          <dt>Reg. sanitario</dt><dd className="mono">{x.rs || "—"}</dd>
+          <dt>Recuperado</dt><dd>{R.recuperado(x)} de {R.distribuida(x)} unidad(es) distribuida(s)</dd>
+        </>}
+      </dl>
+      {!x.manual && (
+        <>
+          <h5 className="sub-t">Expediente · {docs.length} documentos</h5>
+          <ol className="docs-ret">
+            {docs.map((d) => (
+              <li key={d.key}>{d.label}{arch.filter((a) => a.doc === d.key).map((a, k) => <ArchivoLink key={k} a={a} />)}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      <h5 className="sub-t">{x.manual ? `Archivos del expediente (${arch.length})` : "Otros archivos"}</h5>
+      {otros.length ? otros.map((a, k) => <ArchivoLink key={k} a={a} />) : <p className="nota">Sin archivos. Se cargan desde la versión web.</p>}
+      <div className="dos acciones">
+        {!x.manual && <button className="btn ghost" onClick={() => nav.push("/retiro/editar/" + x.id)}><Ico n="edit" />Editar</button>}
+        <a className="btn ghost" href={WEB_URL + "#/retiros"} target="_blank" rel="noopener noreferrer"><Ico n="print" />Imprimir (web)</a>
+      </div>
+    </Hoja>
+  );
+}
+
+const DEST_NUEVO = () => ({ tipo: "cliente", cargo: "Gerente General", fechaCarta: D.isoHoy() });
+
+// Los mismos campos que el formulario de la web (retiro.js `form`); las cifras derivadas salen de retiro.js.
+function FormRetiro({ dg, x, guardar }) {
+  const { f, set, t, inp, falla } = useForm(() => {
+    const b = x || R.nuevo(dg.id);
+    return { ...b, distribuida: R.distribuida(b), dests: (b.dests || []).map((d) => ({ ...d })) };
+  });
+  const setDest = (i, k, v) => set("dests", f.dests.map((d, j) => (j === i ? { ...d, [k]: v } : d)));
+  const di = (i, k, l, o = {}) => (
+    <label>{l}<input className={"inp" + (o.mono ? " mono" : "")} type={o.type || "text"} value={f.dests[i][k] ?? ""} onChange={(e) => setDest(i, k, e.target.value)} {...o.attrs} /></label>
+  );
+  const enviar = (e) => {
+    e.preventDefault();
+    if (!t("producto")) return falla("producto", "Ingresa el producto.");
+    if (!t("lote")) return falla("lote", "Ingresa el lote.");
+    const ds = f.dests.map((d) => ({
+      tipo: d.tipo, nombre: String(d.nombre || "").trim(), ruc: String(d.ruc || "").trim(), direccion: String(d.direccion || "").trim(),
+      firmante: String(d.firmante || "").trim(), cargo: String(d.cargo || "").trim(), guia: String(d.guia || "").trim(),
+      entregada: num(d.entregada), stock: num(d.stock), fechaCarta: d.fechaCarta || "", fechaResp: d.fechaResp || "",
+    })).filter((d) => d.nombre);
+    if (!ds.length) { avisar("Agrega al menos un destinatario con razón social: sin él no hay carta de inmovilización ni orden de retiro."); return; }
+    const obj = {
+      ...(x || {}), id: x ? x.id : D.nextId(), e: dg.id, simulacro: f.simulacro !== false,
+      producto: t("producto"), codigo: t("codigo"), lote: t("lote"), presentacion: t("presentacion"), venc: t("venc"),
+      rs: t("rs"), factura: t("factura"), facturaFecha: t("facturaFecha"), distribuida: num(f.distribuida),
+      fabricante: t("fabricante"), cartaFabNum: t("cartaFabNum"), cartaFabFecha: t("cartaFabFecha") || D.isoHoy(),
+      fabFirmante: t("fabFirmante"), fabCargo: t("fabCargo"), motivo: t("motivo") || "un problema de calidad",
+      dests: ds, repLegal: t("repLegal"), comunicacion: t("comunicacion"),
+      fSolicitud: t("fSolicitud"), fIngreso: t("fIngreso"), fIngresoUlt: t("fIngresoUlt"), fDestruccion: t("fDestruccion"), digemidFecha: t("digemidFecha"),
+      costoComercial: num(f.costoComercial), costoProceso: num(f.costoProceso), vencidas: num(f.vencidas),
+      conclusiones: t("conclusiones"), fCierre: t("digemidFecha") || D.isoHoy(), createdAt: (x && x.createdAt) || Date.now(),
+    };
+    guardar("retiros", obj);
+    avisar(x ? "Simulacro actualizado" : "Simulacro creado");
+    nav.back("/retiro");
+  };
+  const n = { type: "number", mono: true, attrs: { min: 0, inputMode: "numeric" } };
+  return (
+    <div className="pantalla">
+      <Cabecera titulo={x ? "Editar simulacro" : "Nuevo simulacro de retiro"} sub={dg.nombre} volver="Retiro" fallback="/retiro" />
+      <form className="form pad" onSubmit={enviar} noValidate>
+        <label className="check"><input type="checkbox" checked={f.simulacro !== false} onChange={(e) => set("simulacro", e.target.checked)} />Es un simulacro (se marca en todos los documentos)</label>
+        <h2 className="sec-t">Producto</h2>
+        {inp("producto", "Producto")}
+        <div className="dos">{inp("lote", "Lote / serie", { mono: true })}{inp("rs", "Registro sanitario", { mono: true })}</div>
+        {inp("distribuida", "Unidades del lote (importación)", n)}
+        <details className="mas">
+          <summary>Más datos del producto</summary>
+          <div className="dos">{inp("codigo", "Código", { mono: true })}{inp("venc", "Vencimiento", { ph: "N/A" })}</div>
+          {inp("presentacion", "Presentación comercial")}
+          {inp("factura", "Factura / invoice del ingreso")}
+          {inp("facturaFecha", "Fecha de la factura", { type: "date" })}
+        </details>
+        <h2 className="sec-t">Carta del fabricante</h2>
+        {inp("fabricante", "Fabricante")}
+        <div className="dos">{inp("cartaFabNum", "N° de carta", { mono: true })}{inp("cartaFabFecha", "Fecha de la carta", { type: "date" })}</div>
+        <div className="dos">{inp("fabFirmante", "Quien firma")}{inp("fabCargo", "Cargo")}</div>
+        {inp("motivo", "Motivo del retiro")}
+        <h2 className="sec-t">Destinatarios · {f.dests.length}</h2>
+        {f.dests.map((d, i) => (
+          <section className="card dest" key={i}>
+            <div className="dest-top">
+              <b>Destinatario {i + 1}</b>
+              <button type="button" className="link peligro" onClick={() => set("dests", f.dests.filter((_, j) => j !== i))}>Quitar</button>
+            </div>
+            <label>Tipo
+              <select className="inp" value={d.tipo} onChange={(e) => setDest(i, "tipo", e.target.value)}>
+                <option value="almacen">Almacén</option><option value="cliente">Cliente</option>
+              </select>
+            </label>
+            {di(i, "nombre", "Razón social")}
+            <div className="dos">{di(i, "ruc", "RUC", { mono: true, attrs: { inputMode: "numeric" } })}{di(i, "guia", "Guía o factura")}</div>
+            {di(i, "direccion", "Dirección")}
+            <div className="dos">{di(i, "firmante", "Quien firma la respuesta")}{di(i, "cargo", "Cargo")}</div>
+            <div className="dos">{di(i, "entregada", "Unidades entregadas", n)}{di(i, "stock", "Stock recuperado", n)}</div>
+            <div className="dos">{di(i, "fechaCarta", "Fecha de la carta", { type: "date" })}{di(i, "fechaResp", "Fecha de la respuesta", { type: "date" })}</div>
+          </section>
+        ))}
+        <button type="button" className="btn ghost" onClick={() => set("dests", f.dests.concat(DEST_NUEVO()))}><Ico n="plus" />Agregar destinatario</button>
+        <p className="nota">Recuperado: <b>{R.recuperado(f)}</b> de <b>{num(f.distribuida)}</b> unidad(es).</p>
+        <details className="mas">
+          <summary>Cierre y eficacia</summary>
+          <div className="dos">{inp("repLegal", "Representante legal")}{inp("comunicacion", "Comunicación usada")}</div>
+          <div className="dos">{inp("fSolicitud", "Primera solicitud", { type: "date" })}{inp("fIngreso", "Ingreso del primero", { type: "date" })}</div>
+          <div className="dos">{inp("fIngresoUlt", "Ingreso del último", { type: "date" })}{inp("fDestruccion", "Destrucción", { type: "date" })}</div>
+          <div className="dos">{inp("costoComercial", "Costo de comercialización", { ...n, attrs: { min: 0, step: "0.01", inputMode: "decimal" } })}{inp("costoProceso", "Costo del retiro", { ...n, attrs: { min: 0, step: "0.01", inputMode: "decimal" } })}</div>
+          <div className="dos">{inp("vencidas", "Unidades vencidas", n)}{inp("digemidFecha", "Comunicación a DIGEMID", { type: "date" })}</div>
+          {inp("conclusiones", "Conclusiones", { area: true })}
+        </details>
+        <button className="btn pri" type="submit">Guardar</button>
+      </form>
+    </div>
+  );
+}
+
+/* =============================== Más =============================== */
+function Mas({ dg, byDg }) {
+  const caps = byDg("capacitaciones"), real = caps.filter((c) => D.ecap(c) === "realizada").length;
+  return (
+    <>
+      <header className="ptop"><h1>Más</h1><p>{dg.nombre}</p></header>
+      <main className="pad cuerpo">
+        <section className="card lista">
+          <button className="arow" onClick={() => nav.push("/capacitaciones")}>
+            <Ico n="cap" /><span className="tx"><b>Capacitaciones</b><span className="sub">{real} de {caps.length} realizadas</span></span><span className="cnt">›</span>
+          </button>
+          <button className="arow" onClick={() => nav.push("/actas/programa")}>
+            <Ico n="calendar" /><span className="tx"><b>Programa de autoinspecciones</b><span className="sub">{plural(byDg("inspecciones").filter((i) => !i.real).length, "pendiente", "pendientes")}</span></span><span className="cnt">›</span>
+          </button>
+          <button className="arow" onClick={() => nav.push("/almacen")}>
+            <Ico n="building" /><span className="tx"><b>Información del almacén</b><span className="sub">{dg.ruc ? "RUC " + dg.ruc : "Sin RUC"}{dg.registroDigemid ? " · Reg. " + dg.registroDigemid : ""}</span></span><span className="cnt">›</span>
+          </button>
+          <a className="arow" href={WEB_URL} target="_blank" rel="noopener noreferrer">
+            <Ico n="dashboard" /><span className="tx"><b>Abrir la versión web</b><span className="sub">Imprimir, cargar archivos y formatos propios</span></span><span className="cnt">›</span>
+          </a>
+        </section>
+      </main>
+    </>
+  );
+}
+
+/* =============================== Capacitaciones =============================== */
+const AREAS = ["Almacén", "Calidad", "Aseguramiento de la calidad", "Dirección Técnica", "Administración", "Otra"]; // las de views.js
+const FRECS = ["Única", "Trimestral", "Semestral", "Anual", "Según necesidad"];
+const FILT_CAP = [["todos", "Todas"], ["pendiente", "Pendientes"], ["realizada", "Realizadas"], ["vencida", "Vencidas"]];
+
+function Filtros({ opciones, valor, cuenta, onChange }) {
+  return (
+    <div className={"seg n" + opciones.length} role="tablist">
+      {opciones.map(([v, l]) => (
+        <button key={v} role="tab" aria-selected={valor === v} className={valor === v ? "on" : ""} onClick={() => onChange(v)}>{l}<small>{cuenta(v)}</small></button>
+      ))}
+    </div>
+  );
+}
+
+function Capacitaciones({ dg, byDg, guardar, borrar, r }) {
+  const [filt, setFilt] = useState("todos");
+  const all = byDg("capacitaciones");
+  const c = r.id && all.find((y) => y.id === r.id);
+  if (r.modo === "nueva" || (r.modo === "editar" && c)) return <FormCap dg={dg} c={r.modo === "editar" ? c : null} todas={all} guardar={guardar} />;
+  if (r.modo && r.modo !== "nueva" && !c) return <Aviso titulo="Esa capacitación ya no está" texto="Quizá se eliminó desde la web." volver />;
+  const cuenta = (v) => (v === "todos" ? all.length : all.filter((y) => D.ecap(y) === v).length);
+  const caps = all.filter((y) => filt === "todos" || D.ecap(y) === filt).sort((a, b) => D.dias(a.fecha) - D.dias(b.fecha));
+  return (
+    <>
+      <header className="ptop">
+        <button className="back" onClick={() => nav.back("/mas")}>‹ Más</button>
+        <h1>Capacitaciones</h1><p>{cuenta("realizada")} de {all.length} realizadas · {dg.nombre}</p>
+        <Filtros opciones={FILT_CAP} valor={filt} cuenta={cuenta} onChange={setFilt} />
+      </header>
+      <main className="pad cuerpo">
+        <button className="btn pri" onClick={() => nav.push("/capacitaciones/nueva")}><Ico n="plus" />Programar capacitación</button>
+        {caps.length ? (
+          <section className="card lista" style={{ marginTop: 14 }}>
+            {caps.map((y) => {
+              const e = D.ecap(y), n = (y.capacitados || []).length;
+              return (
+                <button key={y.id} className="arow" onClick={() => nav.push("/capacitaciones/ficha/" + y.id)}>
+                  <span className="tx"><b>{y.tema}</b><span className="sub">{D.fLocal(y.fecha)} · {y.area}{n ? " · " + plural(n, "participante", "participantes") : ""}</span></span>
+                  <span className={"tag " + e}>{D.EST_LABEL[e]}</span>
+                </button>
+              );
+            })}
+          </section>
+        ) : <p className="vacio-txt">{all.length ? "Ninguna capacitación coincide con el filtro." : "Programa tu primera capacitación del año."}</p>}
+      </main>
+      {c && r.modo === "ficha" && <FichaCap c={c} guardar={guardar} borrar={borrar} onClose={() => nav.back("/capacitaciones")} />}
+    </>
+  );
+}
+
+function FichaCap({ c, guardar, borrar, onClose }) {
+  const e = D.ecap(c), att = c.capacitados || [];
+  const cambiar = () => {
+    const est = e === "realizada" ? "pendiente" : "realizada";
+    guardar("capacitaciones", { ...c, est });
+    UI.haptic(10);
+    avisar(est === "realizada" ? "Capacitación marcada como realizada" : "Capacitación vuelta a pendiente", { label: "Deshacer", fn: () => guardar("capacitaciones", c) });
+  };
+  return (
+    <Hoja onClose={onClose} titulo={c.tema}>
+      <div className="fhead"><span className={"tag " + e}>{D.EST_LABEL[e]}</span></div>
+      <h4>{c.tema}</h4>
+      <dl className="kv">
+        <dt>Fecha</dt><dd>{D.fLocal(c.fecha)}</dd>
+        <dt>Área</dt><dd>{c.area || "—"}</dd>
+        <dt>Frecuencia</dt><dd>{c.frec || "—"}</dd>
+      </dl>
+      <h5 className="sub-t">Participantes · {att.length}</h5>
+      {att.length ? (
+        <ul className="att">{att.map((p, k) => <li key={k}><span>{p.nombre}{p.cargo ? <small>{p.cargo}</small> : null}</span><b className="mono">{p.nota === "" || p.nota == null ? "—" : p.nota + "/20"}</b></li>)}</ul>
+      ) : <p className="nota">Sin participantes registrados.</p>}
+      {(c.materiales || []).length > 0 && <><h5 className="sub-t">Material</h5>{c.materiales.map((a, k) => <ArchivoLink key={k} a={a} />)}</>}
+      <button className="btn pri" onClick={cambiar}><Ico n={e === "realizada" ? "undo" : "check"} />{e === "realizada" ? "Volver a pendiente" : "Marcar realizada"}</button>
+      <div className="dos acciones">
+        <button className="btn ghost" onClick={() => nav.push("/capacitaciones/editar/" + c.id)}><Ico n="edit" />Editar</button>
+        <button className="btn ghost peligro" onClick={() => { nav.back("/capacitaciones"); borrar("capacitaciones", c, "Capacitación eliminada"); }}><Ico n="trash" />Eliminar</button>
+      </div>
+      <p className="nota">El acta de asistencia y el material se imprimen y cargan desde la versión web.</p>
+    </Hoja>
+  );
+}
+
+function FormCap({ dg, c, todas, guardar }) {
+  const { f, set, t, inp, sel, falla } = useForm(() => ({
+    tema: "", area: "Almacén", frec: "Anual", fecha: D.isoDesdeHoy(30), ...(c || {}),
+    capacitados: ((c && c.capacitados) || []).map((p) => ({ ...p, nota: p.nota == null ? "" : String(p.nota) })),
+  }));
+  const [err, setErr] = useState("");
+  // Participantes ya cargados en otras capacitaciones de la droguería, para no volver a tipearlos.
+  const conocidos = useMemo(() => {
+    const m = new Map();
+    todas.forEach((y) => (y.capacitados || []).forEach((p) => { const k = D.normTxt(p.nombre); if (k) m.set(k, { nombre: p.nombre, cargo: p.cargo || "" }); }));
+    return [...m.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  }, [todas]);
+  const setP = (i, k, v) => set("capacitados", f.capacitados.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
+  const agregar = (p) => {
+    if (p.nombre && f.capacitados.some((x) => D.normTxt(x.nombre) === D.normTxt(p.nombre))) { avisar("Ese participante ya está agregado."); return; }
+    set("capacitados", f.capacitados.concat({ nota: "", ...p }));
+  };
+  const enviar = (e) => {
+    e.preventDefault();
+    if (!t("tema")) return falla("tema", "Ingresa un tema.");
+    const att = f.capacitados.map((p) => ({ nombre: String(p.nombre || "").trim(), cargo: String(p.cargo || "").trim(), nota: p.nota === "" ? "" : +p.nota })).filter((p) => p.nombre);
+    if (att.some((p) => p.nota !== "" && (!Number.isInteger(p.nota) || p.nota < 0 || p.nota > 20))) { setErr("Cada nota debe ser un número entero de 0 a 20."); return; }
+    guardar("capacitaciones", {
+      ...(c || {}), id: c ? c.id : D.nextId(), e: dg.id, tema: t("tema"), area: f.area, frec: f.frec, fecha: f.fecha || D.isoHoy(),
+      est: c ? c.est : "pendiente", capacitados: att, materiales: (c && c.materiales) || [], datosFormato: (c && c.datosFormato) || {},
+    });
+    avisar(c ? "Capacitación actualizada" : "Capacitación agregada");
+    nav.back("/capacitaciones");
+  };
+  return (
+    <div className="pantalla">
+      <Cabecera titulo={c ? "Editar capacitación" : "Nueva capacitación"} sub={dg.nombre} volver="Capacitaciones" fallback="/capacitaciones" />
+      <form className="form pad" onSubmit={enviar} noValidate>
+        {inp("tema", "Tema", { ph: "Inducción en BPA" })}
+        <div className="dos">{sel("area", "Área", AREAS)}{sel("frec", "Frecuencia", FRECS)}</div>
+        {inp("fecha", "Fecha programada", { type: "date" })}
+        <h2 className="sec-t">Participantes · {f.capacitados.length}</h2>
+        {conocidos.length > 0 && (
+          <label>Agregar un participante guardado
+            <select className="inp" value="" onChange={(e) => e.target.value !== "" && agregar(conocidos[+e.target.value])}>
+              <option value="">Seleccionar…</option>
+              {conocidos.map((p, k) => <option key={k} value={k}>{p.nombre}{p.cargo ? " · " + p.cargo : ""}</option>)}
+            </select>
+          </label>
+        )}
+        {f.capacitados.map((p, i) => (
+          <section className="card dest" key={i}>
+            <div className="dest-top"><b>Participante {i + 1}</b><button type="button" className="link peligro" onClick={() => set("capacitados", f.capacitados.filter((_, j) => j !== i))}>Quitar</button></div>
+            <label>Nombre y apellidos<input className="inp" value={p.nombre || ""} onChange={(e) => setP(i, "nombre", e.target.value)} /></label>
+            <div className="dos">
+              <label>Cargo<input className="inp" value={p.cargo || ""} onChange={(e) => setP(i, "cargo", e.target.value)} /></label>
+              <label>Nota / 20<input className="inp mono" type="number" min="0" max="20" step="1" inputMode="numeric" value={p.nota} onChange={(e) => { setP(i, "nota", e.target.value); setErr(""); }} /></label>
+            </div>
+          </section>
+        ))}
+        <button type="button" className="btn ghost" onClick={() => agregar({ nombre: "", cargo: "" })}><Ico n="plus" />Agregar participante nuevo</button>
+        {err && <p className="err" role="alert">{err}</p>}
+        <button className="btn pri" type="submit">Guardar</button>
+        <p className="nota">El material y los datos del formato de asistencia se cargan desde la versión web.</p>
+      </form>
+    </div>
+  );
+}
+
+/* =============================== Programa de autoinspecciones =============================== */
+function SegActa({ vista }) {
+  return (
+    <div className="seg" role="tablist">
+      <button role="tab" aria-selected={vista === "actas"} className={vista === "actas" ? "on" : ""} onClick={() => vista !== "actas" && nav.replace("/actas")}>Actas</button>
+      <button role="tab" aria-selected={vista === "programa"} className={vista === "programa" ? "on" : ""} onClick={() => vista !== "programa" && nav.replace("/actas/programa")}>Programa</button>
+    </div>
+  );
+}
+
+const FILT_INSP = [["todos", "Todas"], ["pendientes", "Pendientes"], ["realizadas", "Realizadas"]];
+const estadoInsp = (i) => (i.real ? ["realizada", "Realizada"] : D.dias(i.prog) < 0 ? ["vencido", "Atrasada"] : ["agenda", "Programada"]);
+
+function Programa({ dg, byDg, guardar, borrar, r }) {
+  const [filt, setFilt] = useState("pendientes");
+  const all = byDg("inspecciones");
+  const i = r.id && all.find((y) => y.id === r.id);
+  if (r.modo === "nueva" || (r.modo === "editar" && i)) return <FormInsp dg={dg} i={r.modo === "editar" ? i : null} guardar={guardar} />;
+  if (r.modo === "resultado" && i) return <FormResultado dg={dg} i={i} guardar={guardar} />;
+  if (r.modo && r.modo !== "nueva" && !i) return <Aviso titulo="Esa autoinspección ya no está" texto="Quizá se eliminó desde la web." volver />;
+  const pasa = (y, v) => v === "todos" || (v === "realizadas" ? !!y.real : !y.real);
+  const insp = all.filter((y) => pasa(y, filt)).sort((a, b) => D.dias(a.prog) - D.dias(b.prog));
+  return (
+    <>
+      <header className="ptop"><h1>Autoinspecciones</h1><p>Programa · {dg.nombre}</p><SegActa vista="programa" /></header>
+      <main className="pad cuerpo">
+        <Filtros opciones={FILT_INSP} valor={filt} cuenta={(v) => all.filter((y) => pasa(y, v)).length} onChange={setFilt} />
+        <button className="btn pri" style={{ marginTop: 12 }} onClick={() => nav.push("/actas/programa/nueva")}><Ico n="plus" />Programar autoinspección</button>
+        {insp.length ? (
+          <section className="card lista" style={{ marginTop: 14 }}>
+            {insp.map((y) => {
+              const [cls, l] = estadoInsp(y);
+              return (
+                <button key={y.id} className="arow" onClick={() => nav.push("/actas/programa/ficha/" + y.id)}>
+                  <span className="tx"><b>{y.area}</b>
+                    <span className="sub">{y.real ? `Realizada el ${D.fLocal(y.real)} · ${plural(y.hall || 0, "hallazgo", "hallazgos")}` : `${D.fLocal(y.prog)} · ${D.fDias(D.dias(y.prog)).txt}`}</span>
+                  </span>
+                  <span className={"tag " + cls}>{l}</span>
+                </button>
+              );
+            })}
+          </section>
+        ) : <p className="vacio-txt">{all.length ? "Ninguna coincide con el filtro." : "Programa tu primera autoinspección."}</p>}
+      </main>
+      {i && r.modo === "ficha" && <FichaInsp i={i} actas={byDg("actas").filter((a) => a.inspeccionId === i.id).map(normalizar).sort(porFecha)} borrar={borrar} onClose={() => nav.back("/actas/programa")} />}
+    </>
+  );
+}
+
+function FichaInsp({ i, actas, borrar, onClose }) {
+  const [cls, l] = estadoInsp(i);
+  const abierta = actas.find((a) => !a.completada);
+  return (
+    <Hoja onClose={onClose} titulo={i.area}>
+      <div className="fhead"><span className={"tag " + cls}>{l}</span></div>
+      <h4>{i.area}</h4>
+      <dl className="kv">
+        <dt>Programada</dt><dd>{D.fLocal(i.prog)}</dd>
+        {i.real && <><dt>Realizada</dt><dd>{D.fLocal(i.real)}</dd><dt>Hallazgos abiertos</dt><dd>{i.hall || 0}</dd></>}
+      </dl>
+      {i.real && i.result && <><h5 className="sub-t">Resultado</h5><p className="texto">{i.result}</p></>}
+      <h5 className="sub-t">Actas vinculadas · {actas.length}</h5>
+      {actas.length ? actas.map((a) => (
+        <button key={a.id} className="file" onClick={() => nav.replace("/acta/" + a.id)}>
+          <Ico n="clipboard" s={18} /><span>Acta N.° {a.numActa || "—"} · {D.fLocal(a.fecha)}</span><small>{a.completada ? "completa" : pct(D.hallazgos(a).evaluados, D.hallazgos(a).total)}</small>
+        </button>
+      )) : <p className="nota">Sin actas vinculadas.</p>}
+      {!i.real && (
+        <>
+          <button className="btn pri" onClick={() => (abierta ? (nav.replace("/acta/" + abierta.id), nav.push(urlItem(abierta.id, dondeQuedo(abierta)))) : nav.replace("/actas/nueva/" + i.id))}>
+            <Ico n="clipboard" />{abierta ? "Seguir acta" : "Iniciar acta"}
+          </button>
+          <button className="btn ghost" onClick={() => nav.push("/actas/programa/resultado/" + i.id)}><Ico n="check" />Registrar resultado</button>
+        </>
+      )}
+      <div className="dos acciones">
+        <button className="btn ghost" onClick={() => nav.push("/actas/programa/editar/" + i.id)}><Ico n="edit" />Editar</button>
+        <button className="btn ghost peligro" onClick={() => { nav.back("/actas/programa"); borrar("inspecciones", i, "Autoinspección eliminada"); }}><Ico n="trash" />Eliminar</button>
+      </div>
+    </Hoja>
+  );
+}
+
+function FormInsp({ dg, i, guardar }) {
+  const { t, inp } = useForm(() => ({ area: "Almacén general", prog: D.isoDesdeHoy(30), ...(i || {}) }));
+  const enviar = (e) => {
+    e.preventDefault();
+    guardar("inspecciones", {
+      ...(i || {}), id: i ? i.id : D.nextId(), e: dg.id, area: t("area") || "Almacén general", prog: t("prog") || D.isoHoy(),
+      real: i ? i.real : null, result: i ? i.result : "", hall: i ? i.hall : 0,
+    });
+    avisar(i ? "Autoinspección actualizada" : "Autoinspección programada");
+    nav.back("/actas/programa");
+  };
+  return (
+    <div className="pantalla">
+      <Cabecera titulo={i ? "Editar autoinspección" : "Programar autoinspección"} sub={dg.nombre} volver="Programa" fallback="/actas/programa" />
+      <form className="form pad" onSubmit={enviar} noValidate>
+        {inp("area", "Área a inspeccionar")}
+        {inp("prog", "Fecha programada", { type: "date" })}
+        <button className="btn pri" type="submit">Guardar</button>
+      </form>
+    </div>
+  );
+}
+
+function FormResultado({ dg, i, guardar }) {
+  const { f, t, inp } = useForm(() => ({ real: D.isoHoy(), hall: "0", result: "" }));
+  const enviar = (e) => {
+    e.preventDefault();
+    guardar("inspecciones", { ...i, real: t("real") || D.isoHoy(), hall: Math.max(0, Math.round(num(f.hall))), result: t("result") });
+    avisar("Resultado registrado", { label: "Deshacer", fn: () => guardar("inspecciones", i) });
+    nav.back("/actas/programa");
+  };
+  return (
+    <div className="pantalla">
+      <Cabecera titulo="Registrar resultado" sub={i.area + " · programada el " + D.fLocal(i.prog)} volver="Programa" fallback="/actas/programa" />
+      <form className="form pad" onSubmit={enviar} noValidate>
+        {inp("real", "Fecha de realización", { type: "date" })}
+        {inp("hall", "Hallazgos abiertos", { type: "number", mono: true, attrs: { min: 0, inputMode: "numeric" } })}
+        {inp("result", "Resultado / observaciones", { area: true, ph: "Resumen de la inspección…" })}
+        <button className="btn pri" type="submit"><Ico n="check" />Registrar</button>
+        <p className="nota">Si la hiciste con un acta en el teléfono, regístrala desde «Cierre y resultado» del acta: toma los hallazgos solos.</p>
+      </form>
+    </div>
+  );
+}
+
+/* =============================== Información del almacén (vInformacionAlmacen de la web) =============================== */
+const CAMPOS_DG = ["nombre", "nombreComercial", "ruc", "dt", "registroDigemid", "fechaInicio", "actividad", "horario", "representantes", "gruposProducto",
+  "direccion", "direccionAlmacen", "areaAlmacen", "tipoCuarentena", "tipoAlmacenamiento"];
+
+function InfoAlmacen({ dg, guardar }) {
+  const { f, t, inp, sel, falla } = useForm(() => Object.fromEntries(CAMPOS_DG.map((k) => [k, k === "tipoAlmacenamiento" ? (dg[k] === "Tercerizado" ? "Tercerizado" : "Propio") : dg[k] ?? ""])));
+  const enviar = (e) => {
+    e.preventDefault();
+    const razon = t("nombre"), ruc = t("ruc");
+    if (!razon) return falla("nombre", "Ingresa la razón social.");
+    if (ruc && !/^\d{11}$/.test(ruc)) return falla("ruc", "Ingresa un RUC de 11 dígitos.");
+    const o = Object.fromEntries(CAMPOS_DG.map((k) => [k, t(k)]));
+    o.areaAlmacen = f.areaAlmacen;
+    guardar("droguerias", { ...dg, ...o, init: razon.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() });
+    avisar("Información del almacén guardada");
+    nav.back("/mas");
+  };
+  return (
+    <div className="pantalla">
+      <Cabecera titulo="Información del almacén" sub="Ficha de la droguería · se usa en actas y formatos" volver="Más" fallback="/mas" />
+      <form className="form pad" onSubmit={enviar} noValidate>
+        <h2 className="sec-t">Empresa</h2>
+        {inp("nombre", "Razón social")}
+        {inp("nombreComercial", "Nombre comercial")}
+        <div className="dos">{inp("ruc", "RUC", { mono: true, attrs: { inputMode: "numeric", maxLength: 11 } })}{inp("dt", "Director técnico")}</div>
+        <h2 className="sec-t">Registro DIGEMID</h2>
+        <div className="dos">{inp("registroDigemid", "N° de registro", { mono: true })}{inp("fechaInicio", "Fecha de inicio", { type: "date" })}</div>
+        {inp("actividad", "Actividad")}
+        {inp("horario", "Horario de funcionamiento")}
+        {inp("representantes", "Representantes legales (uno por línea)", { area: true })}
+        {inp("gruposProducto", "Grupos de producto (uno por línea)", { area: true })}
+        <h2 className="sec-t">Almacén</h2>
+        {inp("direccion", "Dirección")}
+        {inp("direccionAlmacen", "Dirección del almacén")}
+        <div className="dos">{inp("areaAlmacen", "Área declarada (m²)", { type: "number", mono: true, attrs: { min: 0, step: "0.01", inputMode: "decimal" } })}{sel("tipoAlmacenamiento", "Almacenamiento", ["Propio", "Tercerizado"])}</div>
+        {inp("tipoCuarentena", "Tipo de cuarentena")}
+        <button className="btn pri" type="submit"><Ico n="check" />Guardar información</button>
+      </form>
+    </div>
+  );
+}
+
 /* =============================== Hojas =============================== */
 function Hoja({ onClose, titulo, children }) {
   useEffect(() => {
@@ -786,16 +1357,8 @@ function HojaAlertas({ dg, setDg, alertas }) {
 }
 
 /* =============================== Acceso =============================== */
-function mensaje(err) {
-  const c = (err && err.code) || "";
-  if (/invalid-credential|wrong-password|user-not-found/.test(c)) return "Correo o contraseña incorrectos.";
-  if (/network-request-failed/.test(c)) return "Sin conexión. Conéctate para iniciar sesión por primera vez.";
-  if (/too-many-requests/.test(c)) return "Demasiados intentos. Espera un momento y vuelve a probar.";
-  if (/invalid-email/.test(c)) return "Escribe un correo válido.";
-  return (err && err.message) || "No se pudo iniciar sesión.";
-}
-
 function Login() {
+  const mensaje = Cloud.authMessage;
   const [email, setEmail] = useState(""), [clave, setClave] = useState("");
   const [msg, setMsg] = useState(""), [ok, setOk] = useState(false), [ocupado, setOcupado] = useState(false);
   const entrar = (e) => {
@@ -821,68 +1384,8 @@ function Login() {
         {msg && <div className={"acceso-msg" + (ok ? " ok" : "")} role="alert">{msg}</div>}
         <button className="btn pri" disabled={ocupado}>Iniciar sesión</button>
         <button type="button" className="link" onClick={olvido} disabled={ocupado}>Olvidé mi contraseña</button>
-        <p className="nota">Es la misma cuenta de BPA Plus en la web. Después se pide el PIN de este teléfono.</p>
+        <p className="nota">Es la misma cuenta de BPA Plus en la web.</p>
       </form>
-    </div>
-  );
-}
-
-// El PIN de js/lock.js (salteado, SHA-256, solo en este dispositivo). En el mismo sitio que la web es el mismo PIN.
-function Pin({ crear, onOk }) {
-  const [buf, setBuf] = useState(""), [primero, setPrimero] = useState(""), [err, setErr] = useState(""), [temblor, setTemblor] = useState(0);
-  const bufRef = useRef("");
-  const poner = (b) => { bufRef.current = b; setBuf(b); };
-  const fallo = (m) => { setErr(m); poner(""); setTemblor((x) => x + 1); UI.haptic(60); };
-  const confirmar = (b) => {
-    if (b.length < 4) return;
-    if (!crear) return Lock.verify(b).then((ok) => (ok ? onOk() : fallo("PIN incorrecto")));
-    if (!primero) { setPrimero(b); poner(""); return; }
-    if (b !== primero) { setPrimero(""); return fallo("Los PIN no coinciden. Créalo de nuevo."); }
-    Lock.setPin(b).then(onOk);
-  };
-  const tecla = (k) => {
-    setErr("");
-    if (k === "del") return poner(bufRef.current.slice(0, -1));
-    if (k === "ok") return confirmar(bufRef.current);
-    if (bufRef.current.length >= 6) return;
-    const b = bufRef.current + k;
-    poner(b);
-    // Un PIN correcto entra apenas se completa, como en la web; con 6 dígitos se confirma solo.
-    if (!crear && b.length >= 4) Lock.verify(b).then((ok) => { if (ok && bufRef.current === b) onOk(); else if (!ok && b.length === 6) fallo("PIN incorrecto"); });
-    if (crear && b.length === 6) confirmar(b);
-  };
-  const teclaRef = useRef(tecla);
-  teclaRef.current = tecla;
-  useEffect(() => {
-    const k = (e) => {
-      if (/^[0-9]$/.test(e.key)) teclaRef.current(e.key);
-      else if (e.key === "Backspace") teclaRef.current("del");
-      else if (e.key === "Enter") teclaRef.current("ok");
-    };
-    addEventListener("keydown", k);
-    return () => removeEventListener("keydown", k);
-  }, []);
-  const olvido = () => {
-    if (!confirm("El PIN no se puede recuperar: no se guarda en ningún servidor. Se borra de este teléfono y se cierra la sesión; vuelves a entrar con tu correo y contraseña y creas uno nuevo.")) return;
-    Lock.clearPin();
-    Promise.resolve().then(() => Cloud && Cloud.init().then(() => Cloud.api().signOut(Cloud.getAuth()))).catch(() => {}).finally(() => location.reload());
-  };
-  return (
-    <div className="pin">
-      <span className="logo grande"><Logo s={40} /></span>
-      <h1>{crear ? (primero ? "Confirmar PIN" : "Crear acceso") : "Ingresa tu PIN"}</h1>
-      <p>{crear ? (primero ? "Escríbelo una vez más" : "Un PIN de 4 a 6 dígitos para este teléfono") : "BPA Plus · este teléfono"}</p>
-      <div className={"dots" + (temblor ? " tiembla" : "")} key={temblor}>
-        {Array.from({ length: Math.max(4, buf.length) }, (_, k) => <i key={k} className={k < buf.length ? "on" : ""} />)}
-      </div>
-      <div className="pin-err" role="alert">{err}</div>
-      <div className="teclado">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((k) => <button key={k} onClick={() => tecla(k)}>{k}</button>)}
-        <button className="ok" onClick={() => tecla("ok")} disabled={buf.length < 4} aria-label={crear ? "Continuar" : "Entrar"}><Ico n="check" s={24} /></button>
-        <button onClick={() => tecla("0")}>0</button>
-        <button className="del" onClick={() => tecla("del")} aria-label="Borrar">⌫</button>
-      </div>
-      {!crear && <button className="link claro" onClick={olvido}>¿Olvidaste el PIN?</button>}
     </div>
   );
 }

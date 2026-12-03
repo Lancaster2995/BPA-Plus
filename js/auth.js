@@ -1,19 +1,8 @@
-/* Inicio de sesión real con Firebase Auth. El PIN sigue protegiendo el dispositivo. */
+/* Inicio de sesión real con Firebase Auth: la sesión queda recordada en el equipo, sin PIN. */
 (function (global) {
   'use strict';
 
-  var Cloud = global.BPAPLUS.cloud, currentUser = null, screen;
-
-  function message(err) {
-    var code = err && err.code || '';
-    if (code.indexOf('invalid-credential') >= 0 || code.indexOf('wrong-password') >= 0 || code.indexOf('user-not-found') >= 0) return 'Correo o contraseña incorrectos.';
-    if (code.indexOf('email-already-in-use') >= 0) return 'Ese correo ya tiene una cuenta.';
-    if (code.indexOf('weak-password') >= 0) return 'Usa una contraseña de al menos 6 caracteres.';
-    if (code.indexOf('invalid-email') >= 0) return 'Escribe un correo válido.';
-    if (code.indexOf('network-request-failed') >= 0) return 'Sin conexión. Conéctate para iniciar sesión por primera vez.';
-    if (code.indexOf('operation-not-allowed') >= 0) return 'El acceso por correo aún no está habilitado en Firebase.';
-    return (err && err.message) || 'No se pudo iniciar sesión.';
-  }
+  var Cloud = global.BPAPLUS.cloud, message = Cloud.authMessage, currentUser = null, screen;
 
   function removeScreen() { if (screen) screen.remove(); screen = null; }
   function showLogin() {
@@ -28,7 +17,7 @@
       '<button class="auth-primary" id="authLogin" type="submit">Iniciar sesión</button>' +
       '<button class="auth-secondary" id="authCreate" type="button">Crear mi cuenta</button>' +
       '<button class="auth-link" id="authReset" type="button">Olvidé mi contraseña</button>' +
-      '<p class="auth-note">Después del acceso se pedirá el PIN de este dispositivo.</p></form>';
+      '</form>';
     document.body.appendChild(screen);
 
     var form = document.getElementById('authForm'), email = document.getElementById('authEmail');

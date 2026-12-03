@@ -44,20 +44,9 @@
     });
   }
 
-  function validClientId(id) { return /\.apps\.googleusercontent\.com$/i.test(String(id || '').trim()); }
-  /* Clave nueva a propósito: el Client ID propio de BPA Plus que quedó guardado con la clave
-     anterior ya no sirve (con drive.file no vería lo de Sentinel), así que se pide el de Sentinel. */
-  var CLAVE_CLIENT_ID = 'bpa-plus-sentinel-client-id';
   /* El Client ID de Sentinel es público (va en la página) y es el mismo en todas las apps
-     (DataBase, Cosing): va por defecto para no pedirlo en cada navegador. */
-  var SENTINEL_CLIENT_ID = '161641607766-vv5th22dmp45t78tlo7e7drtmr85p85j.apps.googleusercontent.com';
-  function getClientId() {
-    try {
-      var id = localStorage.getItem(CLAVE_CLIENT_ID) || '';
-      return validClientId(id) ? id : SENTINEL_CLIENT_ID;
-    } catch (e) { return SENTINEL_CLIENT_ID; }
-  }
-  function setClientId(id) { try { localStorage.setItem(CLAVE_CLIENT_ID, id); } catch (e) {} }
+     (DataBase, Cosing). */
+  var CLIENT_ID = '161641607766-vv5th22dmp45t78tlo7e7drtmr85p85j.apps.googleusercontent.com';
 
   function isConnected() { return !!state.token && Date.now() < state.expiresAt; }
 
@@ -65,15 +54,6 @@
      venció a mitad de un flujo (p. ej. al volver del selector de archivos, que gasta el clic),
      se pide un clic propio en vez de dejar que la ventana se bloquee. Un solo pedido a la vez. */
   function ensureAuth() {
-    var clientId = getClientId();
-    /* El Client ID vive en el localStorage de cada navegador: en otra PC no está. Se pide
-       acá, para cualquier llamada a Drive, en vez de fallar con un error crudo. Un panel a la vez. */
-    if (!clientId) {
-      if (!state.panel) state.panel = new Promise(function (resolve, reject) {
-        connectPanel(function () { resolve(state.token); }, reject);
-      }).finally(function () { state.panel = null; });
-      return state.panel;
-    }
     if (isConnected()) return Promise.resolve(state.token);
     if (state.pending) return state.pending;
     state.pending = loadScript(GIS_SRC).then(function () {
@@ -87,7 +67,7 @@
             client.requestAccessToken({ prompt: '' });
           };
           var client = google.accounts.oauth2.initTokenClient({
-            client_id: clientId, scope: SCOPE, login_hint: state.email || undefined,
+            client_id: CLIENT_ID, scope: SCOPE, login_hint: state.email || undefined,
             callback: function (resp) {
               clearTimeout(popupTimer);
               if (resp.error) { reject(new Error(resp.error)); return; }
@@ -134,9 +114,9 @@
     });
   }
 
-  function searchFiles(query, pageSize) {
-    var q = "trashed = false and (mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' " +
-      "or mimeType = 'application/msword' or mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' or mimeType = 'application/pdf')" +
+  function searchFiles(query, pageSize, todos) {
+    var q = "trashed = false and " + (todos ? "mimeType != '" + FOLDER_TYPE + "'" : "(mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' " +
+      "or mimeType = 'application/msword' or mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' or mimeType = 'application/pdf')") +
       (query ? " and name contains '" + query.replace(/'/g, "\\'") + "'" : '');
     var params = 'q=' + encodeURIComponent(q) + '&fields=' + encodeURIComponent('files(id,name,mimeType,webViewLink,modifiedTime)') +
       '&pageSize=' + (pageSize || 50) + '&orderBy=name';
@@ -284,11 +264,11 @@
       ? 'application/msword' : ext === 'xlsx'
       ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : '');
   }
-  function localFiles(fileList) {
+  function localFiles(fileList, todos) {
     return Array.prototype.map.call(fileList || [], function (file) {
       var path = file.webkitRelativePath || file.name, parts = path.split('/'); parts.pop();
-      return { id: 'local:' + path, name: file.name, mimeType: mimeFromFile(file), folderName: parts.join(' / '), localFile: file, modifiedTime: new Date(file.lastModified || Date.now()).toISOString() };
-    }).filter(function (file) { return LEAF_TYPES.test(file.mimeType); }).slice(0, 300);
+      return { id: 'local:' + path, name: file.name, mimeType: mimeFromFile(file) || file.type, folderName: parts.join(' / '), localFile: file, modifiedTime: new Date(file.lastModified || Date.now()).toISOString() };
+    }).filter(function (file) { return todos || LEAF_TYPES.test(file.mimeType); }).slice(0, 300);
   }
   function binary(file) { return file.localFile ? file.localFile.arrayBuffer() : downloadBinary(file.id); }
 
@@ -323,67 +303,179 @@
       for (var i = 0; i < headers.length; i++) if (re.test(D.normTxt(headers[i] || ''))) return row[i];
       return '';
     }
-    function dateFor(row) {
-      var explicit = cell(row, /\bfecha\b/), parsed = parseFechaTexto(explicit);
-      if (parsed) return parsed;
+    /* Todas las fechas de la fila: una explícita, o una por cada mes marcado (X, ✓ o el día). */
+    function datesFor(row) {
+      var explicit = parseFechaTexto(cell(row, /\bfecha\b/));
+      if (explicit) return [explicit];
+      var out = [];
       for (var i = 0; i < row.length; i++) {
-        parsed = parseFechaTexto(row[i]); if (parsed) return parsed;
+        var parsed = parseFechaTexto(row[i]);
+        if (parsed) return [parsed];
         if (!months[i] || row[i] == null || String(row[i]).trim() === '') continue;
         var day = /^\d{1,2}$/.test(String(row[i]).trim()) ? +row[i] : 1;
         if (day < 1 || day > 31) day = 1;
-        return year + '-' + String(months[i]).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        out.push(year + '-' + String(months[i]).padStart(2, '0') + '-' + String(day).padStart(2, '0'));
       }
-      return '';
+      return out;
     }
     rows.forEach(function (row) {
       row = row || [];
       var line = D.normTxt(row.join(' '));
       if (/auto\s*inspeccion/.test(line)) kind = 'inspecciones';
       else if (/cronograma.*capacit|capacitacion/.test(line) && !/auto\s*inspeccion/.test(line)) kind = 'capacitaciones';
+      var mesesFila = 0;
       row.forEach(function (value, i) {
-        var n = D.normTxt(value || '').slice(0, 3);
-        if (MESES_IDX[n]) months[i] = MESES_IDX[n];
+        var n = D.normTxt(value || '');
+        if (MESES_IDX[n.slice(0, 3)] && n.length <= 10) { months[i] = MESES_IDX[n.slice(0, 3)]; mesesFila++; }
       });
-      var isHeader = /\b(tema|curso|area|frecuencia|periodicidad|fecha|actividad|capacitacion|responsable|dirigido|personal|sector|proceso)\b/.test(line);
+      /* Encabezado: nombra columnas y no trae fechas. Una fila de datos que dice «personal»
+         o «capacitación» en el tema ya no pisa los encabezados. */
+      var fechas = headers.length && !mesesFila ? datesFor(row) : [];
+      var isHeader = mesesFila >= 3 || (!fechas.length && /\b(tema|curso|area|frecuencia|periodicidad|fecha|actividad|capacitacion|responsable|dirigido|personal|sector|proceso)\b/.test(line));
       if (isHeader) {
         row.forEach(function (value, i) { if (String(value || '').trim()) headers[i] = value; });
         return;
       }
-      if (!headers.length || !row.some(function (value) { return String(value || '').trim(); })) return;
-      var fecha = dateFor(row); if (!fecha) return;
-      if (kind === 'inspecciones') {
-        var area = String(cell(row, /\b(area|sector|proceso|unidad|zona)\b/) || '').trim();
-        if (!area) area = String(row.filter(function (v) { return String(v || '').trim().length > 2; })[0] || '').trim();
-        if (area) result.inspecciones.push(Object.assign({ area: area, prog: fecha }, source));
-      } else {
-        var tema = String(cell(row, /\b(tema|curso|actividad|capacitacion|nombre)\b/) || '').trim();
-        var capArea = String(cell(row, /\b(area|dirigido|personal|publico|unidad)\b/) || 'Almacén').trim();
-        var frec = String(cell(row, /\b(frecuencia|periodicidad)\b/) || 'Anual').trim();
-        if (tema) result.capacitaciones.push(Object.assign({ tema: tema, area: capArea || 'Almacén', frec: frec || 'Anual', fecha: fecha }, source));
-      }
+      if (!headers.length || !fechas.length) return;
+      fechas.forEach(function (fecha) {
+        if (kind === 'inspecciones') {
+          var area = String(cell(row, /\b(area|sector|proceso|unidad|zona)\b/) || '').trim();
+          if (!area) area = String(row.filter(function (v) { return String(v || '').trim().length > 2; })[0] || '').trim();
+          if (area) result.inspecciones.push(Object.assign({ area: area, prog: fecha }, source));
+        } else {
+          var tema = String(cell(row, /\b(tema|curso|actividad|capacitacion|nombre)\b/) || '').trim();
+          var capArea = String(cell(row, /\b(area|dirigido|personal|publico|unidad)\b/) || 'Almacén').trim();
+          var frec = String(cell(row, /\b(frecuencia|periodicidad)\b/) || 'Anual').trim();
+          if (tema) result.capacitaciones.push(Object.assign({ tema: tema, area: capArea || 'Almacén', frec: frec || 'Anual', fecha: fecha }, source));
+        }
+      });
     });
     return result;
   }
 
+  /* El cronograma llega en cualquier forma: Excel/ODS/CSV, Word, PDF, texto, una foto o una
+     hoja de Google. Con conexión lo lee Claude (worker /leerCronograma), que entiende tablas
+     por mes, listas y escaneos; sin conexión, o si falla, queda el lector local por columnas.
+     Lo que salga se revisa igual en reviewCronograma antes de guardar. */
+  var CRON_IMAGEN_MAX = 5 * 1024 * 1024;
+  function bytesB64(buf) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result).split(',')[1] || ''); };
+      fr.onerror = reject;
+      fr.readAsDataURL(new Blob([buf]));
+    });
+  }
+  function binarioCronograma(file) {
+    if (file.localFile || !/google-apps\.(spreadsheet|document)/.test(file.mimeType || '')) return binary(file);
+    var hoja = /spreadsheet/.test(file.mimeType);
+    var mime = hoja ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    return ensureAuth().then(function (token) {
+      return fetch('https://www.googleapis.com/drive/v3/files/' + file.id + '/export?mimeType=' + encodeURIComponent(mime), { headers: { Authorization: 'Bearer ' + token } })
+        .then(function (r) { if (!r.ok) throw new Error('No se pudo exportar el archivo de Google'); return r.arrayBuffer(); });
+    });
+  }
+  /* Devuelve { rows, texto, pdf?, imagen? }: rows para el lector local, el resto para Claude. */
+  function leerArchivoCronograma(file) {
+    var firma = (file.mimeType || '') + ' ' + (file.name || '');
+    if (/msword|\.doc$/i.test(firma)) return Promise.reject(new Error('Los .doc antiguos no se pueden leer: guárdalo como DOCX o PDF.'));
+    return binarioCronograma(file).then(function (buf) {
+      var esHoja = /spreadsheet|excel|csv|opendocument\.spreadsheet|\.(xlsx?|xlsm|ods|csv)$/i.test(firma);
+      if (esHoja || /google-apps\.spreadsheet/.test(firma)) return rowsFromXlsx(buf).then(function (rows) {
+        return { rows: rows, texto: rows.map(function (r) { return (r || []).join(' | '); }).filter(function (l) { return l.replace(/[\s|]/g, ''); }).join('\n') };
+      });
+      if (/wordprocessingml|google-apps\.document|\.docx$/i.test(firma)) return leerFormato({ name: 'x.docx', type: '', arrayBuffer: function () { return Promise.resolve(buf); } })
+        .then(function (r) { return { rows: r.rows, texto: r.rows.map(function (c) { return c.join(' | '); }).join('\n') + '\n' + r.text }; });
+      if (/pdf/i.test(firma)) {
+        var copia = buf.slice(0);
+        return Promise.all([textFromPdf(buf).catch(function () { return ''; }), buf.byteLength <= PDF_EVAL_MAX_BYTES ? bytesB64(copia) : '']).then(function (r) {
+          var t = r[0].replace('__BPA_FILLED__', '');
+          return { rows: filasDeTexto(t), texto: r[1] ? '' : t, pdf: r[1] };
+        });
+      }
+      var tipoImg = (firma.match(/image\/(jpeg|png|gif|webp)/) || [])[0] || ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' })[(file.name.split('.').pop() || '').toLowerCase()];
+      if (tipoImg) {
+        if (buf.byteLength > CRON_IMAGEN_MAX) throw new Error('La imagen pesa más de 5 MB: recórtala o bájale la resolución.');
+        return bytesB64(buf).then(function (b64) { return { rows: [], texto: '', imagen: { tipo: tipoImg, data: b64 } }; });
+      }
+      var t = new TextDecoder().decode(buf);
+      if (/[\u0000-\u0008]/.test(t.slice(0, 2000))) throw new Error('No reconozco este tipo de archivo. Usa Excel, Word, PDF, texto o una foto.');
+      return { rows: filasDeTexto(t), texto: t };
+    });
+  }
+  function filasDeTexto(t) {
+    return String(t || '').split(/\r?\n/).map(function (l) { return l.split(/\t|\s{2,}|\s*[|;]\s*/); });
+  }
+  function cronogramaConClaude(leido, file, kindHint) {
+    var cloud = global.BPAPLUS.cloud;
+    if (!navigator.onLine || !cloud || !global.BPAPLUS_CONFIG || !global.BPAPLUS_CONFIG.workerUrl) return Promise.reject(new Error('sin conexión'));
+    return cloud.callFn('leerCronograma', {
+      nombre: file.name, tipo: kindHint || '', hoy: D.isoHoy(),
+      texto: leido.texto ? String(leido.texto).slice(0, 60000) : '', pdf: leido.pdf || '', imagen: leido.imagen || null
+    });
+  }
   function analizarCronograma(file, kindHint) {
-    if (!/spreadsheetml/.test(file.mimeType || '')) return Promise.reject(new Error('El cronograma debe ser un archivo XLSX'));
-    return binary(file).then(rowsFromXlsx).then(function (rows) { return analizarFilasCronograma(rows, file, kindHint); });
+    var source = { driveFileId: file.id, driveUrl: file.webViewLink || ('https://drive.google.com/file/d/' + file.id + '/view') };
+    function conFuente(d, via, aviso) {
+      return {
+        capacitaciones: (d.capacitaciones || []).map(function (c) { return Object.assign({}, c, source); }),
+        inspecciones: (d.inspecciones || []).map(function (i) { return Object.assign({}, i, source); }),
+        via: via, aviso: aviso || ''
+      };
+    }
+    return leerArchivoCronograma(file).then(function (leido) {
+      function local(motivo) {
+        var d = analizarFilasCronograma(leido.rows || [], file, kindHint);
+        var vacio = !d.capacitaciones.length && !d.inspecciones.length, sinRed = motivo === 'sin conexión';
+        /* Nunca lanza: con varios archivos, uno ilegible no debe tumbar a los demás. */
+        return conFuente(d, 'local', vacio
+          ? '«' + file.name + '» no se pudo leer ' + (sinRed ? 'sin conexión; con internet lo lee Claude.' : '(' + motivo + ').')
+          : sinRed ? 'Sin conexión: se leyó por columnas. Revisá que no falte nada.'
+          : 'Claude no respondió (' + motivo + '); se leyó por columnas.');
+      }
+      return cronogramaConClaude(leido, file, kindHint)
+        .then(function (d) { return conFuente(d, 'claude'); })
+        .catch(function (e) { return local(e && e.message || String(e)); });
+    }, function (e) { return conFuente({}, 'local', '«' + file.name + '»: ' + (e && e.message || e)); });
   }
 
-  function tipoFromName(name) {
-    var n = D.normTxt(name);
-    if (/\bpoe\b/.test(n)) return 'POE';
-    if (/\bregistro\b/.test(n)) return 'Registro';
-    if (/\b(formato|for)\b/.test(n)) return 'Formato';
-    if (/\b(instructivo|ins)\b/.test(n)) return 'Instructivo';
-    if (/\bmanual\b/.test(n)) return 'Manual';
-    return 'Otro';
+  /* Sinónimos de cada tipo. El orden importa: «Formato de registro» es un Registro. */
+  var TIPO_SINONIMOS = [
+    ['POE', /\b(poe|pnt|pno|sop|procedimientos?)\b/],
+    ['Registro', /\bregistros?\b/],
+    ['Formato', /\b(formatos?|for|fmt|planillas?|fichas?|formularios?)\b/],
+    ['Instructivo', /\b(instructivos?|ins|instruccion(es)?|guias?)\b/],
+    ['Manual', /\bmanual(es)?\b/],
+    ['Política', /\bpoliticas?\b/],
+    ['Programa', /\bprogramas?\b/],
+    ['Plan', /\bplan(es)?\b/],
+    ['Protocolo', /\bprotocolos?\b/]
+  ];
+  /* «Manuales» → «Manual», «POEs» → «POE»: el tipo es el criterio en singular. */
+  function singular(c) { return /[lnrd]es$/i.test(c) ? c.slice(0, -2) : /s$/i.test(c) ? c.slice(0, -1) : c; }
+  function palabra(n, w) { w = D.normTxt(w).replace(/[^a-z0-9]+/g, ' ').trim(); return !!w && (' ' + n + ' ').indexOf(' ' + w + ' ') >= 0; }
+  /* Primero los sinónimos de la app; después lo que solo nombra la droguería (un criterio
+     «Kardex», la sigla PG = «Programa»). */
+  function tipoFromName(name, siglas, criterios) {
+    var n = D.normTxt(name).replace(/[^a-z0-9]+/g, ' ');
+    for (var i = 0; i < TIPO_SINONIMOS.length; i++) if (TIPO_SINONIMOS[i][1].test(n)) return TIPO_SINONIMOS[i][0];
+    return (criterios || []).filter(function (c) { return palabra(n, c) || palabra(n, singular(c)); }).map(singular)[0] ||
+      Object.keys(siglas || {}).map(function (sg) { return siglas[sg].k === 'tipo' && palabra(n, siglas[sg].s) ? siglas[sg].s : ''; }).filter(Boolean)[0] ||
+      'Otro';
+  }
+  /* Área nombrada en el nombre o la carpeta, por su sigla o su significado («alm», «Calidad»). */
+  function areaFromName(name, siglas) {
+    var n = D.normTxt(name).replace(/[^a-z0-9]+/g, ' ');
+    return Object.keys(siglas).map(function (sg) {
+      return siglas[sg].k === 'area' && (palabra(n, sg) || palabra(n, siglas[sg].s)) ? siglas[sg].s : '';
+    }).filter(Boolean)[0] || '';
   }
   /* Bordes sin \b: el _ es carácter de palabra y standardName pega el código con _ al resto. */
   var CODIGO_CONOCIDO = /(?<![A-Za-z0-9])(POE|REGISTRO|FORMATO|FOR|MANUAL|INSTRUCTIVO|INS)(?:[\s._-]+([A-Z]{2,8}))?[\s._-]+0*(\d{1,4})(?![A-Za-z0-9])/i;
   /* Cualquier otra sigla, en mayúsculas y unida con - o _: «Manual de usuario 2019»,
-     «COVID-19» o «DS-014-2011» no pasan por códigos. */
-  var CODIGO_LIBRE = /(?<![A-Za-z0-9])([A-Z]{2,12}((?:[-_][A-Z]{2,12}){0,3}))[-_](\d{1,4})(?![A-Za-z0-9]|-\d)/g;
+     «COVID-19» o «DS-014-2011» no pasan por códigos. Una sola letra vale si le sigue otra
+     sigla, como en isStandardCode: «F-ALM-002» es F-ALM-002, no ALM-002. */
+  var CODIGO_LIBRE = /(?<![A-Za-z0-9])((?:[A-Z]{2,12}|[A-Z](?=[-_][A-Z]{2}))((?:[-_][A-Z]{2,12}){0,3}))[-_](\d{1,4})(?![A-Za-z0-9]|-\d)/g;
   function codigoFromName(name) {
     var s = String(name || ''), k = s.match(CODIGO_CONOCIDO);
     var libre = Array.from(s.matchAll(CODIGO_LIBRE)).filter(function (m) {
@@ -394,14 +486,30 @@
     if (!k) return '';
     return k[1].toUpperCase() + (k[2] ? '-' + k[2].toUpperCase() : '') + '-' + k[3].padStart(3, '0');
   }
+  /* El nombre de un archivo se lee con más soltura que su texto: «poe 12 recepcion» o «pg alm 02»
+     son códigos si las siglas son conocidas (de la app o de la droguería) y el número parece de
+     código (hasta 3 cifras, o con ceros: no un año). En el texto no: «el formato 3» es prosa. */
+  function codigoFlexible(name, siglas) {
+    var w = D.normTxt(String(name || '').replace(/\.[^.]+$/, '')).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
+    for (var i = 0; i < w.length; i++) {
+      var partes = [], j = i;
+      while (j < w.length && partes.length < 4 && siglas[w[j]]) partes.push(w[j++]);
+      if (partes.length && /^(0\d{1,3}|\d{1,3})$/.test(w[j] || '')) {
+        var c = normalizeCode(partes.join('-') + '-' + w[j]);
+        if (isStandardCode(c)) return c;
+      }
+    }
+    return '';
+  }
   function normalizeCode(value) {
     var parts = String(value || '').toUpperCase().trim().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').split('-');
     if (parts.length && /^\d+$/.test(parts[parts.length - 1])) parts[parts.length - 1] = parts[parts.length - 1].padStart(3, '0');
     return parts.join('-');
   }
-  /* Siglas y número. Qué siglas valen no lo decide la app: lo dice la droguería. */
+  /* Siglas y número. Qué siglas valen no lo decide la app: lo dice la droguería.
+     Una sola letra vale solo si le sigue otra sigla (F-ALM-002), no sola (A-001). */
   function isStandardCode(value) {
-    return /^[A-Z]{2,12}(-[A-Z]{1,12}){0,4}-\d{3,4}$/.test(normalizeCode(value));
+    return /^([A-Z]{2,12}|[A-Z](?=-[A-Z]))(-[A-Z]{1,12}){0,4}-\d{3,4}$/.test(normalizeCode(value));
   }
 
   /* ---------------- Siglas de los códigos ----------------
@@ -410,7 +518,7 @@
      escaneo encuentra una que no conoce, en vez de recodificar el documento con una que
      no le corresponde. */
   var SIGLAS_BASE = {
-    POE: { s: 'POE', k: 'tipo' }, FOR: { s: 'Formato', k: 'tipo' }, FORMATO: { s: 'Formato', k: 'tipo' },
+    POE: { s: 'POE', k: 'tipo' }, F: { s: 'Formato', k: 'tipo' }, FOR: { s: 'Formato', k: 'tipo' }, FORMATO: { s: 'Formato', k: 'tipo' },
     REG: { s: 'Registro', k: 'tipo' }, REGISTRO: { s: 'Registro', k: 'tipo' },
     INS: { s: 'Instructivo', k: 'tipo' }, INSTRUCTIVO: { s: 'Instructivo', k: 'tipo' },
     MAN: { s: 'Manual', k: 'tipo' }, MANUAL: { s: 'Manual', k: 'tipo' }, POL: { s: 'Política', k: 'tipo' },
@@ -489,7 +597,7 @@
     required: ['codigo', 'nombre', 'tipo', 'area', 'version']
   };
   var AI_SYSTEM = 'Sos un asistente documental de Buenas Prácticas de Almacenamiento (Perú). ' +
-    'Del texto de un documento devolvés su código (formato TIPO-AREA-NNN, ej. POE-ALM-001; ' +
+    'Del texto de un documento devolvés su código tal como está escrito (siglas y número separados por guiones; ' +
     'cadena vacía si no aparece), su título, su tipo, el área responsable y el número de versión. ' +
     'Nunca inventes un código que no esté en el texto.';
 
@@ -525,7 +633,9 @@
       '\n\n' + String(text).slice(0, 3000);
     return aiAsk(prompt).then(function (out) {
       if (!out) return base;
-      if (!base.codigo && out.codigo && isStandardCode(out.codigo)) { base.codigo = normalizeCode(out.codigo); base._origen = 'ia'; }
+      /* El modelo copia ejemplos: un código que no está escrito en el documento no se toma. */
+      var enTexto = normCodigo(text).indexOf(normCodigo(out.codigo)) >= 0;
+      if (!base.codigo && out.codigo && isStandardCode(out.codigo) && enTexto) { base.codigo = normalizeCode(out.codigo); base._origen = 'ia'; }
       if (out.nombre && (!base.nombre || base._origen === 'ia')) base.nombre = String(out.nombre).slice(0, 120);
       if (base.tipo === 'Otro' && out.tipo) base.tipo = out.tipo;
       if (out.area && base.area === 'Almacén') base.area = String(out.area).trim().slice(0, 60);
@@ -536,18 +646,29 @@
   }
 
   /* Analiza un archivo de Drive y devuelve los campos sugeridos para un documento */
-  function analizarArchivo(file, siglas) {
+  /* opts.sinIA: Claude va a clasificar el lote, el modelo local del navegador no hace falta. */
+  function analizarArchivo(file, siglas, opts) {
     siglas = siglas || siglasDe();
+    opts = opts || {};
+    var dg = dgActual(), criterios = (dg && dg.criterios) || D.CRITERIOS_DEFAULT;
     var isDocx = /wordprocessingml/.test(file.mimeType);
     var isXlsx = /spreadsheetml/.test(file.mimeType);
     var isPdf = /application\/pdf/.test(file.mimeType);
-    var codigo = codigoFromName(file.name);
+    var codigo = codigoFromName(file.name) || codigoFlexible(file.name, siglas);
+    /* La carpeta es pista de tipo y de área, nunca de código: varios archivos comparten carpeta. */
+    var carpetas = String(file.folderName || '').split(' / ').reverse();
+    function tipoDe(texto) {
+      var t = tipoFromName(file.name, siglas, criterios);
+      for (var i = 0; t === 'Otro' && i < carpetas.length; i++) t = tipoFromName(carpetas[i], siglas, criterios);
+      return t === 'Otro' && texto ? tipoFromName(texto.slice(0, 1500), siglas, criterios) : t;
+    }
     var base = {
       driveFileId: file.localFile ? undefined : file.id, driveUrl: file.localFile ? undefined : (file.webViewLink || ('https://drive.google.com/file/d/' + file.id + '/view')),
       sourceId: file.id,
-      codigo: codigo, nombre: nombreFromFile(file.name, codigo), tipo: tipoFromName(file.name),
-      version: 1, rev: '', area: 'Almacén', modifiedTime: file.modifiedTime || '', _file: file.localFile || null,
-      _fileName: file.name, _folderName: file.folderName || '', _origen: codigo ? 'nombre' : ''
+      codigo: codigo, nombre: nombreFromFile(file.name, codigo), tipo: tipoDe(''),
+      version: 1, rev: '', area: areaFromName(file.name, siglas) || areaFromName(String(file.folderName || ''), siglas) || 'Almacén',
+      modifiedTime: file.modifiedTime || '', _file: file.localFile || null,
+      _fileName: file.name, _folderName: file.folderName || '', _origen: codigo ? 'nombre' : '', _via: 'reglas'
     };
     if (!isDocx && !isXlsx && !isPdf) return Promise.resolve(aplicarSiglas(base, siglas));
     var reader = binary(file).then(function (buf) {
@@ -566,17 +687,130 @@
         base.codigo = codigoFromName(text);
         if (base.codigo) { base.nombre = nombreFromFile(file.name, base.codigo); base._origen = 'texto'; }
       }
-      var fileType = tipoFromName(file.name);
-      base.tipo = fileType === 'Otro' ? tipoFromName(text.slice(0, 1500)) : fileType;
+      base.tipo = tipoDe(text);
+      base._texto = text.replace(/__BPA_FILLED__/g, '').replace(/\s+/g, ' ').trim().slice(0, 1200);
       base._lleno = /__BPA_FILLED__/.test(text);
       var area = text.match(/(?:Área|Proceso|Unidad)\s*:?[ \t]*([^\n|]{3,60})/i);
       if (revDate) base.rev = revDate;
       if (area) base.area = area[1].trim();
       if (verM) { var vNum = parseInt(verM[1], 10); base.version = isNaN(vNum) ? 1 : vNum; }
       /* El regex resuelve la mayoría; el modelo local solo entra donde falló. */
-      if (isStandardCode(base.codigo) && aplicarSiglas(base, siglas).tipo !== 'Otro') return base;
+      if (opts.sinIA || (isStandardCode(base.codigo) && aplicarSiglas(base, siglas).tipo !== 'Otro')) return base;
       return aiComplete(base, text);
     }).catch(function () { return base; }).then(function (d) { return aplicarSiglas(d, siglas); });
+  }
+
+  /* ---------------- Clasificación con el plan de Claude ----------------
+     El runner de esta PC (runner/diapositivas.mjs) lanza `claude` con la suscripción de Claude
+     Code: el navegador no puede usarla solo, y la API cobra por token. Sin runner, sin internet
+     o si falla, queda lo que sacaron las reglas de arriba. */
+  var TANDA = 15;
+  function runnerUrl() { return (global.BPAPLUS_CONFIG || {}).runnerUrl || ''; }
+  function claudeDisponible() {
+    var url = runnerUrl();
+    if (!url || (global.navigator && global.navigator.onLine === false)) return Promise.resolve(false);
+    return Promise.resolve().then(function () { return fetch(url + '/salud', { signal: AbortSignal.timeout(1500) }); })
+      .then(function (r) { return r.ok; }, function () { return false; });
+  }
+  /* Lo de Claude se toma con las mismas guardas que lo del modelo local: un código que no está
+     escrito en el nombre, la carpeta o el texto no se toma. */
+  function tomarDeClaude(d, o, siglas, criterios) {
+    var cod = String(o.codigo || '').trim();
+    if (cod && isStandardCode(cod) && normCodigo(d._fileName + ' ' + d._folderName + ' ' + (d._texto || '')).indexOf(normCodigo(cod)) >= 0) {
+      d.codigo = normalizeCode(cod);
+      d._origen = normCodigo(d._fileName).indexOf(normCodigo(cod)) >= 0 ? 'nombre' : 'texto';
+    }
+    if (String(o.nombre || '').trim()) d.nombre = String(o.nombre).trim().slice(0, 120);
+    if (String(o.tipo || '').trim()) d.tipo = String(o.tipo).trim().slice(0, 60);
+    if (String(o.area || '').trim()) d.area = String(o.area).trim().slice(0, 60);
+    if (o.version > 0 && o.version < 1000) d.version = Math.floor(o.version);
+    var cat = String(o.categoria || '').trim().slice(0, 60);
+    var conocida = criterios.some(function (c) { return D.normTxt(c) === D.normTxt(cat); });
+    d._criterioNuevo = cat && !conocida && D.criterioDeDoc({ tipo: d.tipo }, criterios) === D.MISC_LABEL ? cat : '';
+    d._sigla = /^[A-Z]{2,6}$/.test(o.sigla || '') ? o.sigla : '';
+    d._duda = String(o.duda || '').trim().slice(0, 200);
+    d._via = 'claude'; d._ia = false;
+    aplicarSiglas(d, siglas);
+  }
+  /* Por tandas y de a una: cada tanda es un `claude` en la PC. Si una falla (runner cerrado, sin
+     sesión, sin internet), lo que falta se queda con las reglas. Devuelve el error, o ''. */
+  function clasificarConClaude(drafts, dg, avance) {
+    var siglas = siglasDe(dg), criterios = (dg && dg.criterios) || D.CRITERIOS_DEFAULT, hechos = 0, fallo = '';
+    var tandas = [];
+    for (var i = 0; i < drafts.length; i += TANDA) tandas.push(drafts.slice(i, i + TANDA));
+    return tandas.reduce(function (p, tanda) {
+      return p.then(function () {
+        if (fallo) return;
+        var cuerpo = {
+          drogueria: (dg && dg.nombre) || '', criterios: criterios, siglas: siglas,
+          docs: tanda.map(function (d) { return { i: drafts.indexOf(d), archivo: d._fileName || '', carpeta: d._folderName || '', texto: d._texto || '' }; })
+        };
+        return fetch(runnerUrl() + '/clasificar', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(150000)
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok) throw new Error(b.error || 'el runner respondió ' + r.status); return b; });
+        }).then(function (b) {
+          (b.docs || []).forEach(function (o) { var d = drafts[o && o.i]; if (d && tanda.indexOf(d) >= 0) tomarDeClaude(d, o, siglas, criterios); });
+        }).catch(function (e) {
+          fallo = e && e.name === 'TimeoutError' ? 'no respondió a tiempo' : (e && e.message) || String(e);
+        }).then(function () { hechos += tanda.length; if (avance) avance(hechos, drafts.length); });
+      });
+    }, Promise.resolve()).then(function () { return fallo; });
+  }
+
+  /* ---------------- Código asignado ----------------
+     Un documento sin código recibe el siguiente libre: el prefijo que más usan los documentos
+     guardados de su tipo (POE-ALM → POE-ALM-014) o, si no hay, sigla de tipo + sigla de área.
+     Va a «Revisar» para que se vea, pero no frena el lote. */
+  function siglaPara(siglas, k, valor) {
+    var v = D.normTxt(valor), mejor = '';
+    function peso(sg) { return (sg.length >= 2 && sg.length <= 4 ? 0 : 10) + sg.length; }
+    Object.keys(siglas).forEach(function (sg) {
+      if (siglas[sg].k === k && D.normTxt(siglas[sg].s) === v && (!mejor || peso(sg) < peso(mejor))) mejor = sg;
+    });
+    return mejor;
+  }
+  /* Sigla para un tipo que no tiene: no puede ser una que ya signifique otra cosa
+     (PRO = Producción) ni la de otro tipo del lote (Programa y Protocolo no comparten PRO). */
+  function siglaNueva(tipo, siglas, usadas) {
+    var letras = D.normTxt(tipo).replace(/[^a-z]/g, '').toUpperCase() || 'DOC';
+    for (var n = 3; n <= Math.min(6, letras.length); n++) {
+      var s = letras.slice(0, n);
+      if (!siglas[s] && (!usadas[s] || usadas[s] === tipo)) return s;
+    }
+    return letras.slice(0, 6);
+  }
+  function prefijo(codigo) { return normalizeCode(codigo).replace(/-\d+$/, ''); }
+  function asignarCodigos(drafts, existentes, siglas) {
+    var max = {}, porFuente = {}, usadas = {};
+    function anotar(c) { if (isStandardCode(c)) { var n = normalizeCode(c), p = prefijo(n); max[p] = Math.max(max[p] || 0, +n.match(/\d+$/)[0]); } }
+    existentes.forEach(function (e) { anotar(e.codigo); if (e.sourceId) porFuente[e.sourceId] = e; });
+    drafts.forEach(function (d) { anotar(d.codigo); });
+    drafts.forEach(function (d) {
+      if (isStandardCode(d.codigo)) return;
+      /* Ya guardado de un escaneo anterior: conserva su código. */
+      var previo = porFuente[d.sourceId];
+      if (previo && isStandardCode(previo.codigo)) { d.codigo = previo.codigo; return aplicarSiglas(d, siglas); }
+      var cuenta = {}, p = '';
+      existentes.forEach(function (e) {
+        if (!isStandardCode(e.codigo) || D.normTxt(e.tipo) !== D.normTxt(d.tipo)) return;
+        var q = prefijo(e.codigo); cuenta[q] = (cuenta[q] || 0) + 1;
+        if (!p || cuenta[q] > cuenta[p]) p = q;
+      });
+      if (!p || d.tipo === 'Otro') {
+        var tipo = d.tipo === 'Otro' ? 'Documento' : d.tipo;
+        var t = siglaPara(siglas, 'tipo', tipo) ||
+          (d._sigla && !siglas[d._sigla] && (!usadas[d._sigla] || usadas[d._sigla] === tipo) ? d._sigla : siglaNueva(tipo, siglas, usadas));
+        usadas[t] = tipo;
+        var a = siglaPara(siglas, 'area', d.area);
+        p = a ? t + '-' + a : t;
+      }
+      max[p] = (max[p] || 0) + 1;
+      d.codigo = p + '-' + String(max[p]).padStart(3, '0');
+      d._asignado = true;
+      aplicarSiglas(d, siglas);
+    });
+    return drafts;
   }
 
   /* ---------------- Guardado de archivos en el Drive del usuario ----------------
@@ -611,15 +845,16 @@
       }).then(function (id) { folderId = id; return id; });
   }
 
-  function driveRequest(run, label, attempt) {
+  /* `sesion`: un 404 también se reintenta (la sesión de subida venció; `run` abre otra). */
+  function driveRequest(run, label, sesion, attempt) {
     attempt = attempt || 0;
     return run().then(function (res) {
       if (res.ok) return res;
       return res.text().then(function (body) {
-        var retryable = res.status === 429 || res.status >= 500 || /(?:user)?rateLimitExceeded|backendError/i.test(body);
+        var retryable = (sesion && res.status === 404) || res.status === 429 || res.status >= 500 || /(?:user)?rateLimitExceeded|backendError/i.test(body);
         if (retryable && attempt < 4) {
           return new Promise(function (resolve) { setTimeout(resolve, Math.pow(2, attempt) * 1000 + Math.random() * 500); })
-            .then(function () { return driveRequest(run, label, attempt + 1); });
+            .then(function () { return driveRequest(run, label, sesion, attempt + 1); });
         }
         var message = body;
         try { message = JSON.parse(body).error.message || body; } catch (e) {}
@@ -628,10 +863,11 @@
     });
   }
 
-  /* Resumable en un solo PUT. `uploadType=multipart` corta en 5 MB y acá se admiten 25. */
+  /* Resumable en un solo PUT. `uploadType=multipart` corta en 5 MB y acá se admiten 25.
+     Si el PUT falla, el reintento abre una sesión nueva. */
   function driveUpload(file, name) {
     var contentType = mimeFromFile(file) || 'application/octet-stream';
-    function attemptUpload(attempt) {
+    return driveRequest(function () {
       return appFolder().then(function (parent) {
         return ensureAuth().then(function (token) {
           return driveRequest(function () { return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
@@ -649,21 +885,8 @@
         var headers = { 'Content-Type': contentType };
         if (file.size) headers['Content-Range'] = 'bytes 0-' + (file.size - 1) + '/' + file.size;
         return fetch(session, { method: 'PUT', headers: headers, body: file });
-      }).then(function (res) {
-        if (res.ok) return res.json();
-        return res.text().then(function (body) {
-          var retryable = res.status === 404 || res.status === 429 || res.status >= 500 || /(?:user)?rateLimitExceeded|backendError/i.test(body);
-          if (retryable && attempt < 4) {
-            return new Promise(function (resolve) { setTimeout(resolve, Math.pow(2, attempt) * 1000 + Math.random() * 500); })
-              .then(function () { return attemptUpload(attempt + 1); });
-          }
-          var message = body;
-          try { message = JSON.parse(body).error.message || body; } catch (e) {}
-          throw new Error('No se pudo subir el archivo (' + res.status + '): ' + String(message || 'error de Google Drive').slice(0, 180));
-        });
       });
-    }
-    return attemptUpload(0).then(function (f) {
+    }, 'No se pudo subir el archivo', true).then(function (res) { return res.json(); }).then(function (f) {
       return {
         driveId: f.id, name: name || file.name, originalName: file.name,
         size: file.size, contentType: contentType, uploadedAt: Date.now(),
@@ -673,7 +896,7 @@
   }
 
   /* Único punto de subida. Drive guarda plano dentro de la carpeta de la app. */
-  function subirArchivo(relative, file, name) {
+  function subirArchivo(file, name) {
     /* ponytail: una cola por pestaña; separar por cuenta solo si se permiten sesiones simultáneas. */
     var job = uploadQueue.catch(function () {}).then(function () {
       return driveUpload(file, name || file.name);
@@ -682,17 +905,15 @@
     return job;
   }
   /* Todo el mundo sube por el export, incluidos storeFile y storeMaterial acá abajo:
-     así hay un solo punto que sustituir —lo hace formatos.js y lo hace el harness— en
-     vez de una copia interna que se escapa. */
-  function subir(relative, file, name) { return global.BPAPLUS.drive.subirArchivo(relative, file, name); }
+     así hay un solo punto que sustituir —lo hace el harness— en vez de una copia
+     interna que se escapa. */
+  function subir(file, name) { return global.BPAPLUS.drive.subirArchivo(file, name); }
 
   function storeFile(dgId, doc, file, role, version) {
     role = role || (doc.tipo === 'Formato' ? 'plantilla' : 'controlado');
     version = +version || +doc.version || 1;
     var name = standardName(doc, file, role, version);
-    var folder = role === 'registro' ? 'registros' : 'versiones';
-    var relative = 'droguerias/' + dgId + '/documentos/' + doc.id + '/' + folder + '/' + Date.now() + '_' + name;
-    return subir(relative, file, name).then(function (meta) {
+    return subir(file, name).then(function (meta) {
       if (role === 'registro') {
         return Object.assign({}, doc, {
           role: doc.file ? (doc.role || 'plantilla') : 'plantilla',
@@ -709,6 +930,43 @@
   /* Un documento puede tener varios archivos: `file` es el principal (el vigente, el que
      versiona) y `anexos` el resto. Todo lo que ya lee `d.file` sigue funcionando igual. */
   function archivos(doc) { return doc ? [doc.file].concat(doc.anexos || []).filter(Boolean) : []; }
+
+  /* El nombre en Drive empieza con el código de la ficha (standardName). Si la ficha cambia de
+     código o de nombre, sus archivos se renombran: si no, quedan con un código que ya no es el
+     suyo. Solo se tocan los que siguen ese patrón; un original del cliente se deja como está. */
+  function nombreNuevo(doc, f, versionado) {
+    var m = String(f.name || '').match(/^([A-Z0-9]+(?:-[A-Z0-9]+)*)_(.+?)(?:_V(\d{2,}))?(\.[A-Za-z0-9]{1,5})$/);
+    if (!m || !isStandardCode(m[1])) return f.name;
+    if (versionado && m[3]) return standardName(doc, f, 'controlado', +m[3]);
+    return normalizeCode(doc.codigo) + '_' + m[2] + (m[3] ? '_V' + m[3] : '') + m[4];
+  }
+  function renombrarArchivos(doc) {
+    var listas = ['file', 'history', 'anexos', 'records'], out = Object.assign({}, doc), cambios = [];
+    listas.forEach(function (k) {
+      if (!doc[k]) return;
+      var lista = [].concat(doc[k]).map(function (f) {
+        var name = f && f.driveId ? nombreNuevo(doc, f, k === 'file' || k === 'history') : '';
+        if (!name || name === f.name) return f;
+        var g = Object.assign({}, f, { name: name }); cambios.push({ antes: f.name, g: g }); return g;
+      });
+      out[k] = k === 'file' ? lista[0] : lista;
+    });
+    var r = { doc: out, renombrados: 0, fallidos: 0, error: '' };
+    if (!cambios.length) return Promise.resolve(r);
+    function fallo(c, err) { c.g.name = c.antes; r.fallidos++; r.error = err && err.message || String(err); }
+    return ensureAuth().then(function (token) {
+      return cambios.reduce(function (p, c) {
+        return p.then(function () {
+          return driveRequest(function () {
+            return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(c.g.driveId) + '?fields=id', {
+              method: 'PATCH', body: JSON.stringify({ name: c.g.name }),
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8' }
+            });
+          }, 'No se pudo renombrar ' + c.antes).then(function () { r.renombrados++; }, function (err) { fallo(c, err); });
+        });
+      }, Promise.resolve());
+    }, function (err) { cambios.forEach(function (c) { fallo(c, err); }); }).then(function () { return r; });
+  }
   function sinArchivo(doc, index) {
     var resto = archivos(doc).filter(function (_, i) { return i !== index; });
     return Object.assign({}, doc, { file: resto[0] || null, anexos: resto.slice(1) });
@@ -716,7 +974,7 @@
   function storeAnexo(dgId, doc, file) {
     var ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
     var name = normalizeCode(doc.codigo) + '_' + safePart(file.name.replace(/\.[^.]+$/, '')) + '.' + ext;
-    return subir('droguerias/' + dgId + '/documentos/' + doc.id + '/anexos/' + Date.now() + '_' + name, file, name)
+    return subir(file, name)
       .then(function (meta) { return Object.assign({}, doc, { anexos: (doc.anexos || []).concat(meta) }); });
   }
   /* Varios archivos de una vez, uno tras otro. Los registros se apilan como siempre; si no,
@@ -734,13 +992,8 @@
       });
     }, Promise.resolve()).then(function () { return out; });
   }
-  /* Material de una capacitación (presentación, manual, lo que se usó para dictarla).
-     Misma convención de rutas privadas que los documentos. */
-  function storeMaterial(dgId, capId, file) {
-    var relative = 'droguerias/' + dgId + '/capacitaciones/' + capId + '/' + Date.now() + '_' + safePart(file.name) + '.' +
-      ((file.name.split('.').pop() || 'pdf').toLowerCase());
-    return subir(relative, file, file.name);
-  }
+  /* Material de una capacitación (presentación, manual, lo que se usó para dictarla). */
+  function storeMaterial(dgId, capId, file) { return subir(file, file.name); }
   /* Texto de un archivo ya guardado en la nube. Reusa los lectores del escaneo
      de documentos. El .pptx no tiene lector: devuelve '' y la evaluación se
      genera solo con el tema. */
@@ -821,7 +1074,6 @@
         if (i && ws['!rows'] && ws['!rows'][start]) ws['!rows'][start + i] = Object.assign({}, ws['!rows'][start]);
       });
     }
-    function cloneSheet(ws) { return JSON.parse(JSON.stringify(ws)); }
     function sheetName(name, index) {
       return String(name || ('Participante ' + (index + 1))).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 31) || ('Participante ' + (index + 1));
     }
@@ -853,7 +1105,7 @@
         documentos.forEach(function (doc, i) {
           var name = sheetName(doc.nombreHoja, i), unique = name;
           while (wb.Sheets[unique]) unique = name.slice(0, 28) + '-' + (i + 1);
-          wb.SheetNames.push(unique); wb.Sheets[unique] = cloneSheet(base); fill(wb.Sheets[unique], doc);
+          wb.SheetNames.push(unique); wb.Sheets[unique] = structuredClone(base); fill(wb.Sheets[unique], doc);
         });
       } else fill(base, documentos[0] || { valores: {}, filas: [] });
       var blob = new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellStyles: true })], {
@@ -1122,7 +1374,6 @@
   }
   function deleteStored(meta) {
     if (!meta || !meta.driveId) return Promise.resolve();
-    if (!getClientId()) return Promise.reject(new Error('Conectá Google Drive para eliminar el archivo.'));
     return ensureAuth().then(function (token) {
       return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(meta.driveId), {
         method: 'DELETE', headers: { Authorization: 'Bearer ' + token }
@@ -1170,31 +1421,6 @@
     });
   }
 
-  /* ------------------------------ Panel de conexión ------------------------------ */
-  function connectPanel(onConnected, onCancelled) {
-    var clientId = getClientId(), connected = false;
-    var m = UI.dialog({
-      title: 'Conectar Google Drive',
-      body:
-        '<p class="dialog-note">La app se conecta directo a tu cuenta de Google desde el navegador — no hay servidor propio de por medio. Usá el Client ID de Sentinel (lo ves en sus Ajustes): todas las apps comparten el mismo y así BPA Plus ve las carpetas que Sentinel prepara.</p>' +
-        '<div class="field"><label for="dr_cid">Client ID de Sentinel</label><input class="inp mono" id="dr_cid" value="' + UI.esc(clientId) + '" placeholder="xxxxx.apps.googleusercontent.com"></div>',
-      footer: '<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="dr_connect">Conectar</button>',
-      onMount: function (root) {
-        root.querySelector('#dr_connect').onclick = function () {
-          var v = root.querySelector('#dr_cid').value.trim();
-          if (!v) return;
-          if (!validClientId(v)) { UI.note('El Client ID debe terminar en .apps.googleusercontent.com'); return; }
-          setClientId(v);
-          var btn = root.querySelector('#dr_connect'); btn.disabled = true; btn.textContent = 'Conectando…';
-          ensureAuth().then(function () { connected = true; m.close(); UI.note('Google Drive conectado'); if (onConnected) onConnected(); })
-            .catch(function (e) { btn.disabled = false; btn.textContent = 'Conectar'; UI.note('No se pudo conectar: ' + (e && e.message || e)); });
-        };
-      },
-      onClose: function () { if (!connected && onCancelled) onCancelled(new Error('Conexión con Google Drive cancelada.')); }
-    });
-    return m;
-  }
-
   function withAuth(run) {
     ensureAuth().then(run).catch(function (e) {
       UI.note('Google Drive: ' + (e && e.message || 'no se pudo conectar'));
@@ -1206,6 +1432,7 @@
       var m = UI.dialog({
         title: 'Escanear documentos BPA', wide: true,
         body:
+          '<p class="dialog-note" id="im_via">Comprobando si Claude puede clasificar…</p>' +
           '<div class="field"><label for="im_local">Carpeta o archivos del dispositivo</label><input class="inp" id="im_local" type="file" accept=".pdf,.doc,.docx,.xlsx" webkitdirectory multiple><div class="hint">Lee PDF con texto, Word y Excel. Los Word .doc antiguos se identifican por el nombre. Cada original se guarda automáticamente en tu Drive.</div></div>' +
           '<div class="section-title">O seleccionar desde Google Drive</div>' +
           '<div class="grid-2"><div class="field"><label for="im_folder">Carpeta «BPA Plus» de Sentinel</label><select class="inp" id="im_folder"><option value="">Elegí el cliente…</option></select><div class="hint">Sentinel la llena con «Preparar para BPA Plus».</div></div>' +
@@ -1215,6 +1442,12 @@
         footer: '<button class="btn btn-ghost" data-close>Cerrar</button><button class="btn btn-primary" id="im_add" disabled>Agregar seleccionados (0)</button>',
         onMount: function (root) {
           var found = [];
+          var conClaude = claudeDisponible();
+          conClaude.then(function (ok) {
+            root.querySelector('#im_via').textContent = ok
+              ? 'Clasifica Claude con tu plan (runner de esta PC). Si no responde, clasifican las reglas de la app.'
+              : 'Clasifican las reglas de la app. Para que clasifique Claude con tu plan, abrí el runner en esta PC (runner/iniciar.cmd) y volvé a abrir este panel.';
+          });
           function renderResults() {
             var box = root.querySelector('#im_results');
             if (!found.length) { box.innerHTML = '<div class="row-empty">Sin resultados todavía.</div>'; return; }
@@ -1259,11 +1492,23 @@
           root.querySelector('#im_add').onclick = function () {
             var picked = Array.prototype.map.call(root.querySelectorAll('.im-chk:checked'), function (c) { return found[+c.dataset.i]; });
             var btn = root.querySelector('#im_add'); btn.disabled = true;
-            var hechos = 0;
-            btn.textContent = 'Analizando 0/' + picked.length + '…';
-            Promise.all(picked.map(function (f) {
-              return analizarArchivo(f).then(function (d) { btn.textContent = 'Analizando ' + (++hechos) + '/' + picked.length + '…'; return d; });
-            })).then(function (drafts) {
+            var hechos = 0, total = picked.length, siglas = siglasDe(), claude = false;
+            btn.textContent = 'Analizando 0/' + total + '…';
+            conClaude.then(function (ok) {
+              claude = ok;
+              return Promise.all(picked.map(function (f) {
+                return analizarArchivo(f, siglas, { sinIA: ok }).then(function (d) { btn.textContent = 'Analizando ' + (++hechos) + '/' + total + '…'; return d; });
+              }));
+            }).then(function (drafts) {
+              if (!claude) return drafts;
+              btn.textContent = 'Clasificando con Claude 0/' + total + '…';
+              return clasificarConClaude(drafts, dgActual(), function (n) { btn.textContent = 'Clasificando con Claude ' + n + '/' + total + '…'; })
+                .then(function (fallo) {
+                  if (fallo) UI.note('Claude no clasificó todo (' + fallo + '). Lo que faltaba lo clasificaron las reglas de la app.', { duration: 10000 });
+                  return drafts;
+                });
+            }).then(function (drafts) {
+              asignarCodigos(drafts, existingDocs || [], siglas);
               m.close(); siglasPanel(drafts, function () { reviewPanel(drafts, onImport, existingDocs); });
             });
           };
@@ -1277,6 +1522,9 @@
      rara vez dónde se usa: para un área no se sugiere nada. */
   function sugerirSigla(g) {
     if (g.k !== 'tipo') return '';
+    /* La sigla de un código asignado la armó la app desde el tipo: ya se sabe qué significa. */
+    var asig = g.docs.filter(function (d) { return d._asignado && d.tipo && d.tipo !== 'Otro'; })[0];
+    if (asig) return asig.tipo;
     var cuenta = {}, mejor = '';
     g.docs.forEach(function (d) {
       var w = (String(d.nombre || '').match(/^[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}/) || [''])[0];
@@ -1299,11 +1547,22 @@
       });
     });
     var grupos = Object.keys(porSigla).sort().map(function (k) { return porSigla[k]; });
-    if (!grupos.length) return next();
+    /* Categorías en las que Claude ubicó documentos y que la droguería todavía no tiene. */
+    var porCat = {};
+    drafts.forEach(function (d) { if (d._criterioNuevo) (porCat[d._criterioNuevo] || (porCat[d._criterioNuevo] = [])).push(d); });
+    var cats = Object.keys(porCat).sort();
+    if (!grupos.length && !cats.length) return next();
+    var tituloSiglas = grupos.length === 1 ? 'Una sigla nueva en los códigos' : grupos.length + ' siglas nuevas en los códigos';
+    var tituloCats = cats.length === 1 ? 'Una categoría nueva' : cats.length + ' categorías nuevas';
     var m = UI.dialog({
-      title: grupos.length === 1 ? 'Una sigla nueva en los códigos' : grupos.length + ' siglas nuevas en los códigos', wide: true,
+      title: grupos.length && cats.length ? 'Categorías y siglas nuevas' : cats.length ? tituloCats : tituloSiglas, wide: true,
       body:
-        '<p class="dialog-note">Estas siglas no son de las que la app ya conoce. Escribí qué significan y si nombran una categoría de documentos o un área: quedan guardadas para esta droguería. Las que dejes en blanco no se cambian; el documento se guarda con su código tal cual.</p>' +
+        (cats.length ? '<p class="dialog-note">Claude ubicó estos documentos en categorías que la droguería todavía no tiene. Las marcadas se suman a los criterios de clasificación; las desmarcadas quedan en «Otros».</p>' +
+          '<div class="rv-list">' + cats.map(function (c, i) {
+            return '<label class="rv-card cat-row"><input type="checkbox" class="cat-ok" data-c="' + i + '" checked> <b>' + UI.esc(c) + '</b> <small>' +
+              porCat[c].length + ' documento(s) · ' + UI.esc(porCat[c].slice(0, 3).map(function (d) { return d.nombre || d._fileName || ''; }).join(' · ')) + '</small></label>';
+          }).join('') + '</div>' : '') +
+        (grupos.length ? '<p class="dialog-note">Estas siglas no son de las que la app ya conoce. Escribí qué significan y si nombran una categoría de documentos o un área: quedan guardadas para esta droguería. Las que dejes en blanco no se cambian; el documento se guarda con su código tal cual.</p>' : '') +
         '<div class="rv-list">' + grupos.map(function (g, i) {
           var sug = sugerirSigla(g);
           return '<div class="rv-card sg-row" data-i="' + i + '">' +
@@ -1311,7 +1570,7 @@
               UI.esc(g.docs.slice(0, 3).map(function (d) { return d.codigo + ' ' + (d.nombre || d._fileName || ''); }).join(' · ')) + '</small></div>' +
             '<div class="grid-2">' +
               '<div class="field"><label>Significado</label><input class="inp sg-s" value="' + UI.esc(sug) + '" placeholder="' + (g.k === 'tipo' ? 'ej. Programa' : 'ej. Dirección Técnica') + '">' +
-                (sug ? '<div class="hint">Sugerido por los nombres de los documentos.</div>' : '') + '</div>' +
+                (sug ? '<div class="hint">Sugerido por los documentos.</div>' : '') + '</div>' +
               '<div class="field"><label>Es</label><select class="inp sg-k">' +
                 '<option value="tipo"' + (g.k === 'tipo' ? ' selected' : '') + '>Categoría de documentos</option>' +
                 '<option value="area"' + (g.k === 'area' ? ' selected' : '') + '>Área</option></select></div>' +
@@ -1326,11 +1585,13 @@
             var s = r.querySelector('.sg-s').value.trim().slice(0, 60);
             if (s) nuevas[grupos[+r.dataset.i].sigla] = { s: s, k: r.querySelector('.sg-k').value };
           });
+          var aceptadas = cats.filter(function (c, i) { return root.querySelector('.cat-ok[data-c="' + i + '"]').checked; });
           m.close();
           var dg = dgActual();
-          if (Object.keys(nuevas).length && dg && dg.id) {
+          if ((Object.keys(nuevas).length || aceptadas.length) && dg && dg.id) {
             /* Una categoría nueva solo si ningún criterio existente ya la nombra. */
             var criterios = (dg.criterios || D.CRITERIOS_DEFAULT).slice();
+            aceptadas.forEach(function (c) { if (D.criterioDeDoc({ tipo: singular(c) }, criterios) === D.MISC_LABEL) criterios.push(c); });
             Object.keys(nuevas).forEach(function (sg) {
               var n = nuevas[sg];
               if (n.k === 'tipo' && D.criterioDeDoc({ tipo: n.s }, criterios) === D.MISC_LABEL) criterios.push(n.s);
@@ -1353,15 +1614,19 @@
 
   /* Por qué una ficha necesita ojo humano. Cadena vacía = lista para guardar. */
   function revisionPendiente(d) {
-    if (!isStandardCode(d.codigo)) return 'Sin código — escribilo como figura en el documento (ej. POE-ALM-001).';
+    if (!isStandardCode(d.codigo)) return 'Sin código — escribilo como figura en el documento. Si no tiene, asignale uno que no use otro documento.';
+    if (d._asignado) return 'No se encontró su código: la app le asignó el siguiente libre. Confirmalo o escribí el que figura en el documento.';
     if (d._origen === 'texto' && d._nuevas && d._nuevas.length) return 'Código leído dentro del documento, con siglas que no se conocen — confirmá que sea el suyo.';
     if (!String(d.nombre || '').trim()) return 'Sin nombre — escribilo.';
+    if (d._duda) return 'Claude pide confirmar: ' + d._duda;
     if (d._ia) return 'Completado por el modelo local del navegador — confirmá los datos.';
     return '';
   }
   /* De dónde salió cada dato: quien revisa 46 fichas necesita saber en cuál confiar. */
   function procedencia(d) {
-    var bits = [d._origen === 'nombre' ? 'código del nombre del archivo'
+    var bits = [d._via === 'claude' ? 'clasificado por Claude' : 'clasificado por reglas locales',
+      d._asignado ? 'código asignado por la app'
+      : d._origen === 'nombre' ? 'código del nombre del archivo'
       : d._origen === 'texto' ? 'código leído dentro del documento'
       : d._origen === 'ia' ? 'código sugerido por el modelo local'
       : 'sin código detectado'];
@@ -1410,7 +1675,7 @@
           (aviso ? '<div class="rv-aviso">' + UI.esc(aviso) + '</div>' : '') +
           '<div class="rv-origen">' + UI.esc(d._fileName || '') + ' — ' + UI.esc(procedencia(d)) + '</div>' +
           '<div class="grid-2">' +
-            '<div class="field"><label>Código</label><input class="inp mono rv-codigo" value="' + UI.esc(d.codigo) + '" placeholder="POE-ALM-001"></div>' +
+            '<div class="field"><label>Código</label><input class="inp mono rv-codigo" value="' + UI.esc(d.codigo) + '" placeholder="Siglas y número"></div>' +
             '<div class="field"><label>Tipo</label><select class="inp rv-tipo">' +
               opciones(TYPES, 'tipo', d.tipo).map(function (t) { return '<option' + (t === d.tipo ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select></div>' +
           '</div>' +
@@ -1462,12 +1727,21 @@
           if (b) { e.preventDefault(); b.closest('.rv-card').remove(); recount(); }
         });
         save.onclick = function () {
-          var invalid = null;
+          var invalid = null, motivo = '', vistos = {};
+          function marcar(r, texto) { if (!invalid) { invalid = r; motivo = texto; } return null; }
           var results = Array.prototype.map.call(root.querySelectorAll('.rv-card'), function (r) {
             var d = drafts[+r.dataset.i];
             var vNum = parseInt(r.querySelector('.rv-version').value.trim(), 10);
             var code = normalizeCode(r.querySelector('.rv-codigo').value);
-            if (!isStandardCode(code)) { invalid = invalid || r; return null; }
+            if (!isStandardCode(code)) return marcar(r, 'Falta el código: siglas y número, como figura en el documento.');
+            /* Un código es de un solo documento: repetirlo es cómo 19 formatos terminaron con el del
+               ejemplo. Los formatos llenados sí llevan el código de su plantilla. */
+            if (r.querySelector('.rv-role').value !== 'registro') {
+              var otro = existingByCode[normCodigo(code)];
+              if (vistos[code]) return marcar(r, code + ' está dos veces en el lote. Cada documento lleva su propio código; si es el mismo, quitá uno.');
+              if (otro && otro.id !== r.dataset.existing) return marcar(r, code + ' ya es el código de «' + otro.nombre + '». Cada documento lleva el suyo.');
+              vistos[code] = true;
+            }
             return Object.assign({}, d, {
               codigo: code,
               nombre: r.querySelector('.rv-nombre').value.trim() || d.nombre,
@@ -1484,7 +1758,7 @@
             invalid.open = true;
             if (invalid.scrollIntoView) invalid.scrollIntoView({ block: 'center' });
             invalid.querySelector('.rv-codigo').focus();
-            UI.note('Falta el código: siglas y número, como figura en el documento (ej. POE-ALM-001).');
+            UI.note(motivo, { duration: 8000 });
             return;
           }
           m.close();
@@ -1498,25 +1772,26 @@
   function cronogramaPanel(onImport, existingCaps, existingInspecciones, kindHint) {
       var esInsp = kindHint === 'inspecciones';
       var m = UI.dialog({
-        title: esInsp ? 'Importar cronograma de autoinspecciones' : 'Importar cronograma Excel', wide: true,
+        title: esInsp ? 'Importar cronograma de autoinspecciones' : 'Importar cronograma', wide: true,
         body:
           '<p class="dialog-note">' + (esInsp
             ? 'Se leen las áreas y sus fechas programadas. Si la hoja mezcla capacitaciones y autoinspecciones, se importan ambas.'
-            : 'Se leen temas, áreas y fechas. Si la hoja mezcla capacitaciones y autoinspecciones, se importan ambas.') + '</p>' +
-          '<div class="field"><label for="cr_file">Archivos XLSX del dispositivo</label><input class="inp" id="cr_file" type="file" multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>' +
+            : 'Se leen temas, áreas y fechas. Si la hoja mezcla capacitaciones y autoinspecciones, se importan ambas.') +
+          ' Sirve Excel, Word, PDF, texto o una foto del cronograma; con internet lo lee Claude.</p>' +
+          '<div class="field"><label for="cr_file">Archivos del dispositivo</label><input class="inp" id="cr_file" type="file" multiple accept=".xlsx,.xls,.xlsm,.ods,.csv,.docx,.pdf,.txt,image/*"></div>' +
           '<div class="section-title">O seleccionar desde Google Drive</div>' +
-          '<div class="field"><label for="cr_q">Archivo XLSX (URL, ID o nombre)</label><input class="inp" id="cr_q" value="CRONOGRAMA" placeholder="REGISTRO 005 CRONOGRAMA..."></div>' +
+          '<div class="field"><label for="cr_q">Archivo (URL, ID o nombre)</label><input class="inp" id="cr_q" value="CRONOGRAMA" placeholder="REGISTRO 005 CRONOGRAMA..."></div>' +
           '<button class="btn btn-ghost btn-sm" id="cr_go" type="button">' + UI.icon('search', 14) + ' Buscar</button>' +
           '<div id="cr_results" style="margin-top:14px"></div>',
         footer: '<button class="btn btn-ghost" data-close>Cerrar</button>',
         onMount: function (root) {
           function render(files) {
             var box = root.querySelector('#cr_results');
-            files = files.filter(function (file) { return /spreadsheetml/.test(file.mimeType || ''); });
+            files = files.filter(function (file) { return file.mimeType !== FOLDER_TYPE; });
             box.innerHTML = files.length ? '<div class="list">' + files.map(function (file, i) {
               return '<button class="drive-pick" data-cr-pick="' + i + '"><span class="drive-pick-name">' + UI.esc(file.name) + '</span>' +
                 '<span class="drive-pick-date">Analizar</span></button>';
-            }).join('') + '</div>' : '<div class="row-empty">No se encontraron archivos XLSX.</div>';
+            }).join('') + '</div>' : '<div class="row-empty">No se encontraron archivos.</div>';
             box.querySelectorAll('[data-cr-pick]').forEach(function (button) {
               button.onclick = function () {
                 var file = files[+button.dataset.crPick];
@@ -1528,13 +1803,17 @@
             });
           }
           root.querySelector('#cr_file').onchange = function (event) {
-            var files = localFiles(event.target.files), box = root.querySelector('#cr_results');
-            if (!files.length) { box.innerHTML = '<div class="row-empty">Seleccioná un archivo XLSX.</div>'; return; }
+            var files = localFiles(event.target.files, true), box = root.querySelector('#cr_results');
+            if (!files.length) { box.innerHTML = '<div class="row-empty">Seleccioná un archivo.</div>'; return; }
             box.innerHTML = '<div class="row-empty">Analizando ' + UI.esc(files.map(function (f) { return f.name; }).join(', ')) + '…</div>';
             /* Varios cronogramas van a una sola revisión; reviewCronograma ya quita repetidos. */
             Promise.all(files.map(function (file) { return analizarCronograma(file, kindHint); })).then(function (all) {
-              var drafts = { capacitaciones: [], inspecciones: [] };
-              all.forEach(function (d) { drafts.capacitaciones = drafts.capacitaciones.concat(d.capacitaciones || []); drafts.inspecciones = drafts.inspecciones.concat(d.inspecciones || []); });
+              var drafts = { capacitaciones: [], inspecciones: [], via: 'claude', aviso: '' };
+              all.forEach(function (d) {
+                drafts.capacitaciones = drafts.capacitaciones.concat(d.capacitaciones || []); drafts.inspecciones = drafts.inspecciones.concat(d.inspecciones || []);
+                if (d.via !== 'claude') drafts.via = 'local';
+                if (d.aviso && drafts.aviso.indexOf(d.aviso) < 0) drafts.aviso += (drafts.aviso ? ' ' : '') + d.aviso;
+              });
               m.close(); reviewCronograma(drafts, onImport, existingCaps, existingInspecciones);
             }).catch(function (error) { box.innerHTML = '<div class="row-empty">Error: ' + UI.esc(error.message || error) + '</div>'; });
           };
@@ -1542,7 +1821,7 @@
             withAuth(function () {
               var box = root.querySelector('#cr_results'); box.innerHTML = '<div class="row-empty">Buscando…</div>';
               var query = root.querySelector('#cr_q').value.trim(), id = extractIdFromUrl(query);
-              (id ? fileMeta(id).then(function (file) { return [file]; }) : searchFiles(query, 30))
+              (id ? fileMeta(id).then(function (file) { return [file]; }) : searchFiles(query, 30, true))
                 .then(render).catch(function (error) { box.innerHTML = '<div class="row-empty">Error: ' + UI.esc(error.message || error) + '</div>'; });
             });
           };
@@ -1581,7 +1860,8 @@
     }
     var m = UI.dialog({
       title: 'Revisar cronograma', wide: true,
-      body: '<p class="dialog-note">Revisá las fechas detectadas en columnas mensuales antes de guardar.</p>' +
+      body: '<p class="dialog-note">' + (drafts.via === 'claude' ? 'Leído por Claude. ' : '') + UI.esc(drafts.aviso || '') +
+        ' Revisá temas, áreas y fechas antes de guardar.</p>' +
         '<div class="section-title">Capacitaciones (' + caps.length + ')</div><div id="cr_caps">' + (caps.map(capRow).join('') || '<div class="row-empty">No detectadas.</div>') + '</div>' +
         '<div class="section-title">Autoinspecciones (' + inspecciones.length + ')</div><div id="cr_insp">' + (inspecciones.map(inspRow).join('') || '<div class="row-empty">No detectadas.</div>') + '</div>',
       footer: '<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="cr_save">Guardar cronograma</button>',
@@ -1646,18 +1926,17 @@
 
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.drive = {
-    isConnected: isConnected, getClientId: getClientId, setClientId: setClientId,
-    connectPanel: connectPanel, importPanel: importPanel, reviewPanel: reviewPanel, cronogramaPanel: cronogramaPanel,
-    analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma, analizarArchivo: analizarArchivo,
+    importPanel: importPanel, reviewPanel: reviewPanel, cronogramaPanel: cronogramaPanel,
+    analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma,
     codigoFromName: codigoFromName, normalizeCode: normalizeCode, isStandardCode: isStandardCode,
     SIGLAS_BASE: SIGLAS_BASE, siglasDe: siglasDe, leerCodigo: leerCodigo, significado: significado, opciones: opciones, siglasPanel: siglasPanel,
     standardName: standardName, tipoFromName: tipoFromName, localFiles: localFiles, leerFormato: leerFormato,
-    prepareUpload: appFolder, prepararUpload: appFolder, subirArchivo: subirArchivo, storeFile: storeFile, storeMaterial: storeMaterial,
-    storeFiles: storeFiles, archivos: archivos, sinArchivo: sinArchivo,
-    textoDeArchivo: textoDeArchivo, materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
-    exportarFormato: exportarFormato, exportarFormatoXlsx: exportarFormatoXlsx, exportarFormatoDocx: exportarFormatoDocx,
-    camposRequeridos: camposRequeridos,
+    codigoFlexible: codigoFlexible, areaFromName: areaFromName, asignarCodigos: asignarCodigos, tomarDeClaude: tomarDeClaude,
+    prepareUpload: appFolder, subirArchivo: subirArchivo, storeFile: storeFile, storeMaterial: storeMaterial,
+    storeFiles: storeFiles, archivos: archivos, sinArchivo: sinArchivo, renombrarArchivos: renombrarArchivos,
+    materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
+    exportarFormato: exportarFormato, camposRequeridos: camposRequeridos,
     deleteStored: deleteStored, filePanel: filePanel,
-    linkPanel: linkPanel, extractIdFromUrl: extractIdFromUrl, carpetasSentinel: carpetasSentinel
+    linkPanel: linkPanel, carpetasSentinel: carpetasSentinel
   };
 })(window);

@@ -183,7 +183,7 @@
     var titulo = libres.filter(function (c) { return TITULO_HINT.test(norm(c)); })[0] || libres[0] || '';
 
     var codigo = global.BPAPLUS.drive.codigoFromName(fileName) ||
-      (text.match(/\b([A-Z]{2,4}-[A-Z]{2,4}-\d{2,4})\b/) || [])[1] || '';
+      (text.match(/\b((?:[A-Z]{2,4}|[A-Z])-[A-Z]{2,4}-\d{2,4})\b/) || [])[1] || '';
 
     return {
       id: D.nextId(), modulo: modulo,
@@ -259,7 +259,7 @@
           Object.keys(MODULOS).map(function (k) { return '<option value="' + k + '"' + (k === f.modulo ? ' selected' : '') + '>' + esc(MODULOS[k]) + '</option>'; }).join('') +
         '</select></div></div>' +
         '<div class="field"><label for="fm_tit">Título impreso</label><input class="inp" id="fm_tit" value="' + esc(f.titulo || '') + '"></div>' +
-        '<div class="grid-2"><div class="field"><label for="fm_cod">Código</label><input class="inp mono" id="fm_cod" value="' + esc(f.codigo || '') + '" placeholder="FOR-ALM-011"></div>' +
+        '<div class="grid-2"><div class="field"><label for="fm_cod">Código</label><input class="inp mono" id="fm_cod" value="' + esc(f.codigo || '') + '" placeholder="Siglas y número"></div>' +
         '<div class="field"><label for="fm_ver">Versión</label><input class="inp" id="fm_ver" value="' + esc(f.version || '') + '"></div></div>' +
         '<div class="field"><label>Campos de encabezado</label><div id="fm_campos">' + lista(f.campos, CAMPOS) + '</div>' +
         '<button class="btn btn-ghost btn-sm" id="fm_addc" type="button" style="margin-top:6px">' + icon('plus', 14) + 'Agregar campo</button></div>' +
@@ -379,9 +379,7 @@
             form(parse(read, file.name, modulo), function (upd) {
               /* Por el mismo punto de subida que los documentos: sin eso, el archivo no
                  quedaría en Drive y `downloadStored` de acá arriba no lo encontraría. */
-              var subida = global.BPAPLUS.drive
-                .subirArchivo((opts.path || ('droguerias/' + dg.id + '/formatos')) + '/' + upd.id + '/' + Date.now() + '_' + file.name, file, file.name)
-                .then(function (meta) { upd.archivo = meta; })
+              var subida = global.BPAPLUS.drive.subirArchivo(file, file.name).then(function (meta) { upd.archivo = meta; })
                 .catch(function () { UI.note('La configuración se guardó; el archivo original no se pudo subir.'); });
               return subida.then(function () { return persist(alFrente(upd, (dg.formatos || []).slice())); })
                 .then(function () { setTimeout(function () { siguiente(files); }, 0); });
@@ -395,6 +393,6 @@
 
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.formatos = {
-    MODULOS: MODULOS, parse: parse, detectarRequeridos: detectarRequeridos, render: render, para: para, form: form, manage: manage
+    parse: parse, detectarRequeridos: detectarRequeridos, render: render, para: para, form: form, manage: manage
   };
 })(window);

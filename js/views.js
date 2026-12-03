@@ -126,6 +126,7 @@
       '<div class="view-header"><div><div class="view-title">Documentos</div>' +
         '<div class="view-sub">' + all.length + ' documento(s) · ' + esc(store.dg().nombre) + '</div></div>' +
         '<div class="header-actions"><button class="btn btn-ghost" data-action="criterios">' + icon('settings', 16) + 'Criterios</button>' +
+        '<button class="btn btn-ghost" data-action="escanear">' + icon('folder', 16) + 'Escanear documentos</button>' +
         '<button class="btn btn-primary" data-action="nuevo-doc">' + icon('plus', 16) + 'Nuevo</button></div></div>' +
       '<div class="toolbar"><div class="search-input">' + icon('search', 16) +
         '<input type="text" id="qDoc" placeholder="Buscar por código, nombre o área…" value="' + esc(S.qDoc) + '" aria-label="Buscar documentos"></div></div>' +
@@ -151,7 +152,7 @@
     var m = UI.dialog({
       title: existing ? 'Editar documento' : 'Nuevo documento',
       body:
-        '<div class="grid-2"><div class="field" id="wrap_codigo"><label for="f_cod">Código</label><input class="inp mono" id="f_cod" value="' + esc(d.codigo) + '" placeholder="POE-ALM-001"><div class="err">Siglas y número, como figura en el documento (ej. POE-ALM-001).</div></div>' +
+        '<div class="grid-2"><div class="field" id="wrap_codigo"><label for="f_cod">Código</label><input class="inp mono" id="f_cod" value="' + esc(d.codigo) + '" placeholder="Siglas y número"><div class="err">Siglas y número, como figura en el documento.</div></div>' +
         '<div class="field"><label for="f_ver">Versión</label><input class="inp mono" id="f_ver" type="number" min="1" value="' + esc(d.version) + '"></div></div>' +
         '<div class="field" id="wrap_nombre"><label for="f_nom">Nombre del documento</label><input class="inp" id="f_nom" value="' + esc(d.nombre) + '" placeholder="Recepción de productos"><div class="err">Ingresá un nombre.</div></div>' +
         '<div class="grid-2"><div class="field"><label for="f_area">Área</label><select class="inp" id="f_area">' + opts(global.BPAPLUS.drive.opciones(AREAS, 'area', d.area), d.area) + '</select></div>' +
@@ -163,8 +164,15 @@
         root.querySelector('#f_save').onclick = function () {
           var nom = root.querySelector('#f_nom').value.trim();
           if (!nom) { root.querySelector('#wrap_nombre').classList.add('invalid'); root.querySelector('#f_nom').focus(); return; }
-          var code = global.BPAPLUS.drive.normalizeCode(root.querySelector('#f_cod').value);
-          if (!global.BPAPLUS.drive.isStandardCode(code)) { root.querySelector('#wrap_codigo').classList.add('invalid'); root.querySelector('#f_cod').focus(); return; }
+          var dr = global.BPAPLUS.drive, code = dr.normalizeCode(root.querySelector('#f_cod').value), wrap = root.querySelector('#wrap_codigo');
+          /* Un código nuevo para esta ficha no puede ser el de otro documento. */
+          var otro = existing && dr.normalizeCode(existing.codigo) === code ? null : store.byDg('documentos').filter(function (x) {
+            return x.id !== (existing && existing.id) && dr.normalizeCode(x.codigo) === code;
+          })[0];
+          if (!dr.isStandardCode(code) || otro) {
+            wrap.querySelector('.err').textContent = otro ? code + ' ya es el código de «' + otro.nombre + '».' : 'Siglas y número, como figura en el documento.';
+            wrap.classList.add('invalid'); root.querySelector('#f_cod').focus(); return;
+          }
           var obj = Object.assign({}, existing || {}, {
             id: existing ? existing.id : D.nextId(), e: store.dg().id,
             codigo: code,
@@ -173,7 +181,15 @@
             version: +root.querySelector('#f_ver').value || 1,
             rev: root.querySelector('#f_rev').value || D.isoHoy()
           });
-          store.save('documentos', obj).then(function () { m.close(); UI.note(existing ? 'Documento actualizado' : 'Documento agregado'); });
+          store.save('documentos', obj).then(function () {
+            m.close(); UI.note(existing ? 'Documento actualizado' : 'Documento agregado');
+            return dr.renombrarArchivos(obj);
+          }).then(function (r) {
+            if (!r || !(r.renombrados || r.fallidos)) return;
+            if (r.renombrados) store.save('documentos', r.doc);
+            UI.note((r.renombrados ? r.renombrados + ' archivo(s) renombrado(s) en Drive con ' + code + '. ' : '') +
+              (r.fallidos ? 'No se pudo renombrar ' + r.fallidos + ' archivo(s) en Drive: ' + r.error : ''), { duration: r.fallidos ? 10000 : 4000 });
+          });
         };
       }
     });
@@ -445,6 +461,14 @@
         campo('ia_ruc', 'RUC', inp('ia_ruc', d.ruc, { mono: true, attrs: ' inputmode="numeric" maxlength="11"' }), 'Ingresa un RUC de 11 dígitos.') +
         campo('ia_dt', 'Director técnico', inp('ia_dt', d.dt)) +
       '</div></section>' +
+      '<section class="box"><h2 class="box-title">Registro DIGEMID</h2><div class="grid-2">' +
+        campo('ia_registro', 'N° de registro', inp('ia_registro', d.registroDigemid, { mono: true })) +
+        campo('ia_inicio', 'Fecha de inicio', inp('ia_inicio', d.fechaInicio, { attrs: ' type="date"' })) +
+        campo('ia_actividad', 'Actividad', inp('ia_actividad', d.actividad)) +
+        campo('ia_horario', 'Horario de funcionamiento', inp('ia_horario', d.horario)) +
+        campo('ia_representantes', 'Representantes legales (uno por línea)', '<textarea class="inp" id="ia_representantes" rows="3">' + esc(d.representantes || '') + '</textarea>') +
+        campo('ia_grupos', 'Grupos de producto (uno por línea)', '<textarea class="inp" id="ia_grupos" rows="3">' + esc(d.gruposProducto || '') + '</textarea>') +
+      '</div></section>' +
       '<section class="box"><h2 class="box-title">Almacén</h2><div class="grid-2">' +
         campo('ia_direccion', 'Dirección', inp('ia_direccion', d.direccion)) +
         campo('ia_direccion_almacen', 'Dirección del almacén', inp('ia_direccion_almacen', d.direccionAlmacen)) +
@@ -467,6 +491,9 @@
       direccion: form.querySelector('#ia_direccion').value.trim(), direccionAlmacen: form.querySelector('#ia_direccion_almacen').value.trim(),
       areaAlmacen: form.querySelector('#ia_area').value, tipoCuarentena: form.querySelector('#ia_cuarentena').value.trim(),
       dt: form.querySelector('#ia_dt').value.trim(), tipoAlmacenamiento: form.querySelector('#ia_almacenamiento').value,
+      registroDigemid: form.querySelector('#ia_registro').value.trim(), fechaInicio: form.querySelector('#ia_inicio').value,
+      actividad: form.querySelector('#ia_actividad').value.trim(), horario: form.querySelector('#ia_horario').value.trim(),
+      representantes: form.querySelector('#ia_representantes').value.trim(), gruposProducto: form.querySelector('#ia_grupos').value.trim(),
       init: razon.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase()
     });
     store.save('droguerias', obj).then(function () { UI.note('Información del almacén guardada'); })
@@ -992,7 +1019,7 @@
     // Pasos: 0 = datos generales, 1..N = una sección de checklist cada uno, N+1 = resumen y cierre
     var STEP_HEADER = 0, STEP_SUMMARY = a.checklist.length + 1;
 
-    function secDoneCount(sec) { return sec.items.filter(function (it, idx) { return a.respuestas[sec.seccion + '::' + idx]; }).length; }
+    function secDoneCount(sec) { return sec.items.filter(function (it, idx) { return a.respuestas[D.clave(sec, idx)]; }).length; }
     function totalDone() { return Object.keys(a.respuestas).length; }
 
     function persist() {
@@ -1220,7 +1247,7 @@
             /* Lo siguiente a crear una droguería es escanear la carpeta BPA de su cliente: va en el aviso. */
             m.close(); store.renderChrome();
             if (existing) UI.note('Droguería actualizada');
-            else UI.note('Droguería creada', { actionLabel: 'Escanear carpeta BPA', onAction: global.BPAPLUS.app.driveImport, duration: 10000 });
+            else UI.note('Droguería creada', { actionLabel: 'Escanear documentos', onAction: global.BPAPLUS.app.driveImport, duration: 10000 });
           }).catch(function () { UI.note('No se pudo leer el logo.'); });
         };
         var del = root.querySelector('#e_del');
@@ -1242,8 +1269,7 @@
       { label: 'Nueva droguería…', icon: 'plus', onClick: function () { dgForm(null); } },
       { label: 'Información del almacén…', icon: 'building', onClick: function () { store.go('informacion-almacen'); } },
       { label: 'Editar droguería actual…', icon: 'edit', onClick: function () { dgForm(store.dg()); } },
-      { label: 'Editar criterios de clasificación…', icon: 'settings', onClick: function () { criteriosForm(); } },
-      { label: 'Cambiar PIN…', icon: 'settings', onClick: function () { global.BPAPLUS.lock.openSettings(); } }
+      { label: 'Editar criterios de clasificación…', icon: 'settings', onClick: function () { criteriosForm(); } }
     ]), document.getElementById('dgSwitch'));
   }
 
@@ -1311,10 +1337,7 @@
     global.BPAPLUS.formatos.manage(holder, 'evaluaciones', function (next) {
       cap.formatoEvaluacion = global.BPAPLUS.formatos.para(next, 'evaluaciones');
       return store.save('capacitaciones', Object.assign({}, cap));
-    }, {
-      nombre: cap.tema,
-      path: 'droguerias/' + store.dg().id + '/capacitaciones/' + cap.id + '/formato-evaluacion'
-    });
+    }, { nombre: cap.tema });
   }
 
   function archivoAutoinspeccion(i) {
@@ -1342,6 +1365,7 @@
         var a = act.dataset.action;
         if (a === 'nuevo-doc') return docForm(null);
         if (a === 'criterios') return criteriosForm();
+        if (a === 'escanear') return global.BPAPLUS.app.driveImport();
         if (a === 'nueva-cap') return capForm(null);
         if (a === 'programar-insp') return inspForm(null);
         if (a === 'nueva-acta') return actaForm(null);
@@ -1399,7 +1423,7 @@
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.views = {
     setStore: function (s) { store = s; }, render: render, bind: bind,
-    open: { docForm: docForm, capForm: capForm, inspForm: inspForm, actaForm: actaForm, dgSwitcher: dgSwitcher, dgForm: dgForm, criteriosForm: criteriosForm,
+    open: { docForm: docForm, capForm: capForm, inspForm: inspForm, actaForm: actaForm, dgSwitcher: dgSwitcher, dgForm: dgForm,
       formatoActa: formatoActaDescarga, cargarActa: cargarActaLlenada, documentoInspeccion: documentoInspeccion },
     panels: { docPanel: abrirDoc, capPanel: capPanel, inspPanel: inspPanel }
   };

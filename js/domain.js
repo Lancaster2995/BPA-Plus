@@ -530,6 +530,10 @@
     };
   }
 
+  /* Clave de una respuesta del acta. Una sola para la app, el sub-programa y el móvil: un acta
+     llenada en uno tiene que encajar al cargarla en otro. */
+  function clave(sec, i) { return sec.seccion + '::' + i; }
+
   function hallazgos(acta) {
     var checklist = acta.checklist || checklistOficial(), resp = acta.respuestas || {};
     var total = checklist.reduce(function (n, s) { return n + s.items.length; }, 0);
@@ -646,15 +650,13 @@
 
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.domain = {
-    EST: EST, EST_LABEL: EST_LABEL, VENTANA_POR_VENCER: VENTANA_POR_VENCER,
-    CRITERIOS_DEFAULT: CRITERIOS_DEFAULT, MISC_LABEL: MISC_LABEL,
-    dias: dias, hoyLocal: hoyLocal, isoLocal: isoLocal, isoHoy: isoHoy, isoDesdeHoy: isoDesdeHoy,
+    EST_LABEL: EST_LABEL, CRITERIOS_DEFAULT: CRITERIOS_DEFAULT, MISC_LABEL: MISC_LABEL,
+    dias: dias, isoHoy: isoHoy, isoDesdeHoy: isoDesdeHoy,
     fLocal: fLocal, fLarga: fLarga, fDias: fDias,
-    edoc: edoc, ecap: ecap,
-    normTxt: normTxt, stemTxt: stemTxt,
-    clasificarPorCriterio: clasificarPorCriterio, criterioDeDoc: criterioDeDoc, numeroEnNombre: numeroEnNombre,
+    edoc: edoc, ecap: ecap, normTxt: normTxt,
+    criterioDeDoc: criterioDeDoc, numeroEnNombre: numeroEnNombre,
     scoreCumplimiento: scoreCumplimiento, nextId: nextId, checklistOficial: checklistOficial, SEV_LABEL: SEV_LABEL,
-    actaNueva: actaNueva, hallazgos: hallazgos, aplicarHallazgos: aplicarHallazgos,
+    actaNueva: actaNueva, clave: clave, hallazgos: hallazgos, aplicarHallazgos: aplicarHallazgos,
     formatoActa: formatoActa, leerActa: leerActa, queHacer: queHacer,
     SECCIONES_INSPECCION: SECCIONES_INSPECCION, existenteInspeccion: existenteInspeccion, docsSeccion: docsSeccion
   };

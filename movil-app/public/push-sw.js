@@ -10,8 +10,7 @@ self.addEventListener('push', (e) => {
   }));
 });
 
-/* Tocar el aviso: si la app está abierta, la enfoca y cambia de ruta sin recargar (recargar pediría
-   el PIN otra vez); si no, la abre. Solo ventanas de la app móvil: la web vive en el mismo sitio. */
+/* Tocar el aviso: si la app está abierta, la enfoca y cambia de ruta sin recargar; si no, la abre. Solo ventanas de la app móvil: la web vive en el mismo sitio. */
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const ruta = e.notification.data?.url || '#/';

@@ -1,14 +1,15 @@
 // Los scripts clásicos de la web (window.BPAPLUS.*), en el orden de ../index.html.
-// Se importan tal cual: las reglas, el PIN y el acceso a Firebase son los mismos; el móvil
+// Se importan tal cual: las reglas y el acceso a Firebase son los mismos; el móvil
 // solo dibuja otra interfaz encima. Firebase llega por CDN desde cloud.js (sin paquete npm).
 import "../../js/config.js";
 import "../../js/cloud.js";
 import "../../js/domain.js";
 import "../../js/ui.js";
 import "../../js/db.js";
-import "../../js/lock.js";
 import "../../js/alerts.js";
 import "../../js/avisos.js";
+import "../../js/actas.js"; // membrete de los documentos del retiro
+import "../../js/retiro.js"; // simulacros de retiro: las mismas cifras y documentos que la web
 
 const B = window.BPAPLUS;
 // Modo demo (npm run demo): sin Firebase, como la web abierta sin cloud.js. db.js cae solo en
@@ -17,7 +18,7 @@ if (import.meta.env.VITE_DEMO === "1") delete B.cloud;
 export const D = B.domain;
 export const Cloud = B.cloud;
 export const DB = B.db;
-export const Lock = B.lock;
 export const UI = B.ui;
 export const Alerts = B.alerts;
 export const Avisos = B.avisos;
+export const R = B.retiro;

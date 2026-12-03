@@ -107,9 +107,22 @@
     });
   }
 
+  /* Errores de Firebase Auth en palabras: los usan el acceso de la web (auth.js) y el del móvil. */
+  function authMessage(err) {
+    var c = err && err.code || '';
+    if (/invalid-credential|wrong-password|user-not-found/.test(c)) return 'Correo o contraseña incorrectos.';
+    if (/email-already-in-use/.test(c)) return 'Ese correo ya tiene una cuenta.';
+    if (/weak-password/.test(c)) return 'Usa una contraseña de al menos 6 caracteres.';
+    if (/invalid-email/.test(c)) return 'Escribe un correo válido.';
+    if (/network-request-failed/.test(c)) return 'Sin conexión. Conéctate para iniciar sesión por primera vez.';
+    if (/too-many-requests/.test(c)) return 'Demasiados intentos. Espera un momento y vuelve a probar.';
+    if (/operation-not-allowed/.test(c)) return 'El acceso por correo aún no está habilitado en Firebase.';
+    return (err && err.message) || 'No se pudo iniciar sesión.';
+  }
+
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.cloud = {
-    init: init,
+    init: init, authMessage: authMessage,
     setUid: function (value) { uid = value || ''; },
     getAuth: function () { return auth; },
     api: function () { return api; },
