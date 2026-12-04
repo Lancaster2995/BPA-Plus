@@ -381,34 +381,27 @@
   function view() {
     var S = store(), dg = S.dg(), rs = S.byDg('retiros').slice();
     rs.sort(function (a, b) { return String(b.cartaFabFecha).localeCompare(String(a.cartaFabFecha)); });
-    return '<section class="box">' +
-      '<div class="view-header"><div><div class="view-title">Retiro de mercado</div>' +
-        '<div class="view-sub">' + rs.length + ' simulacro(s) · ' + esc(dg.nombre) + '</div></div>' +
-        '<div class="header-actions"><button class="btn btn-ghost" data-action="cargar-retiro">' +
-          icon('upload', 16) + 'Cargar expediente</button>' +
-          '<button class="btn btn-primary" data-action="nuevo-retiro">' +
-          icon('plus', 16) + 'Nuevo simulacro</button></div></div>' +
-      (rs.length ? '<div class="list">' + rs.map(row).join('') + '</div>'
-        : '<div class="empty">' + icon('flag', 32) + '<span class="es-title">Sin simulacros de retiro</span>' +
-          '<span class="es-sub">Cargá el producto, el lote y a quién se le distribuyó: BPA Plus arma los diez ' +
-          'documentos del expediente. Si ya lo tenés armado, subilo con «Cargar expediente».</span></div>') +
-      '</section>';
+    /* Boceto: tabla de simulacros y retiros; la fila abre su ficha con el expediente. */
+    return '<div class="view-header"><div><h1 class="view-title">Retiro de mercado</h1>' +
+        '<div class="view-sub">' + esc(dg.nombre) + '</div></div>' +
+        '<div class="header-actions"><button class="btn" data-action="cargar-retiro">' + icon('sub', 18) + 'Cargar expediente</button>' +
+          '<button class="btn btn-primary" data-action="nuevo-retiro">' + icon('plus', 18) + 'Simulacro de retiro</button></div></div>' +
+      (rs.length ? '<div class="box tabla-env"><div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>Producto</th><th>Lote</th><th>Carta del fabricante</th><th>Tipo</th><th class="num">Recuperado</th><th></th></tr></thead><tbody>' +
+          rs.map(row).join('') + '</tbody></table></div></div>'
+        : '<section class="box"><div class="empty"><span class="es-ico">' + icon('ret', 22) + '</span><span class="es-title">Sin simulacros ni retiros</span>' +
+          '<span class="es-sub">Carga producto, lote y destinatarios: BPA Plus arma los diez documentos del expediente. ' +
+          'Si ya lo tienes armado, súbelo con «Cargar expediente».</span></div></section>');
   }
 
   function row(r) {
     var n = (r.archivos || []).length;
-    return '<div class="row" data-retiro="' + esc(r.id) + '"><div class="row-top"><div class="chan insp"></div><div class="row-main">' +
-      '<div class="row-name">' + esc(r.producto) + '</div>' +
-      '<div class="row-meta"><span>Lote ' + esc(r.lote) + '</span>' +
-        (r.manual ? '' : '<span><b>Destinatarios</b>' + dests(r).length + '</span>' +
-          '<span><b>Recuperado</b>' + recuperado(r) + ' de ' + distribuida(r) + '</span>') +
-        (n ? '<span><b>Archivos</b>' + n + '</span>' : '') + '</div>' +
-      '<div class="row-sub"><span class="row-plain">' +
-        (r.manual ? 'Expediente cargado' : esc(r.fabricante) + ' · carta N° ' + esc(r.cartaFabNum || '—')) +
-        ' · ' + esc(D.fLocal(r.cartaFabFecha)) + '</span></div></div>' +
-      tag(sim(r) ? 'pendiente' : 'vencido', sim(r) ? 'Simulacro' : 'Retiro real') + '</div>' +
-      (r.manual ? '' : '<div class="row-foot"><button class="link-btn" data-retiro-print="' + esc(r.id) + '">' +
-        icon('print', 14) + ' Imprimir expediente</button></div>') + '</div>';
+    return '<tr data-retiro="' + esc(r.id) + '" tabindex="0" role="button">' +
+      '<td class="strong">' + esc(r.producto) + '<small>' + (r.manual ? 'Expediente cargado' : esc(r.fabricante || '') + (dests(r).length ? ' · ' + dests(r).length + ' destinatario' + (dests(r).length === 1 ? '' : 's') : '')) + (n ? ' · ' + n + ' archivo' + (n === 1 ? '' : 's') : '') + '</small></td>' +
+      '<td class="mono" data-l="Lote">' + esc(r.lote) + '</td>' +
+      '<td data-l="Carta">' + esc(D.fLocal(r.cartaFabFecha)) + '</td>' +
+      '<td>' + (sim(r) ? '<span class="sim">SIMULACRO</span>' : tag('vencido', 'Retiro real')) + '</td>' +
+      '<td class="num" data-l="Recuperado">' + (r.manual ? '—' : recuperado(r) + ' de ' + distribuida(r)) + '</td>' +
+      '<td class="acts">' + (r.manual ? '' : '<button class="btn btn-text btn-sm" data-retiro-print="' + esc(r.id) + '" aria-label="Imprimir expediente de ' + esc(r.producto) + '">' + icon('print', 16) + 'Imprimir</button>') + '</td></tr>';
   }
 
   /* Un expediente cargado (`manual`) son solo sus archivos: no genera documentos. */

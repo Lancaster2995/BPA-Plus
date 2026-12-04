@@ -251,7 +251,7 @@
     }
 
     var m = UI.dialog({
-      title: 'Configurar formato', wide: true,
+      title: 'Configurar formato', wide: true, pagina: true,
       body:
         '<p class="dialog-note">Cada campo y cada columna se llena con el dato que elijas. Lo que quede «en blanco» se imprime vacío para completar a mano.</p>' +
         '<div class="grid-2"><div class="field"><label for="fm_nom">Nombre del formato</label><input class="inp" id="fm_nom" value="' + esc(f.nombre || '') + '"></div>' +

@@ -8,16 +8,16 @@
   'use strict';
   var D = global.BPAPLUS.domain, DB = global.BPAPLUS.db, UI = global.BPAPLUS.ui, V = global.BPAPLUS.views;
 
-  /* `group` arma las secciones de la barra lateral, cada una con su encabezado. En el celular
-     la misma barra se abre como cajón desde el botón de menú. */
+  /* Las siete secciones, en el orden del boceto (specs/003-reescritura-rust/boceto.html). `movil`:
+     van en la barra inferior del celular; las demás, en la hoja «Más». */
   var NAV = [
-    { view: 'dashboard', label: 'Panorama', icon: 'dashboard', group: 'Inicio' },
-    { view: 'documentos', label: 'Documentos', icon: 'doc', group: 'Cumplimiento' },
-    { view: 'capacitaciones', label: 'Capacitaciones', icon: 'cap', group: 'Cumplimiento' },
-    { view: 'autoinspecciones', label: 'Autoinspecciones', icon: 'checkbox', group: 'Cumplimiento' },
-    { view: 'retiros', label: 'Retiro de mercado', icon: 'undo', group: 'Cumplimiento' },
-    { view: 'informacion-almacen', label: 'Información del almacén', icon: 'building', group: 'Almacén' },
-    { view: 'documentos-inspeccion', label: 'Documentos de inspección', icon: 'folder', group: 'Almacén' }
+    { view: 'dashboard', label: 'Panorama', icon: 'pan', movil: true },
+    { view: 'documentos', label: 'Documentos', icon: 'doc', movil: true },
+    { view: 'documentos-inspeccion', label: 'Documentos de inspección', icon: 'carp' },
+    { view: 'informacion-almacen', label: 'Información del almacén', icon: 'alm' },
+    { view: 'capacitaciones', label: 'Capacitaciones', corto: 'Capacit.', icon: 'gente', movil: true },
+    { view: 'autoinspecciones', label: 'Autoinspecciones', corto: 'Autoinsp.', icon: 'ins', movil: true },
+    { view: 'retiros', label: 'Retiro de mercado', icon: 'ret' }
   ];
 
   /* ------------------------------ Store ------------------------------ */
@@ -102,61 +102,50 @@
       if (wasSearch) { var s = document.getElementById('qDoc'); if (s) { s.focus(); try { s.setSelectionRange(caret, caret); } catch (e) {} } }
     },
     renderChrome: renderChrome,
-    quickNew: quickNew,
     exportData: exportData,
     importCronograma: importCronograma
   };
 
   /* ------------------------------ Chrome ------------------------------ */
-  /* Iniciales de la cuenta para el avatar: del nombre si lo hay, si no las dos primeras letras
-     del correo. Sin sesión (modo local) queda el ícono de usuario. */
-  function initials() {
-    var Auth = global.BPAPLUS.auth, u = Auth && Auth.current(), s = u && (u.displayName || u.email) || '';
-    var w = s.split('@')[0].split(/[\s._-]+/).filter(Boolean);
-    return !w.length ? '' : (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2)).toUpperCase();
-  }
-
+  /* Como el boceto: en escritorio, barra lateral con marca, droguería, secciones y pie; en el
+     celular (≤760 px), barra superior con la droguería y las alertas, barra inferior con cuatro
+     secciones y «Más» (hoja con las otras tres y las acciones del pie). */
   function renderChrome() {
     var dg = store.dg(), v = store.state.view;
     var alertN = global.BPAPLUS.alerts ? global.BPAPLUS.alerts.count() : 0;
-    var esc = UI.esc;
-    function item(n) {
-      var on = v === n.view;
-      return '<button class="nav-item' + (on ? ' active' : '') + '" data-nav="' + n.view + '"' + (on ? ' aria-current="page"' : '') + '>' +
-        UI.icon(n.icon, 21, 'ni-ico') + '<span>' + n.label + '</span></button>';
-    }
-    var grupos = [];
-    NAV.forEach(function (n) { if (grupos.indexOf(n.group) < 0) grupos.push(n.group); });
-    /* El estado de sincronización va en el título de la cuenta y, solo sin conexión, como un
-       punto sobre el avatar. */
+    var esc = UI.esc, ico = function (n) { return UI.icon(n, 18); };
     var offline = global.BPAPLUS.cloud && !navigator.onLine;
-    var syncTxt = !global.BPAPLUS.cloud ? 'Guardado en este equipo' : offline ? 'Sin conexión · se envía al volver' : 'Conectado · se sincroniza solo';
-    var me = initials(), meAv = me ? esc(me) : UI.icon('user', 18);
+    var syncTxt = !global.BPAPLUS.cloud ? 'Guardado en este equipo' : offline ? 'Sin conexión · se envía al volver' : 'Sincronizado';
+    function item(n) {
+      return '<button class="nav-item" data-nav="' + n.view + '"' + (v === n.view ? ' aria-current="page"' : '') + '>' + ico(n.icon) + '<span>' + n.label + '</span></button>';
+    }
+    var drog = '<span class="drog-t"><small>Droguería</small><b>' + esc(dg.nombre) + '</b></span><span class="ws-dg">' + esc(dg.init || '?') + '</span>' + ico('chevron');
 
     var side = document.getElementById('sidebar');
     if (side) side.innerHTML =
-      /* En el riel de escritorio el nombre no entra: van las siglas con ⌄, para que se vea que
-         ahí se cambia o se agrega una droguería. */
-      '<button class="ws" id="dgSwitch" aria-label="Cambiar droguería" title="' + esc(dg.nombre) + ' · cambiar o agregar droguería"><img class="ws-logo" src="icons/icon-192.png?v=6" alt="">' +
-        '<span class="ws-txt"><span class="ws-name">' + esc(dg.nombre) + '</span><span class="ws-ruc">' + (dg.ruc ? 'RUC ' + esc(dg.ruc) : 'Sin RUC') + '</span></span>' +
-        '<span class="ws-dg">' + esc(dg.init || '?') + UI.icon('chevron', 14) + '</span></button>' +
-      '<nav class="nav" aria-label="Principal">' + grupos.map(function (g) {
-        return '<div class="nav-head">' + esc(g) + '</div>' + NAV.filter(function (n) { return n.group === g; }).map(item).join('');
-      }).join('') + '</nav>' +
-      /* Al pie del riel, como en Logistics: «Nuevo» (el alta de la vista) y debajo tema, alertas y cuenta. */
-      '<div class="side-foot">' +
-        '<button class="side-new" id="newBtn"' + (v === 'informacion-almacen' ? ' hidden' : '') + '>' + UI.icon('plus', 24) + '<span>Nuevo</span></button>' +
-        '<div class="side-tools">' +
-          '<button class="side-tool" id="themeBtn" aria-label="' + (isDark() ? 'Tema claro' : 'Tema oscuro') + '">' + UI.icon(isDark() ? 'sun' : 'moon', 19) + '</button>' +
-          '<button class="side-tool" id="alertBellM" aria-label="Alertas' + (alertN ? ' (' + alertN + ')' : '') + '">' + UI.icon('bell', 19) + (alertN ? '<span class="bell-badge">' + alertN + '</span>' : '') + '</button>' +
-          '<button class="side-tool" id="accountBtn" aria-label="Mi cuenta" title="' + syncTxt + '"><span class="acc-av' + (offline ? ' off' : '') + '">' + meAv + '</span></button>' +
-        '</div></div>';
+      '<div class="marca"><span class="logo">B+</span><span>BPA <b>Plus</b></span></div>' +
+      '<button class="drog" id="dgSwitch" aria-haspopup="menu" aria-label="Droguería: ' + esc(dg.nombre) + ' · cambiar">' + drog + '</button>' +
+      '<nav class="nav" aria-label="Secciones">' + NAV.map(item).join('') + '</nav>' +
+      '<div class="pie">' +
+        '<button id="cronBtn">' + ico('sub') + 'Importar cronograma</button>' +
+        '<button id="respBtn" aria-haspopup="menu">' + ico('baj') + 'Respaldo</button>' +
+        '<button id="alertBell">' + ico('bell') + 'Alertas' + (alertN ? '<span class="cuenta">' + alertN + '</span>' : '') + '</button>' +
+        '<button id="themeBtn">' + ico(isDark() ? 'sun' : 'moon') + (isDark() ? 'Tema claro' : 'Tema oscuro') + '</button>' +
+        '<button id="salirBtn">' + ico('sal') + 'Cerrar sesión</button>' +
+        '<button class="sync' + (offline ? ' off' : '') + '" id="accountBtn" aria-haspopup="menu" title="Mi cuenta"><i></i>' + syncTxt + '</button>' +
+      '</div>';
 
-    /* La barra superior solo existe en el celular: ☰ para abrir el cajón y el logo. */
     var top = document.getElementById('topbar');
     if (top) top.innerHTML =
-      '<button class="icon-btn" id="menuBtn" aria-label="Menú">' + UI.icon('menu', 22) + '</button>' +
-      '<span class="tb-logo">BPA<b>Plus</b></span>';
+      '<span class="marca"><span class="logo">B+</span></span>' +
+      '<button class="drog" id="dgSwitchM" aria-haspopup="menu" aria-label="Droguería: ' + esc(dg.nombre) + ' · cambiar"><span class="drog-t"><b>' + esc(dg.nombre) + '</b></span>' + ico('chevron') + '</button>' +
+      '<button class="icon-btn" id="alertBellM" aria-label="Alertas' + (alertN ? ' (' + alertN + ')' : '') + '">' + UI.icon('bell', 20) + (alertN ? '<span class="bell-badge">' + alertN + '</span>' : '') + '</button>';
+
+    var enMas = !NAV.filter(function (n) { return n.view === v; })[0].movil;
+    var bot = document.getElementById('navMovil');
+    if (bot) bot.innerHTML = NAV.filter(function (n) { return n.movil; }).map(function (n) {
+      return '<button data-nav="' + n.view + '"' + (v === n.view ? ' aria-current="page"' : '') + '>' + ico(n.icon) + (n.corto || n.label) + '</button>';
+    }).join('') + '<button id="masBtn"' + (enMas ? ' aria-current="page"' : '') + ' aria-haspopup="menu">' + ico('mas') + 'Más</button>';
 
     wireChrome();
     /* Se repinta tras cada carga y cada guardado: buen momento para pasarle al Worker los
@@ -165,17 +154,28 @@
   }
 
   function on(id, fn) { var el = document.getElementById(id); if (el) el.onclick = fn; }
-  function navOpen(open) { document.body.classList.toggle('nav-open', open); }
   function wireChrome() {
-    document.querySelectorAll('[data-nav]').forEach(function (b) { b.onclick = function () { navOpen(false); store.go(b.dataset.nav); }; });
-    on('dgSwitch', function () { V.open.dgSwitcher(); });
+    document.querySelectorAll('[data-nav]').forEach(function (b) { b.onclick = function () { store.go(b.dataset.nav); }; });
+    on('dgSwitch', function () { V.open.dgSwitcher(this); });
+    on('dgSwitchM', function () { V.open.dgSwitcher(this); });
+    on('alertBell', openAlerts);
     on('alertBellM', openAlerts);
     on('themeBtn', toggleTheme);
-    on('menuBtn', function () { navOpen(true); });
-    on('navScrim', function () { navOpen(false); });
-    /* Las herramientas viven en el menú de la cuenta: así siguen a mano desde cualquier vista. */
-    on('accountBtn', function () { UI.actionsheet(toolOptions().concat({ sep: true }, accountOptions()), this); });
-    on('newBtn', function () { quickNew(this); });
+    on('cronBtn', function () { importCronograma(); });
+    on('respBtn', function () { UI.actionsheet(respaldoOptions(), this); });
+    on('salirBtn', logout);
+    on('accountBtn', function () { UI.actionsheet(accountOptions(), this); });
+    /* «Más» del celular: las otras secciones y lo que en escritorio está al pie. */
+    on('masBtn', function () {
+      UI.actionsheet(NAV.filter(function (n) { return !n.movil; }).map(function (n) {
+        return { label: n.label, icon: n.icon, onClick: function () { store.go(n.view); } };
+      }).concat({ sep: true },
+        { label: 'Importar cronograma', icon: 'sub', onClick: function () { importCronograma(); } },
+        { label: 'Respaldo', icon: 'baj', onClick: function () { UI.actionsheet(respaldoOptions()); } },
+        { label: isDark() ? 'Tema claro' : 'Tema oscuro', icon: isDark() ? 'sun' : 'moon', onClick: toggleTheme },
+        { label: 'Mi cuenta', icon: 'user', onClick: function () { UI.actionsheet(accountOptions()); } },
+        { label: 'Cerrar sesión', icon: 'sal', danger: true, onClick: logout }));
+    });
   }
 
   function openAlerts() { global.BPAPLUS.alerts.open(); }
@@ -183,20 +183,23 @@
     var Auth = global.BPAPLUS.auth;
     if (Auth) Auth.signOut().then(function () { location.reload(); }); else location.reload();
   }
-  function toolOptions() {
+  function respaldoOptions() {
     return [
-      { label: 'Importar cronograma', icon: 'calendar', onClick: function () { importCronograma(); } }
+      { label: 'Exportar respaldo', icon: 'baj', onClick: exportData },
+      { label: 'Importar respaldo', icon: 'sub', onClick: importData }
     ];
   }
+  /* Menú de cuenta (al tocar la línea de sincronización): quién eres, avisos y salir. */
   function accountOptions() {
-    return [
-      { label: isDark() ? 'Tema claro' : 'Tema oscuro', icon: isDark() ? 'sun' : 'moon', onClick: toggleTheme },
-      { sep: true },
-      { label: 'Importar respaldo', icon: 'upload', onClick: importData },
-      { label: 'Exportar respaldo', icon: 'download', onClick: exportData },
-      { sep: true },
-      { label: 'Cerrar sesión', icon: 'logout', danger: true, onClick: logout }
-    ];
+    var Auth = global.BPAPLUS.auth, u = Auth && Auth.current();
+    var A = global.BPAPLUS.avisos, opts = [];
+    if (u && u.email) opts.push({ label: u.email, icon: 'user', hint: navigator.onLine ? 'Sincronizado' : 'Sin conexión · se envía al volver' });
+    if (A && A.soportado && A.soportado()) opts.push({ label: 'Activar avisos en este equipo', icon: 'bell', onClick: function () {
+      A.activar().then(function () { UI.note('Avisos activados en este equipo'); }, function (e) { UI.note('No se pudieron activar: ' + (e && e.message || e)); });
+    } });
+    if (opts.length) opts.push({ sep: true });
+    opts.push({ label: 'Cerrar sesión', icon: 'sal', danger: true, onClick: logout });
+    return opts;
   }
 
   function driveImport() {
@@ -265,7 +268,7 @@
   function applyTheme(t) {
     document.documentElement.classList.toggle('dark', t === 'dark');
     var meta = document.getElementById('themeColor');
-    if (meta) meta.content = t === 'dark' ? '#0F151C' : '#EAF1F7';
+    if (meta) meta.content = t === 'dark' ? '#11151C' : '#F3F6FA';
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
   }
   function toggleTheme() { applyTheme(isDark() ? 'light' : 'dark'); renderChrome(); }
@@ -377,28 +380,6 @@
     if (document.startViewTransition) document.startViewTransition(paint).ready.catch(function () {}); else paint();
   }
   function paint() { store.render(); store.renderChrome(); window.scrollTo(0, 0); }
-
-  /* ------------------------------ «Nuevo» (barra superior) ------------------------------ */
-  function quickNew(anchor) {
-    var v = store.state.view;
-    if (v === 'documentos') return V.open.docForm(null);
-    if (v === 'documentos-inspeccion') return V.open.documentoInspeccion();
-    if (v === 'capacitaciones') return V.open.capForm(null);
-    if (v === 'retiros') return global.BPAPLUS.retiro.form(null);
-    if (v === 'autoinspecciones') return UI.actionsheet([
-      { label: 'Nueva acta de inspección', icon: 'clipboard', onClick: function () { V.open.actaForm(null); } },
-      { label: 'Programar autoinspección', icon: 'calendar', onClick: function () { V.open.inspForm(null); } }
-    ], anchor);
-    UI.actionsheet([
-      { label: 'Nuevo documento', icon: 'doc', onClick: function () { V.open.docForm(null); } },
-      { label: 'Nueva capacitación', icon: 'cap', onClick: function () { V.open.capForm(null); } },
-      { label: 'Nueva acta de inspección', icon: 'clipboard', onClick: function () { V.open.actaForm(null); } },
-      { label: 'Programar autoinspección', icon: 'calendar', onClick: function () { V.open.inspForm(null); } },
-      { label: 'Simulacro de retiro', icon: 'flag', onClick: function () { global.BPAPLUS.retiro.form(null); } },
-      { sep: true },
-      { label: 'Nueva droguería', icon: 'building', onClick: function () { V.open.dgForm(null); } }
-    ], anchor);
-  }
 
   /* ------------------------------ Arranque ------------------------------ */
   function boot() {

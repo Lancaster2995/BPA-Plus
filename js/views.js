@@ -20,58 +20,51 @@
   /* ===================================================================== *
    *  PANORAMA (dashboard)
    * ===================================================================== */
-  /* Panorama: el anillo de cumplimiento, «Qué hacer ahora» (lo urgente primero, después lo
-     que vence pronto y lo próximo en agenda) y un acceso a cada módulo. Cada fila abre su registro. */
+  /* Panorama (boceto): lo que pide atención, en tres listas por cuándo toca — Vencido, Este mes y
+     Próximo —, cada fila con su estado y «Abrir». Sale de `queHacer`, que ya ordena por urgencia. */
   function vDashboard() {
     var docs = store.byDg('documentos'), caps = store.byDg('capacitaciones'), insp = store.byDg('inspecciones');
-    var retiros = store.byDg('retiros');
-    var sc = D.scoreCumplimiento(docs, caps, insp);
-    var todo = D.queHacer(docs, caps, insp).map(function (t) {
-      return Object.assign({ attr: 'data-' + t.kind + '="' + t.obj.id + '"' }, t);
-    }), MAX = 6;
-    var NIVEL = { urgente: ['vencido', 'Urgente'], pronto: ['por_vencer', 'Pronto'], agenda: ['agenda', 'Agenda'] };
-
-    var real = caps.filter(function (c) { return D.ecap(c) === 'realizada'; }).length;
-    var ultima = insp.filter(function (i) { return i.real; }).sort(function (a, b) { return String(b.real).localeCompare(String(a.real)); })[0];
-    var accesos = [
-      ['documentos', 'doc', 'Documentos', docs.length + ' controlado' + (docs.length === 1 ? '' : 's')],
-      ['capacitaciones', 'cap', 'Capacitaciones', real + ' de ' + caps.length + ' realizadas'],
-      ['autoinspecciones', 'checkbox', 'Autoinspecciones', ultima ? 'Última: ' + D.fLocal(ultima.real) : 'Sin realizar'],
-      ['retiros', 'undo', 'Retiro de mercado', retiros.length + ' simulacro' + (retiros.length === 1 ? '' : 's')]
-    ];
+    var hoy = D.isoHoy().slice(0, 7);
+    var ICO = { doc: 'doc', cap: 'gente', insp: 'ins' };
+    function fecha(t) { return t.kind === 'doc' ? t.obj.rev : t.kind === 'cap' ? t.obj.fecha : t.obj.real || t.obj.prog; }
+    var grupos = { vencido: [], mes: [], prox: [] };
+    D.queHacer(docs, caps, insp).forEach(function (t) {
+      var f = fecha(t);
+      if (t.nivel === 'urgente') grupos.vencido.push(t);
+      else if (f && String(f).slice(0, 7) <= hoy) grupos.mes.push(t);
+      else grupos.prox.push(t);
+    });
+    function estado(t) {
+      if (t.nivel === 'urgente') return t.kind === 'insp' && t.obj.real ? tag('vencido', 'Sin cerrar') : tag('vencido', 'Vencido');
+      return t.kind === 'doc' ? tag('por_vencer', 'Por vencer') : tag('neu', 'Pendiente');
+    }
+    function fila(t) {
+      var f = fecha(t);
+      return '<li class="todo-row" data-' + t.kind + '="' + t.obj.id + '" role="button" tabindex="0">' +
+        '<span class="ico">' + icon(ICO[t.kind], 18) + '</span>' +
+        '<span class="t"><b>' + esc(t.titulo) + '</b><small>' + esc(t.sub) + '</small></span>' +
+        (f ? '<span class="f">' + esc(D.fLocal(f)) + '</span>' : '') +
+        estado(t) + '<button class="btn btn-sm" type="button">Abrir</button></li>';
+    }
+    function bloque(titulo, lista) {
+      return lista.length ? '<section class="box box-list"><h2 class="grupo-t">' + titulo + '</h2><ul class="lista">' + lista.map(fila).join('') + '</ul></section>' : '';
+    }
+    var cuerpo = bloque('Vencido', grupos.vencido) + bloque('Este mes', grupos.mes) + bloque('Próximo', grupos.prox);
+    if (!cuerpo) cuerpo = '<section class="box">' + (docs.length
+      ? '<div class="empty"><span class="es-ico">' + icon('check', 22) + '</span><span class="es-title">Todo al día</span><span class="es-sub">Nada vencido ni pendiente en esta droguería.</span></div>'
+      : '<div class="empty"><span class="es-ico">' + icon('scan', 22) + '</span><span class="es-title">Aún no hay documentos</span><span class="es-sub">Escanea la carpeta BPA de la droguería y la app arma la lista con sus fechas.</span>' +
+        '<button class="btn btn-primary" type="button" data-action="escanear">' + icon('scan', 18) + 'Escanear carpeta BPA</button></div>') + '</section>';
 
     return '' +
       '<div class="view-header"><div><h1 class="view-title">Panorama</h1>' +
-        '<div class="view-sub">' + esc(store.dg().nombre) + ' · cumplimiento BPA</div></div>' +
-        '<button class="btn btn-ghost" type="button" data-todo-zip>' + icon('download', 16) + 'Descargar todos los documentos</button></div>' +
-      '<div class="pano">' +
-        '<section class="box pano-score">' +
-          '<p class="pano-label">Cumplimiento</p>' +
-          '<div class="pano-ring"><svg viewBox="0 0 36 36" aria-hidden="true">' +
-            '<circle cx="18" cy="18" r="15.9" class="pr-bg"></circle>' +
-            '<circle cx="18" cy="18" r="15.9" class="pr-fg" stroke-dasharray="' + sc.score + ' 100"></circle></svg>' +
-            '<b>' + sc.score + '%</b></div>' +
-          '<p class="pano-cap">Documentos, capacitaciones e inspecciones al día</p>' +
-        '</section>' +
-        '<section class="box pano-todo">' +
-          '<div class="pano-todo-head"><h2>Qué hacer ahora</h2>' +
-            (todo.length > MAX ? '<button class="link-btn" type="button" data-action="alertas">Ver todo (' + todo.length + ')</button>' : '') + '</div>' +
-          (todo.length ? '<ul class="pano-list">' + todo.slice(0, MAX).map(function (t) {
-            return '<li class="todo-row" ' + t.attr + ' role="button" tabindex="0"><span class="todo-txt"><b>' + esc(t.titulo) + '</b><span>' + esc(t.sub) + '</span></span>' +
-              tag(NIVEL[t.nivel][0], NIVEL[t.nivel][1]) + '</li>';
-          }).join('') + '</ul>'
-            : '<div class="todo-empty"><span class="todo-ok">' + icon('check', 22) + '</span><span>Nada vencido ni atrasado en esta droguería.</span></div>') +
-        '</section>' +
-        accesos.map(function (a) {
-          return '<button class="box pano-tile" type="button" data-goto="' + a[0] + '">' + icon(a[1], 26) +
-            '<span><b>' + a[2] + '</b><small>' + esc(a[3]) + '</small></span></button>';
-        }).join('') +
-      '</div>';
+        '<div class="view-sub">' + esc(store.dg().nombre) + '</div></div>' +
+        '<div class="header-actions"><button class="btn" type="button" data-todo-zip>' + icon('baj', 18) + 'Descargar todos los documentos</button></div></div>' +
+      '<div class="pila">' + cuerpo + '</div>';
   }
 
   /* Sin botones: el alta ya está en el encabezado (y en «Nuevo» en el celular). */
   function emptyState(ico, title, sub) {
-    return '<div class="empty">' + icon(ico, 40, 'es-ico') +
+    return '<div class="empty"><span class="es-ico">' + icon(ico, 22) + '</span>' +
       '<span class="es-title">' + esc(title) + '</span>' +
       '<span class="es-sub">' + esc(sub) + '</span></div>';
   }
@@ -111,31 +104,30 @@
       vencido: all.filter(function (d) { return D.edoc(d) === 'vencido'; }).length
     };
 
-    var body = cats.map(function (cat) {
-      var lista = grupos[cat]; if (!lista || !lista.length) return '';
-      return '<div class="section-title">' + esc(cat) + ' <span class="section-count">· ' + lista.length + '</span></div>' +
-        '<div class="tbl-wrap"><table class="tbl tbl-docs"><thead><tr><th>Código</th><th>Nombre</th><th>Versión</th><th>Área</th><th>Próx. revisión</th><th>Estado</th></tr></thead>' +
-        '<tbody>' + lista.map(docRow).join('') + '</tbody></table></div>';
-    }).join('');
+    /* Una sola tabla (boceto); cada criterio entra como fila de título. */
+    var body = '<div class="box tabla-env"><div class="tbl-wrap"><table class="tbl tbl-docs resp"><thead><tr><th>Código</th><th>Título</th><th>Versión</th><th>Área</th><th>Próxima revisión</th><th>Estado</th></tr></thead><tbody>' +
+      cats.map(function (cat) {
+        var lista = grupos[cat]; if (!lista || !lista.length) return '';
+        return '<tr class="tr-grupo"><th colspan="6" scope="colgroup" class="section-title">' + esc(cat) + ' <span class="section-count">· ' + lista.length + '</span></th></tr>' + lista.map(docRow).join('');
+      }).join('') + '</tbody></table></div></div>';
 
     return listaDocumentos(S, all, docs, counts, body);
   }
 
   function listaDocumentos(S, all, docs, counts, body) {
-    return '<section class="box">' +
-      '<div class="view-header"><div><div class="view-title">Documentos</div>' +
-        '<div class="view-sub">' + all.length + ' documento(s) · ' + esc(store.dg().nombre) + '</div></div>' +
-        '<div class="header-actions"><button class="btn btn-ghost" data-action="criterios">' + icon('settings', 16) + 'Criterios</button>' +
-        '<button class="btn btn-ghost" data-action="escanear">' + icon('folder', 16) + 'Escanear documentos</button>' +
-        '<button class="btn btn-primary" data-action="nuevo-doc">' + icon('plus', 16) + 'Nuevo</button></div></div>' +
-      '<div class="toolbar"><div class="search-input">' + icon('search', 16) +
-        '<input type="text" id="qDoc" placeholder="Buscar por código, nombre o área…" value="' + esc(S.qDoc) + '" aria-label="Buscar documentos"></div></div>' +
-      filterPills(S.filtDoc, [
-        { v: 'todos', l: 'Todos', c: counts.todos }, { v: 'vigente', l: 'Vigentes', c: counts.vigente },
-        { v: 'por_vencer', l: 'Por vencer', c: counts.por_vencer }, { v: 'vencido', l: 'Vencidos', c: counts.vencido }
-      ], 'data-fdoc') +
-      (docs.length ? body : emptyState('doc', 'Sin documentos', all.length ? 'Ningún documento coincide con el filtro.' : 'Agregá tu primer POE, formato o instructivo.')) +
-      '</section>';
+    return '<div class="view-header"><div><h1 class="view-title">Documentos</h1>' +
+        '<div class="view-sub">' + esc(store.dg().nombre) + ' · ' + all.length + ' documento' + (all.length === 1 ? '' : 's') + '</div></div>' +
+        '<div class="header-actions"><button class="btn" data-action="escanear">' + icon('scan', 18) + 'Escanear carpeta BPA</button>' +
+        '<button class="btn btn-primary" data-action="nuevo-doc">' + icon('plus', 18) + 'Nuevo documento</button></div></div>' +
+      (all.length ? '<div class="toolbar"><label class="search-input">' + icon('search', 18) +
+        '<input type="text" id="qDoc" placeholder="Buscar por código, título o área" value="' + esc(S.qDoc) + '" aria-label="Buscar documentos"></label>' +
+        filterPills(S.filtDoc, [
+          { v: 'todos', l: 'Todos', c: counts.todos }, { v: 'vigente', l: 'Vigentes', c: counts.vigente },
+          { v: 'por_vencer', l: 'Por vencer', c: counts.por_vencer }, { v: 'vencido', l: 'Vencidos', c: counts.vencido }
+        ], 'data-fdoc') + '</div>' : '') +
+      (docs.length ? body : '<section class="box">' + (all.length
+        ? emptyState('search', 'Ningún documento coincide', 'Prueba con otro código o quita el filtro de estado.')
+        : emptyState('doc', 'Sin documentos', 'Escanea la carpeta «BPA Plus» que preparó Sentinel en Drive, o agrega un documento a mano.')) + '</section>');
   }
 
   var criterioDeDoc = D.criterioDeDoc;
@@ -143,8 +135,8 @@
   function docRow(d) {
     return '<tr class="doc-tr" data-doc="' + d.id + '" tabindex="0" role="button">' +
       '<td class="mono">' + esc(d.codigo) + '</td><td class="strong">' + esc(d.nombre) + '</td>' +
-      '<td class="num">' + esc(String(d.version || 1).padStart(2, '0')) + '</td><td>' + esc(d.area) + '</td>' +
-      '<td class="num">' + esc(D.fLocal(d.rev)) + '</td><td>' + tag(D.edoc(d)) + '</td></tr>';
+      '<td class="mono" data-l="Versión">' + esc(String(d.version || 1).padStart(2, '0')) + '</td><td data-l="Área">' + esc(d.area) + '</td>' +
+      '<td data-l="Revisión">' + esc(D.fLocal(d.rev)) + '</td><td>' + tag(D.edoc(d)) + '</td></tr>';
   }
 
   function docForm(existing) {
@@ -401,24 +393,26 @@
   function vDocumentosInspeccion() {
     var docs = store.byDg('documentosInspeccion');
     function existente(def) { return existenteInspeccion(docs, def); }
+    /* Boceto: una fila por documento con su estado (Cargado / Falta) y la acción; los archivos
+       cargados quedan debajo, cada uno con vista previa y quitar. */
     function fila(d, titulo, tipo) {
       var lista = global.BPAPLUS.drive.archivos(d), n = lista.length;
-      return '<div class="row"><div class="row-top" style="cursor:default"><div class="chan insp"></div><div class="row-main">' +
-        '<div class="row-name">' + esc(titulo) + '</div><div class="row-meta">' + (n ? n + (n === 1 ? ' archivo' : ' archivos') : 'PDF, Word o Excel · máximo 25 MB') + '</div></div>' +
-        '<div class="row-side">' + tag(n ? 'vigente' : 'pendiente', n ? 'Cargado' : 'Pendiente') + '</div></div>' +
-        (n ? '<div class="file-list">' + lista.map(function (f, i) {
-          return '<div class="file-item-row"><button class="file-item" data-ins-preview="' + d.id + '" data-i="' + i + '">' + icon('doc', 15) + '<span><small>' + esc(f.name) + ' · Vista previa</small></span></button>' +
-            '<button class="icon-btn del" data-ins-delete="' + d.id + '" data-i="' + i + '" aria-label="Eliminar ' + esc(f.name) + '">' + icon('trash', 16) + '</button></div>';
-        }).join('') + '</div>' : '') +
-        '<div class="row-foot"><button class="btn btn-primary btn-sm" data-ins-upload="' + (tipo || d.tipoInspeccion) + '">' + icon('upload', 14) + (n ? 'Agregar archivos' : 'Cargar') + '</button></div></div>';
+      return '<li class="fila-ins"><span class="ico">' + icon('doc', 18) + '</span>' +
+        '<span class="t"><b class="row-name">' + esc(titulo) + '</b><small>' + (n ? n + (n === 1 ? ' archivo' : ' archivos') : 'Requerido · sin archivo') + '</small></span>' +
+        tag(n ? 'vigente' : 'vencido', n ? 'Cargado' : 'Falta') +
+        '<button class="btn btn-sm' + (n ? ' btn-text' : '') + '" data-ins-upload="' + (tipo || d.tipoInspeccion) + '">' + icon('sub', 16) + (n ? 'Agregar' : 'Subir') + '</button>' +
+        (n ? '<ul class="archivos">' + lista.map(function (f, i) {
+          return '<li><button class="link-btn" data-ins-preview="' + d.id + '" data-i="' + i + '">' + icon('doc', 14) + esc(f.name) + '</button>' +
+            '<button class="icon-btn del" data-ins-delete="' + d.id + '" data-i="' + i + '" aria-label="Eliminar ' + esc(f.name) + '">' + icon('trash', 16) + '</button></li>';
+        }).join('') + '</ul>' : '') + '</li>';
     }
     var requeridos = []; SECCIONES_INSPECCION.forEach(function (s) { requeridos = requeridos.concat(s.docs); });
     var cargados = requeridos.filter(function (d) { var x = existente(d); return x && x.file; }).length;
     function bloque(seccion, h) {
       var filas = docsSeccion(seccion, docs).map(function (x) { return fila(x.d, x.titulo, x.tipo); }).join('');
-      return '<div class="inspection-group-head"><' + h + '>' + esc(seccion.titulo) + '</' + h + '>' +
-        '<button class="btn btn-ghost" data-ins-other="' + seccion.id + '">' + icon('plus', 16) + esc(seccion.boton || 'Otro documento') + '</button></div>' +
-        '<div class="list">' + (filas || '<div class="row-empty">Aún no hay documentos.</div>') + '</div>';
+      return '<div class="box box-list"><div class="grupo-t"><' + h + '>' + esc(seccion.titulo) + '</' + h + '>' +
+        '<button class="btn btn-text btn-sm" data-ins-other="' + seccion.id + '">' + icon('plus', 16) + esc(seccion.boton || 'Agregar otro') + '</button></div>' +
+        '<ul class="lista">' + (filas || '<li class="row-empty">Aún no hay documentos.</li>') + '</ul></div>';
     }
     var grupos = [];
     SECCIONES_INSPECCION.forEach(function (s) {
@@ -426,17 +420,15 @@
       if (s.grupo && g && g.subs && g.titulo === s.grupo) g.subs.push(s);
       else grupos.push(s.grupo ? { titulo: s.grupo, subs: [s] } : s);
     });
-    return '<div class="inspection-docs"><div class="view-header"><div><div class="view-title">Documentos de inspección</div>' +
-      '<div class="view-sub">' + cargados + ' de ' + requeridos.length + ' requeridos cargados · ' + esc(store.dg().nombre) + '</div></div>' +
-      '<button class="btn btn-ghost" data-ins-zip>' + icon('download', 16) + 'Descargar todo (ZIP)</button></div>' +
-      '<div class="progress"><div class="progress-top"><span>Expediente documental</span><strong>' + cargados + '/' + requeridos.length + '</strong></div>' +
-      '<div class="progress-track"><div class="progress-fill" style="width:' + Math.round(cargados / requeridos.length * 100) + '%"></div></div></div>' +
-      '<div class="inspection-groups">' + grupos.map(function (g) {
+    return '<div class="view-header"><div><h1 class="view-title">Documentos de inspección</h1>' +
+      '<div class="view-sub">' + esc(store.dg().nombre) + ' · expediente para la visita de DIGEMID · ' + cargados + ' de ' + requeridos.length + ' requeridos cargados</div></div>' +
+      '<div class="header-actions"><button class="btn" data-ins-zip>' + icon('baj', 18) + 'Descargar todo (ZIP)</button></div></div>' +
+      '<div class="pila">' + grupos.map(function (g) {
         return '<section class="inspection-group">' + (g.subs
-          ? '<div class="inspection-group-head"><h2>' + esc(g.titulo) + '</h2></div>' +
-            g.subs.map(function (s) { return '<div class="inspection-sub">' + bloque(s, 'h3') + '</div>'; }).join('')
+          ? '<h2 class="grupo-sup">' + esc(g.titulo) + '</h2><div class="pila">' +
+            g.subs.map(function (s) { return bloque(s, 'h3'); }).join('') + '</div>'
           : bloque(g, 'h2')) + '</section>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>';
   }
 
   /* ===================================================================== *
@@ -451,32 +443,34 @@
       return '<div class="field"' + (err ? ' id="wrap_' + id + '"' : '') + '><label for="' + id + '">' + label + '</label>' + html + (err ? '<div class="err">' + err + '</div>' : '') + '</div>';
     }
     function inp(id, v, extra) { return '<input class="inp' + (extra && extra.mono ? ' mono' : '') + '" id="' + id + '" value="' + esc(v || '') + '"' + (extra && extra.attrs || '') + '>'; }
-    return '<form id="infoAlmacenForm" class="warehouse-info" novalidate>' +
-      '<div class="view-header"><div><div class="view-title">Información del almacén</div>' +
-        '<div class="view-sub">Ficha de la droguería · se usa en actas y formatos</div></div>' +
-        '<button class="btn btn-primary" id="ia_save" type="submit">' + icon('check', 16) + 'Guardar información</button></div>' +
-      '<section class="box"><h2 class="box-title">Empresa</h2><div class="grid-2">' +
+    function seccion(t, campos, pie) {
+      return '<section class="box box-list"><h2 class="grupo-t">' + t + '</h2><div class="grid-2 form-in">' + campos + '</div>' + (pie || '') + '</section>';
+    }
+    return '<div class="view-header"><div><h1 class="view-title">Información del almacén</h1>' +
+        '<div class="view-sub">Los datos que llenan actas, cartas y formatos</div></div>' +
+        '<div class="header-actions"><button class="btn" type="button" data-goto="documentos-inspeccion">' + icon('carp', 18) + 'Documentos de inspección · ' + cargados + ' de ' + req.length + '</button></div></div>' +
+      '<form id="infoAlmacenForm" class="pila warehouse-info" novalidate>' +
+      seccion('Empresa',
         campo('ia_razon', 'Razón social', inp('ia_razon', d.nombre), 'Ingresa la razón social.') +
         campo('ia_comercial', 'Nombre comercial', inp('ia_comercial', d.nombreComercial)) +
-        campo('ia_ruc', 'RUC', inp('ia_ruc', d.ruc, { mono: true, attrs: ' inputmode="numeric" maxlength="11"' }), 'Ingresa un RUC de 11 dígitos.') +
-        campo('ia_dt', 'Director técnico', inp('ia_dt', d.dt)) +
-      '</div></section>' +
-      '<section class="box"><h2 class="box-title">Registro DIGEMID</h2><div class="grid-2">' +
+        campo('ia_ruc', 'RUC', inp('ia_ruc', d.ruc, { mono: true, attrs: ' inputmode="numeric" maxlength="11"' }), 'El RUC tiene 11 dígitos.')) +
+      seccion('Registro DIGEMID',
         campo('ia_registro', 'N° de registro', inp('ia_registro', d.registroDigemid, { mono: true })) +
         campo('ia_inicio', 'Fecha de inicio', inp('ia_inicio', d.fechaInicio, { attrs: ' type="date"' })) +
         campo('ia_actividad', 'Actividad', inp('ia_actividad', d.actividad)) +
         campo('ia_horario', 'Horario de funcionamiento', inp('ia_horario', d.horario)) +
         campo('ia_representantes', 'Representantes legales (uno por línea)', '<textarea class="inp" id="ia_representantes" rows="3">' + esc(d.representantes || '') + '</textarea>') +
-        campo('ia_grupos', 'Grupos de producto (uno por línea)', '<textarea class="inp" id="ia_grupos" rows="3">' + esc(d.gruposProducto || '') + '</textarea>') +
-      '</div></section>' +
-      '<section class="box"><h2 class="box-title">Almacén</h2><div class="grid-2">' +
+        campo('ia_grupos', 'Grupos de producto (uno por línea)', '<textarea class="inp" id="ia_grupos" rows="3">' + esc(d.gruposProducto || '') + '</textarea>')) +
+      seccion('Almacén',
         campo('ia_direccion', 'Dirección', inp('ia_direccion', d.direccion)) +
         campo('ia_direccion_almacen', 'Dirección del almacén', inp('ia_direccion_almacen', d.direccionAlmacen)) +
         campo('ia_area', 'Área del almacén declarada (m²)', inp('ia_area', d.areaAlmacen, { attrs: ' type="number" min="0" step="0.01"' })) +
         campo('ia_cuarentena', 'Tipo de cuarentena', inp('ia_cuarentena', d.tipoCuarentena)) +
-        campo('ia_almacenamiento', 'Tipo de almacenamiento', '<select class="inp" id="ia_almacenamiento"><option' + (d.tipoAlmacenamiento !== 'Tercerizado' ? ' selected' : '') + '>Propio</option><option' + (d.tipoAlmacenamiento === 'Tercerizado' ? ' selected' : '') + '>Tercerizado</option></select>') +
-      '</div></section>' +
-      '<button class="link-btn" type="button" data-goto="documentos-inspeccion">Documentos de inspección · ' + cargados + ' de ' + req.length + ' cargados' + icon('right', 14) + '</button>' +
+        campo('ia_almacenamiento', 'Tipo de almacenamiento', '<select class="inp" id="ia_almacenamiento"><option' + (d.tipoAlmacenamiento !== 'Tercerizado' ? ' selected' : '') + '>Propio</option><option' + (d.tipoAlmacenamiento === 'Tercerizado' ? ' selected' : '') + '>Tercerizado</option></select>')) +
+      seccion('Director técnico',
+        campo('ia_dt', 'Nombre', inp('ia_dt', d.dt)),
+        '<div class="pie-form"><button class="btn" type="button" data-action="descartar-almacen">Descartar</button>' +
+        '<button class="btn btn-primary" id="ia_save" type="submit">Guardar</button></div>') +
     '</form>';
   }
 
@@ -497,7 +491,7 @@
       init: razon.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase()
     });
     store.save('droguerias', obj).then(function () { UI.note('Información del almacén guardada'); })
-      .catch(function () { button.disabled = false; button.textContent = 'Guardar información'; });
+      .catch(function () { button.disabled = false; button.textContent = 'Guardar'; });
   }
 
   /* ===================================================================== *
@@ -511,46 +505,47 @@
     caps.sort(function (a, b) { return D.dias(a.fecha) - D.dias(b.fecha); });
 
     var real = all.filter(function (c) { return D.ecap(c) === 'realizada'; }).length;
-    var pct = all.length ? Math.round(real / all.length * 100) : 0;
     var counts = {
       todos: all.length, pendiente: all.filter(function (c) { return D.ecap(c) === 'pendiente'; }).length,
       realizada: real, vencida: all.filter(function (c) { return D.ecap(c) === 'vencida'; }).length
     };
 
-    return '<section class="box">' +
-      '<div class="view-header"><div><div class="view-title">Capacitaciones</div>' +
-        '<div class="view-sub">' + real + ' de ' + all.length + ' realizadas · ' + esc(store.dg().nombre) + '</div></div>' +
+    /* Boceto: una lista por mes (del más próximo al más lejano), cada fila con su estado y una acción. */
+    var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    var porMes = [], idx = {};
+    caps.forEach(function (c) {
+      var k = String(c.fecha || '').slice(0, 7), m = /^\d{4}-\d{2}$/.test(k) ? MESES[+k.slice(5) - 1] + ' ' + k.slice(0, 4) : 'Sin fecha';
+      if (!(m in idx)) { idx[m] = porMes.length; porMes.push({ t: m, items: [] }); }
+      porMes[idx[m]].items.push(c);
+    });
+    return '<div class="view-header"><div><h1 class="view-title">Capacitaciones</h1>' +
+        '<div class="view-sub">' + esc(store.dg().nombre) + ' · ' + real + ' de ' + all.length + ' realizadas</div></div>' +
         '<div class="header-actions">' +
-          '<button class="btn btn-ghost" data-action="fmt-cap">' + icon('settings', 16) + 'Formato de asistencia</button>' +
-          '<button class="btn btn-ghost" data-action="cron-cap">' + icon('upload', 16) + 'Importar cronograma</button>' +
-          '<button class="btn btn-primary" data-action="nueva-cap">' + icon('plus', 16) + 'Nueva</button></div></div>' +
-      '<div class="progress" style="margin-bottom:14px"><div class="progress-top"><span>Avance del programa anual</span><strong>' + pct + '%</strong></div>' +
-        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>' +
-      filterPills(S.filtCap, [
+          '<button class="btn" data-action="fmt-cap">Formato de asistencia</button>' +
+          '<button class="btn" data-action="cron-cap">' + icon('sub', 18) + 'Importar cronograma</button>' +
+          '<button class="btn btn-primary" data-action="nueva-cap">' + icon('plus', 18) + 'Nueva capacitación</button></div></div>' +
+      (all.length ? '<div class="toolbar">' + filterPills(S.filtCap, [
         { v: 'todos', l: 'Todas', c: counts.todos }, { v: 'pendiente', l: 'Pendientes', c: counts.pendiente },
         { v: 'realizada', l: 'Realizadas', c: counts.realizada }, { v: 'vencida', l: 'Vencidas', c: counts.vencida }
-      ], 'data-fcap') +
-      (caps.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tema</th><th>Fecha</th><th class="num">Participantes</th><th class="num">Nota prom.</th><th>Estado</th><th></th></tr></thead>' +
-          '<tbody>' + caps.map(capRow).join('') + '</tbody></table></div>'
-        : emptyState('cap', 'Sin capacitaciones', all.length ? 'Ninguna capacitación coincide con el filtro.' : 'Programá tu primera capacitación del año.')) +
-      '</section>';
+      ], 'data-fcap') + '</div>' : '') +
+      (caps.length ? '<div class="pila">' + porMes.map(function (m) {
+          return '<section class="box box-list"><h2 class="grupo-t">' + esc(m.t) + '</h2><ul class="lista">' + m.items.map(capRow).join('') + '</ul></section>';
+        }).join('') + '</div>'
+        : '<section class="box">' + emptyState('gente', all.length ? 'Ninguna capacitación coincide' : 'Sin cronograma', all.length ? 'Quita el filtro de estado.' : 'Importa el cronograma anual en Excel o agrega la primera capacitación.') + '</section>');
   }
 
   function capRow(c) {
     var e = D.ecap(c), att = c.capacitados || [];
     var notas = att.map(function (p) { return p.nota; }).filter(function (n) { return n !== '' && n != null; });
     var prom = notas.length ? Math.round(notas.reduce(function (a, n) { return a + +n; }, 0) / notas.length * 10) / 10 : null;
-    return '<tr data-cap="' + c.id + '" tabindex="0" role="button">' +
-      '<td class="strong">' + esc(c.tema) + '<small>' + esc(c.area) + ' · ' + esc(c.frec) + '</small></td>' +
-      '<td class="num">' + esc(D.fLocal(c.fecha)) + '</td>' +
-      '<td class="num">' + (att.length || '—') + '</td><td class="num">' + (prom == null ? '—' : prom) + '</td>' +
-      '<td>' + tag(e) + '</td>' +
-      '<td class="acts">' +
-        (e === 'realizada'
-          ? '<button class="btn btn-text btn-sm" data-capdone="' + c.id + '" data-to="pendiente">↺ Volver a pendiente</button>'
-          : '<button class="btn btn-text btn-sm" data-capdone="' + c.id + '" data-to="realizada">' + icon('check', 14) + 'Marcar realizada</button>') +
-        '<button class="btn btn-text btn-sm" data-capacta="' + c.id + '">' + icon('print', 14) + 'Acta de asistencia</button>' +
-      '</td></tr>';
+    return '<li data-cap="' + c.id + '" tabindex="0" role="button"><span class="ico">' + icon('gente', 18) + '</span>' +
+      '<span class="t"><b>' + esc(c.tema) + '</b><small>' + (att.length ? att.length + ' participante' + (att.length === 1 ? '' : 's') : 'Sin participantes') +
+        (prom == null ? '' : ' · nota promedio ' + prom) + (c.area ? ' · ' + esc(c.area) : '') + '</small></span>' +
+      '<span class="f">' + esc(D.fLocal(c.fecha)) + '</span>' + tag(e) +
+      (e === 'realizada'
+        ? '<button class="btn btn-sm" data-capacta="' + c.id + '">' + icon('print', 16) + 'Acta</button>'
+        : '<button class="btn btn-sm" data-capdone="' + c.id + '" data-to="realizada">' + icon('check', 16) + 'Marcar realizada</button>') +
+      '</li>';
   }
 
   function capForm(existing) {
@@ -668,12 +663,18 @@
         (att.length ? att.map(function (p) { return '<div class="att-item"><div class="att-nombre">' + esc(p.nombre) + '</div><div class="att-cargo">' + esc(p.cargo || '—') + (p.nota == null || p.nota === '' ? '' : ' · Nota: ' + esc(p.nota) + '/20') + '</div></div>'; }).join('')
           : '<div class="row-empty">Sin participantes registrados.</div>'),
       footer:
+        '<button class="btn btn-primary" data-toggle-est>' + (e === 'realizada' ? '↺ Volver a pendiente' : icon('check', 16) + 'Marcar realizada') + '</button>' +
         '<button class="btn btn-ghost" data-acta>' + icon('print', 16) + 'Acta de asistencia</button>' +
         '<button class="btn btn-ghost" data-eval>' + icon('check', 16) + 'Evaluación</button>' +
         '<button class="btn btn-ghost" data-edit>' + icon('edit', 16) + 'Editar</button>' +
         '<button class="btn btn-danger" data-del>' + icon('trash', 16) + 'Eliminar</button>',
       onMount: function (root) {
         root.querySelector('[data-acta]').onclick = function () { actas.actaAsistencia(store.dg(), c); };
+        root.querySelector('[data-toggle-est]').onclick = function () {
+          var to = e === 'realizada' ? 'pendiente' : 'realizada';
+          root.querySelector('[data-close]').click();
+          store.save('capacitaciones', Object.assign({}, c, { est: to })).then(function () { UI.note(to === 'realizada' ? 'Marcada como realizada' : 'Marcada como pendiente'); });
+        };
         root.querySelectorAll('[data-mat]').forEach(function (b) {
           b.onclick = function () {
             global.BPAPLUS.drive.previewStored(mats[+b.dataset.mat]).catch(function (e) { UI.note(e.message || e); });
@@ -842,41 +843,41 @@
     var actasList = store.byDg('actas').sort(function (a, b) { return (b.fecha || '').localeCompare(a.fecha || ''); });
     var counts = { todos: all.length, pendientes: all.filter(function (i) { return !i.real; }).length, realizadas: all.filter(function (i) { return !!i.real; }).length };
 
-    return '' +
-      '<div class="view-header"><div><div class="view-title">Autoinspecciones</div>' +
-        '<div class="view-sub">Cronograma, hallazgos y actas · ' + esc(store.dg().nombre) + '</div></div>' +
-        '<div class="header-actions">' +
-          '<button class="btn btn-ghost" data-goto="documentos-inspeccion">' + icon('doc', 16) + 'Documentos</button>' +
-          '<button class="btn btn-ghost" data-action="fmt-insp">' + icon('settings', 16) + 'Formato propio</button>' +
-          '<button class="btn btn-ghost" data-action="cron-insp">' + icon('upload', 16) + 'Importar cronograma</button>' +
-          '<button class="btn btn-ghost" data-action="nueva-acta">' + icon('insp', 16) + 'Nueva acta</button>' +
-          '<button class="btn btn-primary" data-action="programar-insp">' + icon('plus', 16) + 'Programar</button></div></div>' +
-      (actasList.length ? '<div class="section-title">Actas de inspección</div><div class="box box-list">' + actasList.map(actaRow).join('') + '</div>' : '') +
-      '<div class="section-title">Sub-programa</div>' +
-      '<div class="subprog"><div class="subprog-txt">Llená el acta fuera de la app: descargá el formato de <b>' + esc(store.dg().nombre) +
-        '</b>, completalo en el sub-programa y volvé a cargar acá el archivo llenado.</div>' +
-        '<button class="btn btn-ghost" data-action="abrir-subprog">' + icon('insp', 16) + 'Abrir</button>' +
-        '<button class="btn btn-ghost" data-action="formato-acta">' + icon('download', 16) + 'Formato</button>' +
-        '<button class="btn btn-ghost" data-action="cargar-acta">' + icon('upload', 16) + 'Cargar acta llenada</button></div>' +
-      '<div class="section-title">Cronograma</div>' +
-      filterPills(S.filtInsp, [
+    /* Boceto + contrato: pestañas Programa / Actas / Sub-programa. */
+    var tab = S.tabInsp || 'programa';
+    var tabs = '<div class="pills" role="tablist">' + [['programa', 'Programa'], ['actas', 'Actas'], ['subprog', 'Sub-programa']].map(function (x) {
+      return '<button class="pill' + (tab === x[0] ? ' active' : '') + '" role="tab" aria-selected="' + (tab === x[0]) + '" data-tabinsp="' + x[0] + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+    var acciones = tab === 'programa'
+      ? '<button class="btn" data-action="cron-insp">' + icon('sub', 18) + 'Importar cronograma</button><button class="btn btn-primary" data-action="programar-insp">' + icon('plus', 18) + 'Programar autoinspección</button>'
+      : tab === 'actas' ? '<button class="btn btn-primary" data-action="nueva-acta">' + icon('plus', 18) + 'Nueva acta</button>'
+      : '<button class="btn" data-action="formato-acta">' + icon('baj', 18) + 'Formato para sub-programa</button><button class="btn btn-primary" data-action="cargar-acta">' + icon('sub', 18) + 'Cargar acta llenada</button>';
+    var cuerpo;
+    if (tab === 'programa') cuerpo = (all.length ? '<div class="toolbar">' + filterPills(S.filtInsp, [
         { v: 'todos', l: 'Todas', c: counts.todos }, { v: 'pendientes', l: 'Pendientes', c: counts.pendientes }, { v: 'realizadas', l: 'Realizadas', c: counts.realizadas }
-      ], 'data-finsp') +
-      (insp.length ? '<div class="insp-grid">' + insp.map(inspRow).join('') + '</div>'
-        : emptyState('insp', 'Sin autoinspecciones', all.length ? 'Ninguna coincide con el filtro.' : 'Programá tu primera autoinspección.'));
+      ], 'data-finsp') + '</div>' : '') +
+      '<section class="box box-list">' + (insp.length ? '<ul class="lista">' + insp.map(inspRow).join('') + '</ul>'
+        : emptyState('ins', all.length ? 'Ninguna coincide' : 'Ninguna autoinspección programada', all.length ? 'Quita el filtro.' : 'Programa la primera para tener el acta REGISTRO_004 lista el día de la visita.')) + '</section>';
+    else if (tab === 'actas') cuerpo = '<section class="box box-list">' + (actasList.length ? '<div>' + actasList.map(actaRow).join('') + '</div>'
+        : emptyState('ins', 'Sin actas', 'Empieza una acta REGISTRO_004 desde una autoinspección programada o en blanco.')) + '</section>';
+    else cuerpo = '<section class="box box-list"><h2 class="grupo-t">Sub-programa de autoinspecciones</h2>' +
+        '<div class="subprog-txt" style="padding:16px 20px">Llena el acta fuera de la app: descarga el formato de <b>' + esc(store.dg().nombre) +
+        '</b>, complétalo en el sub-programa y vuelve a cargar aquí el archivo llenado.</div>' +
+        '<div class="pie-form"><button class="btn" data-action="abrir-subprog">' + icon('ins', 18) + 'Abrir sub-programa</button></div></section>';
+    return '<div class="view-header"><div><h1 class="view-title">Autoinspecciones</h1>' +
+        '<div class="view-sub">' + esc(store.dg().nombre) + ' · cronograma, actas y hallazgos</div></div>' +
+        '<div class="header-actions"><button class="btn" data-action="fmt-insp">Formato propio</button>' + acciones + '</div></div>' +
+      '<div class="toolbar">' + tabs + '</div>' + cuerpo;
   }
 
   function inspRow(i) {
     var r = !!i.real, n = D.dias(i.prog), f = D.fDias(n);
-    var estado = r ? tag('realizada') : n < 0 ? tag('vencido', 'Atrasada') : tag('agenda', 'Programada');
-    var cuerpo = r
-      ? '<p class="ic-big">' + (i.hall || 0) + '<small> hallazgo' + (i.hall === 1 ? '' : 's') + '</small></p>' +
-        '<p class="ic-sub">' + esc(i.result || (i.hall ? 'Con hallazgos abiertos' : 'Sin hallazgos')) + '</p>'
-      : '<p class="ic-sub days ' + f.cls + '">' + f.txt + '</p>' +
-        '<button class="link-btn" type="button" data-action="nueva-acta">Iniciar acta →</button>';
-    return '<div class="box insp-card" data-insp="' + i.id + '" tabindex="0" role="button">' +
-      '<div class="ic-top"><b class="num">' + esc(D.fLocal(r ? i.real : i.prog)) + '</b>' + estado + '</div>' +
-      '<p class="ic-area">' + esc(i.area) + '</p>' + cuerpo + '</div>';
+    var estado = r ? tag('realizada') : n < 0 ? tag('vencido', 'Atrasada') : tag('neu', 'Programada');
+    var sub = r ? (i.hall || 0) + ' hallazgo' + (i.hall === 1 ? '' : 's') + ' · ' + (i.result || (i.hall ? 'con hallazgos abiertos' : 'sin hallazgos')) : f.txt;
+    return '<li class="insp-card" data-insp="' + i.id + '" tabindex="0" role="button"><span class="ico">' + icon('ins', 18) + '</span>' +
+      '<span class="t"><b>' + esc(i.area) + '</b><small>' + esc(sub) + '</small></span>' +
+      '<span class="f">' + esc(D.fLocal(r ? i.real : i.prog)) + '</span>' + estado +
+      (r ? '<button class="btn btn-sm" type="button">Abrir</button>' : '<button class="btn btn-sm" type="button" data-action="nueva-acta">Iniciar acta</button>') + '</li>';
   }
 
   function actaRow(a) {
@@ -1028,16 +1029,18 @@
 
     function computeHallazgos() { D.aplicarHallazgos(a); }
 
-    /* ---- barra de progreso general (secciones completas / total) ---- */
+    /* ---- lista de secciones a la izquierda (boceto): datos, las 15 secciones y el resumen ---- */
     function wizardProgressHtml() {
-      var secsDone = a.checklist.filter(function (s) { return secDoneCount(s) === s.items.length; }).length;
-      var pct = a.checklist.length ? Math.round(secsDone / a.checklist.length * 100) : 0;
-      return '<div class="wizard-progress"><div class="progress-top"><span>Secciones completas</span><strong>' + secsDone + ' / ' + a.checklist.length + '</strong></div>' +
-        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
-        '<div class="wizard-dots">' + a.checklist.map(function (s, i) {
-          var d = secDoneCount(s), t = s.items.length, cls = d === 0 ? '' : d === t ? 'done' : 'partial';
-          return '<button type="button" class="wizard-dot ' + cls + ' ' + (a.paso === i + 1 ? 'current' : '') + '" data-goto-step="' + (i + 1) + '" title="' + esc(s.seccion) + ' (' + d + '/' + t + ')"></button>';
-        }).join('') + '</div></div>';
+      function b(step, n, t, p) {
+        return '<li><button type="button" data-goto-step="' + step + '"' + (a.paso === step ? ' aria-current="true"' : '') + '><span class="n">' + n + '</span><span class="nom">' + esc(t) + '</span><span class="p">' + p + '</span></button></li>';
+      }
+      return '<nav class="box secs-box" aria-label="Secciones del acta"><ul class="secs">' +
+        b(STEP_HEADER, '·', 'Datos generales', '') +
+        a.checklist.map(function (s, i) {
+          var d = secDoneCount(s), t = s.items.length;
+          return b(i + 1, i + 1, s.seccion, d === t ? 'listo' : d ? d + '/' + t : '');
+        }).join('') +
+        b(STEP_SUMMARY, '·', 'Resumen y cierre', '') + '</ul></nav>';
     }
 
     /* ---- paso 0: datos generales ---- */
@@ -1077,7 +1080,7 @@
     function sectionStepHtml(secIdx) {
       var sec = a.checklist[secIdx];
       var d = secDoneCount(sec);
-      return '<div class="section-step-head"><div class="section-step-title">' + esc(sec.seccion) + '</div>' +
+      return '<div class="section-step-head"><div class="section-step-title">' + (secIdx + 1) + '. ' + esc(sec.seccion) + '</div>' +
         '<span class="section-step-count">' + d + ' / ' + sec.items.length + '</span></div>' +
         actas.itemsHtml(sec, a.respuestas);
     }
@@ -1114,16 +1117,15 @@
       return 'Sección ' + a.paso + ' de ' + a.checklist.length;
     }
     function bodyForStep() {
-      if (a.paso === STEP_HEADER) return headerStepHtml();
-      if (a.paso === STEP_SUMMARY) return wizardProgressHtml() + summaryStepHtml();
-      return wizardProgressHtml() + '<div id="a_section">' + sectionStepHtml(a.paso - 1) + '</div>';
+      var main = a.paso === STEP_HEADER ? headerStepHtml() : a.paso === STEP_SUMMARY ? summaryStepHtml() : '<div id="a_section">' + sectionStepHtml(a.paso - 1) + '</div>';
+      return '<div class="acta-pag">' + wizardProgressHtml() + '<section class="box acta-main">' + main + '</section></div>';
     }
     function footerForStep() {
-      var back = a.paso > STEP_HEADER ? '<button class="btn btn-ghost" id="a_back">Atrás</button>' : '<button class="btn btn-ghost" data-close>Cerrar (queda guardado)</button>';
+      var back = (a.paso > STEP_HEADER ? '<button class="btn btn-ghost" id="a_back">Anterior</button>' : '<button class="btn btn-ghost" data-close>Cerrar (queda guardado)</button>');
       var next = a.paso < STEP_SUMMARY
         ? '<button class="btn btn-primary" id="a_next">' + (a.paso === STEP_HEADER ? 'Comenzar checklist' : 'Siguiente sección') + '</button>'
         : '<button class="btn btn-ghost" id="a_print">' + icon('print', 16) + 'Imprimir</button><button class="btn btn-primary" id="a_finish">Guardar y cerrar</button>';
-      return back + '<span style="flex:1"></span>' + next;
+      return '<span class="guardado">Se guarda solo al responder</span>' + back + next;
     }
 
     function renderStep() {
@@ -1167,7 +1169,7 @@
           if (cur === v) { delete a.respuestas[key]; } else { a.respuestas[key] = Object.assign(a.respuestas[key] || {}, { v: v }); }
           persist();
           section.innerHTML = sectionStepHtml(a.paso - 1);
-          var dots = root.querySelector('.wizard-progress');
+          var dots = root.querySelector('.secs-box');
           if (dots) { dots.outerHTML = wizardProgressHtml(); wireDots(); }
         });
         section.addEventListener('input', function (e) {
@@ -1180,7 +1182,7 @@
     }
 
     dialogApi = UI.dialog({
-      title: stepTitle(), wide: true,
+      title: stepTitle(), pagina: true,
       body: bodyForStep(),
       footer: footerForStep(),
       onMount: function (root) { mountRoot = root; wireStep(); },
@@ -1260,7 +1262,7 @@
     });
   }
 
-  function dgSwitcher() {
+  function dgSwitcher(anchor) {
     var list = store.data.droguerias;
     UI.actionsheet(list.map(function (e) {
       return { label: e.nombre + (e.id === store.dg().id ? '  ✓' : ''), icon: 'building', onClick: function () { store.setDg(e.id); } };
@@ -1269,8 +1271,13 @@
       { label: 'Nueva droguería…', icon: 'plus', onClick: function () { dgForm(null); } },
       { label: 'Información del almacén…', icon: 'building', onClick: function () { store.go('informacion-almacen'); } },
       { label: 'Editar droguería actual…', icon: 'edit', onClick: function () { dgForm(store.dg()); } },
-      { label: 'Editar criterios de clasificación…', icon: 'settings', onClick: function () { criteriosForm(); } }
-    ]), document.getElementById('dgSwitch'));
+      { label: 'Criterios de clasificación y siglas…', icon: 'settings', onClick: function () { criteriosForm(); } },
+      { label: 'Eliminar droguería actual…', icon: 'trash', danger: true, onClick: function () {
+        var e = store.dg();
+        UI.confirm({ title: 'Eliminar droguería', message: 'Se eliminará «' + e.nombre + '» con todos sus documentos, capacitaciones, autoinspecciones y retiros. No se puede deshacer.', okLabel: 'Eliminar', danger: true })
+          .then(function (ok) { if (ok) store.deleteDg(e.id); });
+      } }
+    ]), anchor || document.getElementById('dgSwitch'));
   }
 
   function criteriosForm() {
@@ -1366,6 +1373,7 @@
         if (a === 'nuevo-doc') return docForm(null);
         if (a === 'criterios') return criteriosForm();
         if (a === 'escanear') return global.BPAPLUS.app.driveImport();
+        if (a === 'descartar-almacen') { store.render(); return UI.note('Cambios descartados'); }
         if (a === 'nueva-cap') return capForm(null);
         if (a === 'programar-insp') return inspForm(null);
         if (a === 'nueva-acta') return actaForm(null);
@@ -1382,6 +1390,7 @@
         if (a === 'alertas') return global.BPAPLUS.alerts.open();
         return;
       }
+      var ti = t.closest('[data-tabinsp]'); if (ti) { store.state.tabInsp = ti.dataset.tabinsp; return store.render(); }
       var fd = t.closest('[data-fdoc]'); if (fd) { store.state.filtDoc = fd.dataset.fdoc; return store.render(); }
       var fc = t.closest('[data-fcap]'); if (fc) { store.state.filtCap = fc.dataset.fcap; return store.render(); }
       var fi = t.closest('[data-finsp]'); if (fi) { store.state.filtInsp = fi.dataset.finsp; return store.render(); }

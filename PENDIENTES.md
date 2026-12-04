@@ -5,6 +5,11 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **03/12 (publicado, `CACHE` v97):** fase 5 de `specs/003-reescritura-rust` (T033–T050): la web con
+  la apariencia y el orden del boceto (barra lateral, barra inferior con «Más», Panorama por
+  Vencido/Este mes/Próximo, tabla de Documentos y de Retiro, acta, formato propio y revisar
+  cronograma a página completa). Regresión ajustada y en verde. Falta T051 (recorrido fila por fila
+  de `contracts/interfaz.md`), «Configurar formato» con un archivo real y la letra Inter sin conexión.
 - **03/12 (publicado, `CACHE` v95):** núcleo en Rust (spec `specs/003-reescritura-rust`, MVP T001–T023).
   `dias`, `edoc`, `ecap`, `normTxt`, `criterioDeDoc`, `numeroEnNombre`, `queHacer` y
   `scoreCumplimiento` corren en `js/rust/bpa_nucleo.wasm` (web y móvil) vía `js/nucleo.js`; si no

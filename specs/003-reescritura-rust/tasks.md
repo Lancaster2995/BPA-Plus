@@ -111,30 +111,30 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 
 ### Base visual
 
-- [ ] T033 [US6] Reescribir los tokens de `:root` de `styles.css` con los del boceto (`--bg`, `--sup`, `--sup2`, `--txt`, `--txt2`, `--borde`, `--navy*`, `--acento*`, estados, radios) y su variante oscura con la paleta oscura de `gusto.md`; letra Inter cargada desde Google Fonts en `index.html` y guardada en la caché de `sw.js`
-- [ ] T034 [US6] Pasar a `styles.css` los componentes del boceto (`.btn` primario/secundario/terciario/peq, `.seg`, `.buscar`, `.est`, `.sev`, `.panel`, `.lista`, tabla, `.ficha`, `.form`/`.campo`, `.vacio`, `.cargando`, `.aviso`, `.toast`, `.menu`) reemplazando las clases actuales que cumplen la misma función; iconos lineales de 18 px en `js/ui.js` (`UI.icon`)
-- [ ] T035 [US6] Rehacer la barra lateral en `js/app.js`: marca, selector de droguería con su menú (cambiar, nueva, editar, eliminar, criterios, siglas), siete secciones, pie con Importar cronograma, Respaldo (menú exportar/importar), Alertas con número, Tema, línea de sincronización con menú de cuenta (avisos en este equipo, cerrar sesión); según `contracts/interfaz.md` «Global»
-- [ ] T036 [US6] Rehacer la vista de 375 px en `js/app.js` y `styles.css`: barra superior con selector de droguería, barra inferior con Panorama, Documentos, Capacit., Autoinsp. y «Más» (hoja con las otras tres secciones y las acciones del pie)
-- [ ] T037 [US6] Quitar el botón «Nuevo» de la barra superior (`quickNew` en `js/app.js`), redundante según `contracts/interfaz.md`; Ctrl+K (`buildCmdIndex`) conserva todas sus acciones con el estilo de `.menu`
-- [ ] T038 [US6] Rehacer en `js/ui.js` el aviso (`toast`), los menús de acciones (`actionsheet`), la confirmación y los diálogos con el estilo del boceto
+- [X] T033 [US6] Reescribir los tokens de `:root` de `styles.css` con los del boceto (`--bg`, `--sup`, `--sup2`, `--txt`, `--txt2`, `--borde`, `--navy*`, `--acento*`, estados, radios) y su variante oscura con la paleta oscura de `gusto.md`; letra Inter cargada desde Google Fonts en `index.html` y guardada en la caché de `sw.js`
+- [X] T034 [US6] Pasar a `styles.css` los componentes del boceto (`.btn` primario/secundario/terciario/peq, `.seg`, `.buscar`, `.est`, `.sev`, `.panel`, `.lista`, tabla, `.ficha`, `.form`/`.campo`, `.vacio`, `.cargando`, `.aviso`, `.toast`, `.menu`) reemplazando las clases actuales que cumplen la misma función; iconos lineales de 18 px en `js/ui.js` (`UI.icon`)
+- [X] T035 [US6] Rehacer la barra lateral en `js/app.js`: marca, selector de droguería con su menú (cambiar, nueva, editar, eliminar, criterios, siglas), siete secciones, pie con Importar cronograma, Respaldo (menú exportar/importar), Alertas con número, Tema, línea de sincronización con menú de cuenta (avisos en este equipo, cerrar sesión); según `contracts/interfaz.md` «Global»
+- [X] T036 [US6] Rehacer la vista de 375 px en `js/app.js` y `styles.css`: barra superior con selector de droguería, barra inferior con Panorama, Documentos, Capacit., Autoinsp. y «Más» (hoja con las otras tres secciones y las acciones del pie)
+- [X] T037 [US6] Quitar el botón «Nuevo» de la barra superior (`quickNew` en `js/app.js`), redundante según `contracts/interfaz.md`; Ctrl+K (`buildCmdIndex`) conserva todas sus acciones con el estilo de `.menu`
+- [X] T038 [US6] Rehacer en `js/ui.js` el aviso (`toast`), los menús de acciones (`actionsheet`), la confirmación y los diálogos con el estilo del boceto
 
 ### Secciones (una tarea por sección, en `js/views.js` salvo que se indique)
 
-- [ ] T039 [US6] Panorama: listas «Vencido / Este mes / Próximo» con «Abrir» (boceto); quitar el faro y los indicadores (redundantes según `contracts/interfaz.md`); estado vacío con «Escanear carpeta BPA»
-- [ ] T040 [US6] Documentos: cabecera (Escanear carpeta BPA, Nuevo documento), buscador, filtro de estado y filtro «Documentos · Biblioteca», tabla con fila de título por criterio, ficha a la derecha con datos, Abrir en Drive, Editar, Eliminar, Anexos y Versiones anteriores; propuesta del escaneo en panel con su carga; vincular Drive al escanear si falta (`js/drive.js`)
-- [ ] T041 [US6] Documentos de inspección: tres grupos con «Agregar otro», filas con estado Cargado/Falta, Subir/Abrir y menú con Descargar y Eliminar
-- [ ] T042 [US6] Información del almacén: formulario por secciones (Empresa, Almacén, Director técnico y las que falten para los campos actuales), error junto al campo, Descartar/Guardar al pie
-- [ ] T043 [US6] Capacitaciones: listas por mes con estado y acción de fila; cabecera (Formato de asistencia, Importar cronograma, Nueva capacitación); ficha con Editar, Participantes y notas, Marcar realizada, Evaluación, Material (subir, Crear diapositiva) y Actas (asistencia, formatos llenados)
-- [ ] T044 [US6] Autoinspecciones: pestañas Programa / Actas / Sub-programa; Programa con cronograma, Programar, Registrar resultado, Realizadas e Importar cronograma; Actas con Nueva acta y actas vinculadas; ficha con archivos y Descargar todo (ZIP); botón Formato propio
-- [ ] T045 [US6] Acta REGISTRO_004: navegación por las 15 secciones, ítem con código, texto, severidad, Sí/No y observación, Anterior/Siguiente sección; cabecera con Formato para sub-programa, Cargar acta llenada, Imprimir acta
-- [ ] T046 [US6] Retiro de mercado en `js/retiro.js`: tabla de simulacros y retiros, cabecera con Simulacro de retiro y Cargar expediente; detalle con destinatarios, recuperado, Editar, Imprimir los diez y ficha «Expediente · 10 documentos» con imprimir, cargar/quitar archivo por fila y Descargar todos (ZIP); Traer lote de LogisticS dentro del formulario
+- [X] T039 [US6] Panorama: listas «Vencido / Este mes / Próximo» con «Abrir» (boceto); quitar el faro y los indicadores (redundantes según `contracts/interfaz.md`); estado vacío con «Escanear carpeta BPA»
+- [X] T040 [US6] Documentos: cabecera (Escanear carpeta BPA, Nuevo documento), buscador, filtro de estado y filtro «Documentos · Biblioteca», tabla con fila de título por criterio, ficha a la derecha con datos, Abrir en Drive, Editar, Eliminar, Anexos y Versiones anteriores; propuesta del escaneo en panel con su carga; vincular Drive al escanear si falta (`js/drive.js`)
+- [X] T041 [US6] Documentos de inspección: tres grupos con «Agregar otro», filas con estado Cargado/Falta, Subir/Abrir y menú con Descargar y Eliminar
+- [X] T042 [US6] Información del almacén: formulario por secciones (Empresa, Almacén, Director técnico y las que falten para los campos actuales), error junto al campo, Descartar/Guardar al pie
+- [X] T043 [US6] Capacitaciones: listas por mes con estado y acción de fila; cabecera (Formato de asistencia, Importar cronograma, Nueva capacitación); ficha con Editar, Participantes y notas, Marcar realizada, Evaluación, Material (subir, Crear diapositiva) y Actas (asistencia, formatos llenados)
+- [X] T044 [US6] Autoinspecciones: pestañas Programa / Actas / Sub-programa; Programa con cronograma, Programar, Registrar resultado, Realizadas e Importar cronograma; Actas con Nueva acta y actas vinculadas; ficha con archivos y Descargar todo (ZIP); botón Formato propio
+- [X] T045 [US6] Acta REGISTRO_004: navegación por las 15 secciones, ítem con código, texto, severidad, Sí/No y observación, Anterior/Siguiente sección; cabecera con Formato para sub-programa, Cargar acta llenada, Imprimir acta
+- [X] T046 [US6] Retiro de mercado en `js/retiro.js`: tabla de simulacros y retiros, cabecera con Simulacro de retiro y Cargar expediente; detalle con destinatarios, recuperado, Editar, Imprimir los diez y ficha «Expediente · 10 documentos» con imprimir, cargar/quitar archivo por fila y Descargar todos (ZIP); Traer lote de LogisticS dentro del formulario
 
 ### Formularios y diálogos
 
-- [ ] T047 [P] [US6] Formularios de documento, capacitación, droguería, autoinspección y simulacro con el estilo `.campo` del boceto en `js/views.js` y `js/retiro.js`
-- [ ] T048 [P] [US6] Formato propio (`js/formatos.js`) y Revisar cronograma (`js/drive.js`) a página completa con el estilo del boceto, en vez de modal
-- [ ] T049 [US6] Estados vacío, carga, error y éxito en cada sección (FR-010), con los textos del boceto donde los hay
-- [ ] T050 [US6] Ajustar selectores de `../bpa-plus-test/regression.js` al HTML nuevo sin cambiar lo que comprueba; `timeout 240 node regression.js` imprime `OK`
+- [X] T047 [P] [US6] Formularios de documento, capacitación, droguería, autoinspección y simulacro con el estilo `.campo` del boceto en `js/views.js` y `js/retiro.js`
+- [X] T048 [P] [US6] Formato propio (`js/formatos.js`) y Revisar cronograma (`js/drive.js`) a página completa con el estilo del boceto, en vez de modal
+- [X] T049 [US6] Estados vacío, carga, error y éxito en cada sección (FR-010), con los textos del boceto donde los hay
+- [X] T050 [US6] Ajustar selectores de `../bpa-plus-test/regression.js` al HTML nuevo sin cambiar lo que comprueba; `timeout 240 node regression.js` imprime `OK`
 - [ ] T051 [US6] Recorrer `contracts/interfaz.md` fila por fila con clics reales a 1920 y 375 px en la web; comparar cada sección con `boceto.html` a media resolución; nada cortado ni desbordado
 
 **Checkpoint**: la web se ve como el boceto y no perdió funciones

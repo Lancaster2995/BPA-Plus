@@ -8,6 +8,7 @@
   var D = global.BPAPLUS.domain;
 
   /* ------------------------------ Iconos (trazo, 2px) ------------------------------ */
+  var DESKTOP = '(min-width: 761px)'; // mismo corte que el CSS (barra lateral / barra inferior)
   var ICONS = {
     beacon: '<path d="M12 2v4"/><path d="M8 6h8l2 6H6l2-6z"/><path d="M5 22h14l-1.5-8h-11L5 22z"/><path d="M9.5 14h5"/>',
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -48,11 +49,25 @@
     cloudoff: '<path d="M17.5 19H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 11 4 4 0 0 1 17.5 19z"/><path d="M3 3l18 18"/>',
     right: '<path d="m9 6 6 6-6 6"/>',
     left: '<path d="m15 6-6 6 6 6"/>',
-    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+    /* Los del boceto (specs/003-reescritura-rust/boceto.html), trazo 1.7. */
+    pan: '<path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    carp: '<path d="M3 6h6l2 2h10v11H3z"/>',
+    alm: '<path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/>',
+    gente: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M16 5a3 3 0 010 6M21 20c0-2-1.5-4-4-4.7"/>',
+    ins: '<path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 13l2 2 4-4"/>',
+    ret: '<path d="M4 7h11l5 5-5 5H4z"/><path d="M8 12h6"/>',
+    mas: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    scan: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',
+    sub: '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
+    baj: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v5h16v-5"/>',
+    sal: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+    drive: '<path d="M8 4h8l6 10-4 6H6l-4-6z"/><path d="M2 14h20"/>',
+    pres: '<path d="M3 4h18v12H3z"/><path d="M12 16v4M8 20h8"/>'
   };
   function icon(name, size, cls) {
     var p = ICONS[name] || ''; size = size || 20;
-    return '<svg class="' + (cls || '') + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    return '<svg class="' + (cls || '') + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   }
 
   function esc(s) {
@@ -108,10 +123,12 @@
   var openStack = [];
   function dialog(opts) {
     var bd = document.createElement('div'); bd.className = 'scrim';
-    var wrap = document.createElement('div'); wrap.className = 'dialog'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
+    /* `pagina`: tareas que se navegan (acta, formato propio, revisar cronograma) ocupan el área de
+       contenido entera, sin modal chico (feedback/gusto.md). */
+    var wrap = document.createElement('div'); wrap.className = 'dialog' + (opts.pagina ? ' es-pagina' : ''); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true');
     var foot = opts.footer != null ? opts.footer : '';
     wrap.innerHTML =
-      '<div class="dialog-card ' + (opts.wide ? 'wide' : '') + '">' +
+      '<div class="dialog-card ' + (opts.wide ? 'wide' : '') + (opts.pagina ? ' pagina' : '') + '">' +
         '<div class="dialog-head"><div class="dialog-title">' + esc(opts.title || '') + '</div>' +
           '<button class="icon-btn" data-close aria-label="Cerrar">' + icon('x', 18) + '</button></div>' +
         '<div class="dialog-body">' + (opts.body || '') + '</div>' +
@@ -145,8 +162,9 @@
   }
 
   /* ------------------------------ Panel lateral (drawer) ------------------------------ */
+  /* Ficha a la derecha (boceto): en escritorio es una tarjeta junto al contenido, sin oscurecerlo. */
   function panel(opts) {
-    var bd = document.createElement('div'); bd.className = 'scrim';
+    var bd = document.createElement('div'); bd.className = 'scrim' + (global.matchMedia && global.matchMedia(DESKTOP).matches ? ' clear' : '');
     var dw = document.createElement('div'); dw.className = 'panel'; dw.setAttribute('role', 'dialog'); dw.setAttribute('aria-modal', 'true');
     dw.innerHTML =
       '<div class="panel-head"><div class="dialog-title">' + esc(opts.title || '') + '</div>' +
@@ -174,7 +192,6 @@
      En el celular es una hoja que sube desde abajo. En escritorio, con `anchor`, es un menú
      flotante pegado al botón que lo abrió: una hoja de medio ancho de pantalla para elegir
      entre tres opciones era lo más «de celular» que tenía la versión de escritorio. */
-  var DESKTOP = '(min-width: 921px)';
   function actionsheet(options, anchor) {
     var menu = !!(anchor && global.matchMedia && global.matchMedia(DESKTOP).matches);
     var bd = document.createElement('div'); bd.className = 'scrim' + (menu ? ' clear' : '');

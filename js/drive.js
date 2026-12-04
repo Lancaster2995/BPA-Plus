@@ -1911,7 +1911,7 @@
         '<button class="icon-btn del" type="button" data-rm aria-label="Quitar">' + UI.icon('x', 16) + '</button></div>';
     }
     var m = UI.dialog({
-      title: 'Revisar cronograma', wide: true,
+      title: 'Revisar cronograma', wide: true, pagina: true,
       body: '<p class="dialog-note">' + (drafts.via === 'claude' ? 'Leído por Claude. ' : '') + UI.esc(drafts.aviso || '') +
         ' Revisá temas, áreas y fechas antes de guardar.</p>' +
         '<div class="section-title">Capacitaciones (' + caps.length + ')</div><div id="cr_caps">' + (caps.map(capRow).join('') || '<div class="row-empty">No detectadas.</div>') + '</div>' +
