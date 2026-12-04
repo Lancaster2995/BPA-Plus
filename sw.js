@@ -4,10 +4,10 @@
    de la caché y se actualizan por detrás para la próxima apertura. Un despliegue
    cambia CACHE, el SW nuevo precarga todo y recarga las ventanas abiertas.
    ========================================================================== */
-var CACHE = 'bpa-plus-v94';
+var CACHE = 'bpa-plus-v95';
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.json',
-  './js/config.js', './js/cloud.js', './js/auth.js', './js/domain.js', './js/db.js', './js/ui.js', './js/formatos.js', './js/actas.js', './js/retiro.js', './js/views.js', './js/drive.js', './js/alerts.js', './js/avisos.js', './js/app.js',
+  './js/config.js', './js/cloud.js', './js/auth.js', './js/domain.js', './js/nucleo.js', './js/rust/bpa_nucleo.wasm', './js/db.js', './js/ui.js', './js/formatos.js', './js/actas.js', './js/retiro.js', './js/views.js', './js/drive.js', './js/alerts.js', './js/avisos.js', './js/app.js',
   './autoinspecciones/index.html', './autoinspecciones/main.js',
   './icons/icon-44.png?v=6', './icons/icon-192.png?v=6', './icons/icon-512.png?v=6', './icons/icon-maskable-512.png?v=6', './icons/apple-touch-icon.png?v=6'
 ];

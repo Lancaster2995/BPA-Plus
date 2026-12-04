@@ -14,6 +14,18 @@
       "port": 8093
     },
     {
+      "name": "bpa-local",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5180", "--directory", ".."],
+      "port": 5180
+    },
+    {
+      "name": "boceto-rust",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["../../feedback/bocetos.py", "specs/003-reescritura-rust", "5198"],
+      "port": 5198
+    },
+    {
       "name": "movil-demo",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "movil-app", "run", "demo", "--", "--port", "5173", "--strictPort"],

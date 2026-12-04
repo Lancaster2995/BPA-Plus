@@ -1,0 +1,179 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    "POE-ALM-001 Recepción.docx"
+   ],
+   "out": 1
+  },
+  {
+   "args": [
+    "POE ALM N°001 REVISION 07"
+   ],
+   "out": 1
+  },
+  {
+   "args": [
+    "FOR 12 temperatura"
+   ],
+   "out": 12
+  },
+  {
+   "args": [
+    "F-ALM-002"
+   ],
+   "out": 2
+  },
+  {
+   "args": [
+    "Registro de temperatura"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "Plano del local"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "Instructivo de limpieza"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "IT-03 datalogger"
+   ],
+   "out": 3
+  },
+  {
+   "args": [
+    "SOP_04 limpieza.pdf"
+   ],
+   "out": 4
+  },
+  {
+   "args": [
+    "Manual de calidad"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "PNO-1"
+   ],
+   "out": 1
+  },
+  {
+   "args": [
+    "guia 2"
+   ],
+   "out": 2
+  },
+  {
+   "args": [
+    "Programa anual"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "Plan de contingencia"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "REG-ALM-009 Orden"
+   ],
+   "out": 9
+  },
+  {
+   "args": [
+    "proc 5"
+   ],
+   "out": 5
+  },
+  {
+   "args": [
+    "Ñandú 1"
+   ],
+   "out": 1
+  },
+  {
+   "args": [
+    "ÁREA-3 almacén"
+   ],
+   "out": 3
+  },
+  {
+   "args": [
+    "formatos varios"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "registros.xlsx"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    ".oculto"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "nombre."
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "MAN 1 y POE 2"
+   ],
+   "out": 1
+  },
+  {
+   "args": [
+    ""
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  },
+  {
+   "args": [
+    "POEs"
+   ],
+   "out": {
+    "$js": "Infinity"
+   }
+  }
+ ]
+}

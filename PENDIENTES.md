@@ -5,6 +5,12 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **03/12 (publicado, `CACHE` v95):** núcleo en Rust (spec `specs/003-reescritura-rust`, MVP T001–T023).
+  `dias`, `edoc`, `ecap`, `normTxt`, `criterioDeDoc`, `numeroEnNombre`, `queHacer` y
+  `scoreCumplimiento` corren en `js/rust/bpa_nucleo.wasm` (web y móvil) vía `js/nucleo.js`; si no
+  carga, el JS. Iguales al JS en 362 casos (`cargo test`, `node rust/probar-puente.mjs`). Compilar:
+  `& rust\compilar.cmd`. **Falta:** T024 (web con clics a 1920 px, con sesión) y T014 (casos con el
+  respaldo real en `../bpa-plus-test/respaldo-real.json`).
 - **03/12 (publicado, `3986efa`, `CACHE` v94):** reescanear un documento con ficha conserva su
   tipo, uso y área; solo cambian archivo, versión y vigencia. Probado con clics en local con dos POE
   de OPEN MEDIC. **Falta:** la subida a Drive con tu cuenta (en local el origen 5180 no está autorizado).

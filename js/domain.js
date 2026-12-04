@@ -29,7 +29,7 @@
     return new Date(+p[0], +p[1] - 1, +p[2]);
   }
 
-  function dias(iso) {
+  function diasJs(iso) {
     var f = parseISOLocal(iso);
     if (!f) return Infinity;
     return Math.round((f - hoyLocal()) / 864e5);
@@ -64,13 +64,13 @@
   }
 
   /* ----- Estado documento / capacitación ----- */
-  function edoc(d) {
+  function edocJs(d) {
     var n = dias(d && d.rev);
     if (n < 0) return EST.VENCIDO;
     if (n <= VENTANA_POR_VENCER) return EST.POR_VENCER;
     return EST.VIGENTE;
   }
-  function ecap(c) {
+  function ecapJs(c) {
     if (c && c.est === EST.REALIZADA) return EST.REALIZADA;
     return dias(c && c.fecha) < 0 ? EST.VENCIDA : EST.PENDIENTE;
   }
@@ -81,7 +81,7 @@
   var CRITERIOS_DEFAULT = ['POEs', 'Formatos', 'Instructivos', 'Registros', 'Manuales'];
   var MISC_LABEL = 'Otros';
 
-  function normTxt(s) {
+  function normTxtJs(s) {
     return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
   function stemTxt(s) { var n = normTxt(s); return n.endsWith('s') ? n.slice(0, -1) : n; }
@@ -132,7 +132,7 @@
 
   /* El tipo manda: «Programa» cae en el criterio «Programas». Si no hay uno que lo nombre,
      se clasifica por el código y el nombre. */
-  function criterioDeDoc(d, crit) {
+  function criterioDeDocJs(d, crit) {
     var t = normTxt(d.tipo || '');
     if (t) {
       for (var i = 0; i < crit.length; i++) {
@@ -143,7 +143,7 @@
     return clasificarPorCriterio((d.codigo || '') + ' ' + (d.nombre || ''), crit);
   }
 
-  function numeroEnNombre(nombre) {
+  function numeroEnNombreJs(nombre) {
     var m = (nombre || '').match(/\d+/);
     return m ? parseInt(m[0], 10) : Infinity;
   }
@@ -151,7 +151,7 @@
   /* ==========================================================================
      Puntaje de cumplimiento
      ========================================================================== */
-  function scoreCumplimiento(docs, caps, insp) {
+  function scoreCumplimientoJs(docs, caps, insp) {
     var dV = docs.filter(function (d) { return edoc(d) === EST.VENCIDO; }).length;
     var cV = caps.filter(function (c) { return ecap(c) === EST.VENCIDA; }).length;
     var iVenc = insp.filter(function (i) { return !i.real && dias(i.prog) < 0; }).length;
@@ -594,7 +594,7 @@
   /* ----- «Qué hacer ahora» del Panorama -----
      Lo urgente primero (vencido, atrasado, hallazgos abiertos), después lo que vence pronto y lo
      próximo en agenda. Vive acá y no en la vista porque lo leen la web y la app móvil (movil/). */
-  function queHacer(docs, caps, insp) {
+  function queHacerJs(docs, caps, insp) {
     function porFecha(campo) { return function (a, b) { return dias(a[campo]) - dias(b[campo]); }; }
     function fila(kind, obj, titulo, sub, nivel) { return { kind: kind, obj: obj, titulo: titulo, sub: sub, nivel: nivel }; }
     var urgente = []
@@ -646,6 +646,40 @@
     return seccion.docs.map(function (def) { return { d: existenteInspeccion(docs, def), titulo: def[1], tipo: def[0] }; })
       .concat(docs.filter(function (d) { return !conocidos[d.tipoInspeccion] && (d.seccion === seccion.id || LEGACY_SECCION[d.tipoInspeccion] === seccion.id); })
         .map(function (d) { return { d: d, titulo: d.nombre }; }));
+  }
+
+  /* ----- Núcleo en Rust (js/nucleo.js) -----
+     Cada función usa Rust si ya cargó y su versión JS si no, o si Rust devuelve FALLA
+     (un valor que no viaja tal cual). Dan lo mismo: rust/casos, `cargo test`. */
+  function rust(f, args) {
+    var N = global.BPAPLUS && global.BPAPLUS.nucleo;
+    if (!N || !N.listo) return undefined;
+    var r = N.llamar(f, args, isoHoy());
+    return r === N.FALLA ? undefined : r;
+  }
+  function o(r, js) { return r === undefined ? js() : r; }
+  function dias(iso) { return o(rust('dias', [iso]), function () { return diasJs(iso); }); }
+  function edoc(d) { return o(rust('edoc', [d]), function () { return edocJs(d); }); }
+  function ecap(c) { return o(rust('ecap', [c]), function () { return ecapJs(c); }); }
+  function normTxt(s) { return o(rust('normTxt', [s]), function () { return normTxtJs(s); }); }
+  function scoreCumplimiento(docs, caps, insp) {
+    return o(rust('scoreCumplimiento', [docs, caps, insp]), function () { return scoreCumplimientoJs(docs, caps, insp); });
+  }
+  function numeroEnNombre(nombre) {
+    if (typeof nombre !== 'string') return numeroEnNombreJs(nombre);
+    return o(rust('numeroEnNombre', [nombre]), function () { return numeroEnNombreJs(nombre); });
+  }
+  /* Los criterios entran en una RegExp en el JS: si traen símbolos de RegExp, decide el JS. */
+  function criterioDeDoc(d, crit) {
+    var simple = Array.isArray(crit) && crit.every(function (c) { return typeof c === 'string' && !/[.*+?^${}()|[\]\\/]/.test(c); });
+    return o(simple ? rust('criterioDeDoc', [d, crit]) : undefined, function () { return criterioDeDocJs(d, crit); });
+  }
+  /* Rust devuelve la posición en su lista; aquí vuelve el objeto original (la vista lo abre). */
+  function queHacer(docs, caps, insp) {
+    var r = rust('queHacer', [docs, caps, insp]);
+    if (r === undefined) return queHacerJs(docs, caps, insp);
+    var listas = { doc: docs, cap: caps, insp: insp };
+    return r.map(function (f) { return { kind: f.kind, obj: listas[f.kind][f.i], titulo: f.titulo, sub: f.sub, nivel: f.nivel }; });
   }
 
   global.BPAPLUS = global.BPAPLUS || {};

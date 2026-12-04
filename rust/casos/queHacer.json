@@ -1,0 +1,315 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    [
+     {
+      "id": "d0",
+      "codigo": "POE-ALM-001",
+      "nombre": "Recepción de productos farmacéuticos",
+      "tipo": "POE",
+      "rev": "2027-10-19",
+      "version": 1
+     },
+     {
+      "id": "d1",
+      "codigo": "POE-ALM-002",
+      "nombre": "Control de temperatura y humedad",
+      "tipo": "POE",
+      "rev": "2027-01-13",
+      "version": 1
+     },
+     {
+      "id": "d2",
+      "codigo": "POE-ALM-003",
+      "nombre": "Limpieza y sanitización del almacén",
+      "tipo": "POE",
+      "rev": "2026-11-21",
+      "version": 1
+     },
+     {
+      "id": "d3",
+      "codigo": "FOR-ALM-011",
+      "nombre": "Registro de recepción de mercadería",
+      "tipo": "Formato",
+      "rev": "2026-12-31",
+      "version": 1
+     },
+     {
+      "id": "d4",
+      "codigo": "INS-ALM-021",
+      "nombre": "Uso del datalogger de temperatura",
+      "tipo": "Instructivo",
+      "rev": "2026-11-30",
+      "version": 1
+     },
+     {
+      "id": "d5",
+      "codigo": "MAN-CAL-031",
+      "nombre": "Manual de Buenas Prácticas de Almacenamiento",
+      "tipo": "Manual",
+      "rev": "2028-04-16",
+      "version": 1
+     },
+     {
+      "id": "d6",
+      "codigo": "F-ALM-002",
+      "nombre": "Registro de temperatura",
+      "tipo": "",
+      "rev": "2026-11-30",
+      "version": 1
+     },
+     {
+      "id": "d7",
+      "nombre": "Sin código",
+      "rev": "2026-11-03",
+      "version": 1
+     },
+     {
+      "id": "d8",
+      "codigo": "POE 7",
+      "nombre": "Sin fecha",
+      "tipo": "POE",
+      "rev": null,
+      "version": 1
+     }
+    ],
+    [
+     {
+      "id": "c0",
+      "tema": "Inducción en BPA",
+      "fecha": "2026-11-25",
+      "est": "pendiente"
+     },
+     {
+      "id": "c1",
+      "tema": "Cadena de frío",
+      "fecha": "2026-12-18",
+      "est": null
+     },
+     {
+      "id": "c2",
+      "tema": "Control especial",
+      "fecha": "2027-02-01",
+      "est": "pendiente"
+     },
+     {
+      "id": "c3",
+      "tema": "Limpieza",
+      "fecha": "2026-10-24",
+      "est": "realizada"
+     },
+     {
+      "id": "c4",
+      "tema": "Trazabilidad",
+      "fecha": "2027-04-02",
+      "est": null
+     },
+     {
+      "id": "c5",
+      "tema": "Sin fecha",
+      "fecha": "",
+      "est": null
+     },
+     {
+      "id": "c6",
+      "fecha": "2026-11-25",
+      "est": null
+     }
+    ],
+    [
+     {
+      "id": "i0",
+      "area": "Almacén general",
+      "prog": "2026-11-13",
+      "real": "2026-11-15",
+      "hall": 2
+     },
+     {
+      "id": "i1",
+      "area": "Cadena de frío",
+      "prog": "2026-12-28",
+      "real": null,
+      "hall": 0
+     },
+     {
+      "id": "i2",
+      "area": "Almacén general",
+      "prog": "2026-12-01",
+      "real": null,
+      "hall": 0
+     },
+     {
+      "id": "i3",
+      "area": "Despacho",
+      "prog": "2026-11-28",
+      "real": "2026-11-29",
+      "hall": "1"
+     },
+     {
+      "id": "i4",
+      "area": "Sin fecha",
+      "prog": "",
+      "real": null
+     },
+     {
+      "id": "i5",
+      "area": "Otra",
+      "prog": "2026-12-28",
+      "real": null
+     }
+    ]
+   ],
+   "out": [
+    {
+     "kind": "doc",
+     "i": 7,
+     "titulo": "undefined vencido",
+     "sub": "Sin código · revisión vencida el 3 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "doc",
+     "i": 2,
+     "titulo": "POE-ALM-003 vencido",
+     "sub": "Limpieza y sanitización del almacén · revisión vencida el 21 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "doc",
+     "i": 4,
+     "titulo": "INS-ALM-021 vencido",
+     "sub": "Uso del datalogger de temperatura · revisión vencida el 30 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "doc",
+     "i": 6,
+     "titulo": "F-ALM-002 vencido",
+     "sub": "Registro de temperatura · revisión vencida el 30 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "cap",
+     "i": 0,
+     "titulo": "Capacitación «Inducción en BPA»",
+     "sub": "Fecha pasada sin realizar · 25 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "cap",
+     "i": 6,
+     "titulo": "Capacitación «undefined»",
+     "sub": "Fecha pasada sin realizar · 25 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "insp",
+     "i": 2,
+     "titulo": "Autoinspección atrasada · Almacén general",
+     "sub": "Programada para el 1 dic 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "insp",
+     "i": 0,
+     "titulo": "2 hallazgos sin cerrar",
+     "sub": "Almacén general · inspección del 15 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "insp",
+     "i": 3,
+     "titulo": "1 hallazgo sin cerrar",
+     "sub": "Despacho · inspección del 29 nov 2026",
+     "nivel": "urgente"
+    },
+    {
+     "kind": "doc",
+     "i": 3,
+     "titulo": "FOR-ALM-011 por vencer",
+     "sub": "Revisión el 31 dic 2026",
+     "nivel": "pronto"
+    },
+    {
+     "kind": "doc",
+     "i": 1,
+     "titulo": "POE-ALM-002 por vencer",
+     "sub": "Revisión el 13 ene 2027",
+     "nivel": "pronto"
+    },
+    {
+     "kind": "insp",
+     "i": 1,
+     "titulo": "Autoinspección programada",
+     "sub": "Cadena de frío · 28 dic 2026",
+     "nivel": "agenda"
+    },
+    {
+     "kind": "cap",
+     "i": 1,
+     "titulo": "Capacitación «Cadena de frío»",
+     "sub": "18 dic 2026",
+     "nivel": "agenda"
+    }
+   ]
+  },
+  {
+   "args": [
+    [],
+    [],
+    []
+   ],
+   "out": []
+  },
+  {
+   "args": [
+    [
+     {
+      "id": "d0",
+      "codigo": "POE-ALM-001",
+      "nombre": "Recepción de productos farmacéuticos",
+      "tipo": "POE",
+      "rev": "2027-10-19",
+      "version": 1
+     },
+     {
+      "id": "d1",
+      "codigo": "POE-ALM-002",
+      "nombre": "Control de temperatura y humedad",
+      "tipo": "POE",
+      "rev": "2027-01-13",
+      "version": 1
+     }
+    ],
+    [],
+    [
+     {
+      "id": "i1",
+      "area": "Cadena de frío",
+      "prog": "2026-12-28",
+      "real": null,
+      "hall": 0
+     }
+    ]
+   ],
+   "out": [
+    {
+     "kind": "doc",
+     "i": 1,
+     "titulo": "POE-ALM-002 por vencer",
+     "sub": "Revisión el 13 ene 2027",
+     "nivel": "pronto"
+    },
+    {
+     "kind": "insp",
+     "i": 0,
+     "titulo": "Autoinspección programada",
+     "sub": "Cadena de frío · 28 dic 2026",
+     "nivel": "agenda"
+    }
+   ]
+  }
+ ]
+}

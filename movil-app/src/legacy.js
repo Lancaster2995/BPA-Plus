@@ -4,6 +4,8 @@
 import "../../js/config.js";
 import "../../js/cloud.js";
 import "../../js/domain.js";
+import "../../js/nucleo.js"; // núcleo en Rust: domain.js lo usa en cuanto carga (mismo resultado)
+import urlNucleo from "../../js/rust/bpa_nucleo.wasm?url";
 import "../../js/ui.js";
 import "../../js/db.js";
 import "../../js/alerts.js";
@@ -12,6 +14,7 @@ import "../../js/actas.js"; // membrete de los documentos del retiro
 import "../../js/retiro.js"; // simulacros de retiro: las mismas cifras y documentos que la web
 
 const B = window.BPAPLUS;
+B.nucleo.cargar(urlNucleo);
 // Modo demo (npm run demo): sin Firebase, como la web abierta sin cloud.js. db.js cae solo en
 // IndexedDB con los datos de ejemplo de ITC. Sirve para probarla sin una cuenta real.
 if (import.meta.env.VITE_DEMO === "1") delete B.cloud;

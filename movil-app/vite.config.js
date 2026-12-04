@@ -15,7 +15,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png}"],
+        globPatterns: ["**/*.{js,css,html,png,wasm}"],
         globIgnores: ["**/retiro-*.js"], // solo lo usa el modo demo para sembrar el ejemplo
         importScripts: ["push-sw.js"], // avisos push (public/push-sw.js)
         // En el almacén muchas veces no hay señal. Firebase llega por CDN (js/cloud.js), así que

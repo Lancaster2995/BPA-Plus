@@ -1,0 +1,217 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    {}
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": null
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": ""
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": 0
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-12-03"
+    }
+   ],
+   "out": "por_vencer"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-12-02"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-12-04"
+    }
+   ],
+   "out": "por_vencer"
+  },
+  {
+   "args": [
+    {
+     "rev": "2025-10-29"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": "2027-02-01"
+    }
+   ],
+   "out": "por_vencer"
+  },
+  {
+   "args": [
+    {
+     "rev": "2027-02-02"
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": "2027-01-31"
+    }
+   ],
+   "out": "por_vencer"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-02-30"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-13-01"
+    }
+   ],
+   "out": "por_vencer"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-00-10"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": "99-01-01"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-12-03T10:00:00Z"
+    }
+   ],
+   "out": "por_vencer"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-1-5"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": " 2026-12-05"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026/12/05"
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": "abc"
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": "2026-xx-01"
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": 20261203
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": true
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": "2028-02-29"
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {
+     "rev": "1900-03-01"
+    }
+   ],
+   "out": "vencido"
+  },
+  {
+   "args": [
+    {
+     "rev": "2100-03-01"
+    }
+   ],
+   "out": "vigente"
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": "vigente"
+  }
+ ]
+}

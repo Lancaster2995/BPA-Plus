@@ -1,0 +1,2555 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE-ALM-001 Recepción.docx"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE ALM N°001 REVISION 07"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "FOR 12 temperatura"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "F-ALM-002"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Registro de temperatura"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plano del local"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Instructivo de limpieza"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "IT-03 datalogger"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "SOP_04 limpieza.pdf"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Manual de calidad"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "PNO-1"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "guia 2"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Programa anual"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plan de contingencia"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "REG-ALM-009 Orden"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "proc 5"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Ñandú 1"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "ÁREA-3 almacén"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "formatos varios"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "registros.xlsx"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ".oculto"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "nombre."
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "MAN 1 y POE 2"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ""
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POEs"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d0",
+     "codigo": "POE-ALM-001",
+     "nombre": "Recepción de productos farmacéuticos",
+     "tipo": "POE",
+     "rev": "2027-10-19",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d1",
+     "codigo": "POE-ALM-002",
+     "nombre": "Control de temperatura y humedad",
+     "tipo": "POE",
+     "rev": "2027-01-13",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d2",
+     "codigo": "POE-ALM-003",
+     "nombre": "Limpieza y sanitización del almacén",
+     "tipo": "POE",
+     "rev": "2026-11-21",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d3",
+     "codigo": "FOR-ALM-011",
+     "nombre": "Registro de recepción de mercadería",
+     "tipo": "Formato",
+     "rev": "2026-12-31",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "id": "d4",
+     "codigo": "INS-ALM-021",
+     "nombre": "Uso del datalogger de temperatura",
+     "tipo": "Instructivo",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "id": "d5",
+     "codigo": "MAN-CAL-031",
+     "nombre": "Manual de Buenas Prácticas de Almacenamiento",
+     "tipo": "Manual",
+     "rev": "2028-04-16",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Manuales"
+  },
+  {
+   "args": [
+    {
+     "id": "d6",
+     "codigo": "F-ALM-002",
+     "nombre": "Registro de temperatura",
+     "tipo": "",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "id": "d7",
+     "nombre": "Sin código",
+     "rev": "2026-11-03",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d8",
+     "codigo": "POE 7",
+     "nombre": "Sin fecha",
+     "tipo": "POE",
+     "rev": null,
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE-ALM-001 Recepción.docx"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE ALM N°001 REVISION 07"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "FOR 12 temperatura"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "F-ALM-002"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Registro de temperatura"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plano del local"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Instructivo de limpieza"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "IT-03 datalogger"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "SOP_04 limpieza.pdf"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Manual de calidad"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "PNO-1"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "guia 2"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Programa anual"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Programas"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plan de contingencia"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "REG-ALM-009 Orden"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "proc 5"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Ñandú 1"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "ÁREA-3 almacén"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "formatos varios"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "registros.xlsx"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ".oculto"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "nombre."
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "MAN 1 y POE 2"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ""
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POEs"
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d0",
+     "codigo": "POE-ALM-001",
+     "nombre": "Recepción de productos farmacéuticos",
+     "tipo": "POE",
+     "rev": "2027-10-19",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d1",
+     "codigo": "POE-ALM-002",
+     "nombre": "Control de temperatura y humedad",
+     "tipo": "POE",
+     "rev": "2027-01-13",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d2",
+     "codigo": "POE-ALM-003",
+     "nombre": "Limpieza y sanitización del almacén",
+     "tipo": "POE",
+     "rev": "2026-11-21",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d3",
+     "codigo": "FOR-ALM-011",
+     "nombre": "Registro de recepción de mercadería",
+     "tipo": "Formato",
+     "rev": "2026-12-31",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "id": "d4",
+     "codigo": "INS-ALM-021",
+     "nombre": "Uso del datalogger de temperatura",
+     "tipo": "Instructivo",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "id": "d5",
+     "codigo": "MAN-CAL-031",
+     "nombre": "Manual de Buenas Prácticas de Almacenamiento",
+     "tipo": "Manual",
+     "rev": "2028-04-16",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Manuales"
+  },
+  {
+   "args": [
+    {
+     "id": "d6",
+     "codigo": "F-ALM-002",
+     "nombre": "Registro de temperatura",
+     "tipo": "",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "id": "d7",
+     "nombre": "Sin código",
+     "rev": "2026-11-03",
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d8",
+     "codigo": "POE 7",
+     "nombre": "Sin fecha",
+     "tipo": "POE",
+     "rev": null,
+     "version": 1
+    },
+    [
+     "POEs",
+     "Formatos",
+     "Instructivos",
+     "Registros",
+     "Manuales",
+     "Programas",
+     "Planes"
+    ]
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE-ALM-001 Recepción.docx"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE ALM N°001 REVISION 07"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "FOR 12 temperatura"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "F-ALM-002"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Registro de temperatura"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plano del local"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Instructivo de limpieza"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Guías"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "IT-03 datalogger"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Guías"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "SOP_04 limpieza.pdf"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Manual de calidad"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Guías"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "PNO-1"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "guia 2"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Guías"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Programa anual"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plan de contingencia"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "REG-ALM-009 Orden"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "proc 5"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Ñandú 1"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "ÁREA-3 almacén"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "formatos varios"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "registros.xlsx"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ".oculto"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "nombre."
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "MAN 1 y POE 2"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ""
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POEs"
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d0",
+     "codigo": "POE-ALM-001",
+     "nombre": "Recepción de productos farmacéuticos",
+     "tipo": "POE",
+     "rev": "2027-10-19",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "id": "d1",
+     "codigo": "POE-ALM-002",
+     "nombre": "Control de temperatura y humedad",
+     "tipo": "POE",
+     "rev": "2027-01-13",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "id": "d2",
+     "codigo": "POE-ALM-003",
+     "nombre": "Limpieza y sanitización del almacén",
+     "tipo": "POE",
+     "rev": "2026-11-21",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "id": "d3",
+     "codigo": "FOR-ALM-011",
+     "nombre": "Registro de recepción de mercadería",
+     "tipo": "Formato",
+     "rev": "2026-12-31",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "id": "d4",
+     "codigo": "INS-ALM-021",
+     "nombre": "Uso del datalogger de temperatura",
+     "tipo": "Instructivo",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d5",
+     "codigo": "MAN-CAL-031",
+     "nombre": "Manual de Buenas Prácticas de Almacenamiento",
+     "tipo": "Manual",
+     "rev": "2028-04-16",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Guías"
+  },
+  {
+   "args": [
+    {
+     "id": "d6",
+     "codigo": "F-ALM-002",
+     "nombre": "Registro de temperatura",
+     "tipo": "",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "id": "d7",
+     "nombre": "Sin código",
+     "rev": "2026-11-03",
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d8",
+     "codigo": "POE 7",
+     "nombre": "Sin fecha",
+     "tipo": "POE",
+     "rev": null,
+     "version": 1
+    },
+    [
+     "Procedimientos",
+     "Registros",
+     "Guías"
+    ]
+   ],
+   "out": "Procedimientos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE-ALM-001 Recepción.docx"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE ALM N°001 REVISION 07"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "FOR 12 temperatura"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "F-ALM-002"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Registro de temperatura"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plano del local"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Instructivo de limpieza"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "IT-03 datalogger"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "SOP_04 limpieza.pdf"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Manual de calidad"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "PNO-1"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "guia 2"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Programa anual"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plan de contingencia"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "REG-ALM-009 Orden"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "proc 5"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Ñandú 1"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "ÁREA-3 almacén"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "formatos varios"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "registros.xlsx"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ".oculto"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "nombre."
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "MAN 1 y POE 2"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ""
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POEs"
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d0",
+     "codigo": "POE-ALM-001",
+     "nombre": "Recepción de productos farmacéuticos",
+     "tipo": "POE",
+     "rev": "2027-10-19",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d1",
+     "codigo": "POE-ALM-002",
+     "nombre": "Control de temperatura y humedad",
+     "tipo": "POE",
+     "rev": "2027-01-13",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d2",
+     "codigo": "POE-ALM-003",
+     "nombre": "Limpieza y sanitización del almacén",
+     "tipo": "POE",
+     "rev": "2026-11-21",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d3",
+     "codigo": "FOR-ALM-011",
+     "nombre": "Registro de recepción de mercadería",
+     "tipo": "Formato",
+     "rev": "2026-12-31",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d4",
+     "codigo": "INS-ALM-021",
+     "nombre": "Uso del datalogger de temperatura",
+     "tipo": "Instructivo",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d5",
+     "codigo": "MAN-CAL-031",
+     "nombre": "Manual de Buenas Prácticas de Almacenamiento",
+     "tipo": "Manual",
+     "rev": "2028-04-16",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d6",
+     "codigo": "F-ALM-002",
+     "nombre": "Registro de temperatura",
+     "tipo": "",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d7",
+     "nombre": "Sin código",
+     "rev": "2026-11-03",
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d8",
+     "codigo": "POE 7",
+     "nombre": "Sin fecha",
+     "tipo": "POE",
+     "rev": null,
+     "version": 1
+    },
+    [
+     "Otros documentos"
+    ]
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE-ALM-001 Recepción.docx"
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POE ALM N°001 REVISION 07"
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "FOR 12 temperatura"
+    },
+    []
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "F-ALM-002"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Registro de temperatura"
+    },
+    []
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plano del local"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Instructivo de limpieza"
+    },
+    []
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "IT-03 datalogger"
+    },
+    []
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "SOP_04 limpieza.pdf"
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Manual de calidad"
+    },
+    []
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "PNO-1"
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "guia 2"
+    },
+    []
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Programa anual"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Plan de contingencia"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "REG-ALM-009 Orden"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "proc 5"
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "Ñandú 1"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "ÁREA-3 almacén"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "formatos varios"
+    },
+    []
+   ],
+   "out": "Formatos"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "registros.xlsx"
+    },
+    []
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ".oculto"
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "nombre."
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "MAN 1 y POE 2"
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": ""
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "codigo": "",
+     "nombre": "POEs"
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d0",
+     "codigo": "POE-ALM-001",
+     "nombre": "Recepción de productos farmacéuticos",
+     "tipo": "POE",
+     "rev": "2027-10-19",
+     "version": 1
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d1",
+     "codigo": "POE-ALM-002",
+     "nombre": "Control de temperatura y humedad",
+     "tipo": "POE",
+     "rev": "2027-01-13",
+     "version": 1
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d2",
+     "codigo": "POE-ALM-003",
+     "nombre": "Limpieza y sanitización del almacén",
+     "tipo": "POE",
+     "rev": "2026-11-21",
+     "version": 1
+    },
+    []
+   ],
+   "out": "POEs"
+  },
+  {
+   "args": [
+    {
+     "id": "d3",
+     "codigo": "FOR-ALM-011",
+     "nombre": "Registro de recepción de mercadería",
+     "tipo": "Formato",
+     "rev": "2026-12-31",
+     "version": 1
+    },
+    []
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "id": "d4",
+     "codigo": "INS-ALM-021",
+     "nombre": "Uso del datalogger de temperatura",
+     "tipo": "Instructivo",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d5",
+     "codigo": "MAN-CAL-031",
+     "nombre": "Manual de Buenas Prácticas de Almacenamiento",
+     "tipo": "Manual",
+     "rev": "2028-04-16",
+     "version": 1
+    },
+    []
+   ],
+   "out": "Instructivos"
+  },
+  {
+   "args": [
+    {
+     "id": "d6",
+     "codigo": "F-ALM-002",
+     "nombre": "Registro de temperatura",
+     "tipo": "",
+     "rev": "2026-11-30",
+     "version": 1
+    },
+    []
+   ],
+   "out": "Registros"
+  },
+  {
+   "args": [
+    {
+     "id": "d7",
+     "nombre": "Sin código",
+     "rev": "2026-11-03",
+     "version": 1
+    },
+    []
+   ],
+   "out": "Otros"
+  },
+  {
+   "args": [
+    {
+     "id": "d8",
+     "codigo": "POE 7",
+     "nombre": "Sin fecha",
+     "tipo": "POE",
+     "rev": null,
+     "version": 1
+    },
+    []
+   ],
+   "out": "POEs"
+  }
+ ]
+}

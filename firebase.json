@@ -16,6 +16,8 @@
       "test_*.js",
       "boceto-*.html",
       "movil-app/**",
+      "rust/**",
+      "specs/**",
       "*.md"
     ],
     "redirects": [
@@ -27,7 +29,7 @@
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {
-        "source": "**/*.@(js|css)",
+        "source": "**/*.@(js|css|wasm)",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       },
       {

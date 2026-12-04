@@ -1,0 +1,450 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    {}
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": null
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": null,
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": ""
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": 0
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": 0,
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-03"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-03",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-02"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-02",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-04"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-04",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2025-10-29"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2025-10-29",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2027-02-01"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2027-02-01",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2027-02-02"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2027-02-02",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2027-01-31"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2027-01-31",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-02-30"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-02-30",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-13-01"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-13-01",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-00-10"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-00-10",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "99-01-01"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": "99-01-01",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-03T10:00:00Z"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-12-03T10:00:00Z",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-1-5"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-1-5",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": " 2026-12-05"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": " 2026-12-05",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026/12/05"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026/12/05",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "abc"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "abc",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-xx-01"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2026-xx-01",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": 20261203
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": 20261203,
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": true
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": true,
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2028-02-29"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2028-02-29",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "1900-03-01"
+    }
+   ],
+   "out": "vencida"
+  },
+  {
+   "args": [
+    {
+     "fecha": "1900-03-01",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2100-03-01"
+    }
+   ],
+   "out": "pendiente"
+  },
+  {
+   "args": [
+    {
+     "fecha": "2100-03-01",
+     "est": "realizada"
+    }
+   ],
+   "out": "realizada"
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": "pendiente"
+  }
+ ]
+}

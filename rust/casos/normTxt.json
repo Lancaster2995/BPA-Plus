@@ -1,0 +1,337 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    {
+     "$js": "undefined"
+    }
+   ],
+   "out": ""
+  },
+  {
+   "args": [
+    null
+   ],
+   "out": ""
+  },
+  {
+   "args": [
+    ""
+   ],
+   "out": ""
+  },
+  {
+   "args": [
+    0
+   ],
+   "out": ""
+  },
+  {
+   "args": [
+    "2026-12-03"
+   ],
+   "out": "2026-12-03"
+  },
+  {
+   "args": [
+    "2026-12-02"
+   ],
+   "out": "2026-12-02"
+  },
+  {
+   "args": [
+    "2026-12-04"
+   ],
+   "out": "2026-12-04"
+  },
+  {
+   "args": [
+    "2025-10-29"
+   ],
+   "out": "2025-10-29"
+  },
+  {
+   "args": [
+    "2027-02-01"
+   ],
+   "out": "2027-02-01"
+  },
+  {
+   "args": [
+    "2027-02-02"
+   ],
+   "out": "2027-02-02"
+  },
+  {
+   "args": [
+    "2027-01-31"
+   ],
+   "out": "2027-01-31"
+  },
+  {
+   "args": [
+    "2026-02-30"
+   ],
+   "out": "2026-02-30"
+  },
+  {
+   "args": [
+    "2026-13-01"
+   ],
+   "out": "2026-13-01"
+  },
+  {
+   "args": [
+    "2026-00-10"
+   ],
+   "out": "2026-00-10"
+  },
+  {
+   "args": [
+    "99-01-01"
+   ],
+   "out": "99-01-01"
+  },
+  {
+   "args": [
+    "2026-12-03T10:00:00Z"
+   ],
+   "out": "2026-12-03t10:00:00z"
+  },
+  {
+   "args": [
+    "2026-1-5"
+   ],
+   "out": "2026-1-5"
+  },
+  {
+   "args": [
+    " 2026-12-05"
+   ],
+   "out": "2026-12-05"
+  },
+  {
+   "args": [
+    "2026/12/05"
+   ],
+   "out": "2026/12/05"
+  },
+  {
+   "args": [
+    "abc"
+   ],
+   "out": "abc"
+  },
+  {
+   "args": [
+    "2026-xx-01"
+   ],
+   "out": "2026-xx-01"
+  },
+  {
+   "args": [
+    20261203
+   ],
+   "out": "20261203"
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": "true"
+  },
+  {
+   "args": [
+    "2028-02-29"
+   ],
+   "out": "2028-02-29"
+  },
+  {
+   "args": [
+    "1900-03-01"
+   ],
+   "out": "1900-03-01"
+  },
+  {
+   "args": [
+    "2100-03-01"
+   ],
+   "out": "2100-03-01"
+  },
+  {
+   "args": [
+    "POE-ALM-001 Recepción.docx"
+   ],
+   "out": "poe-alm-001 recepcion.docx"
+  },
+  {
+   "args": [
+    "POE ALM N°001 REVISION 07"
+   ],
+   "out": "poe alm n°001 revision 07"
+  },
+  {
+   "args": [
+    "FOR 12 temperatura"
+   ],
+   "out": "for 12 temperatura"
+  },
+  {
+   "args": [
+    "F-ALM-002"
+   ],
+   "out": "f-alm-002"
+  },
+  {
+   "args": [
+    "Registro de temperatura"
+   ],
+   "out": "registro de temperatura"
+  },
+  {
+   "args": [
+    "Plano del local"
+   ],
+   "out": "plano del local"
+  },
+  {
+   "args": [
+    "Instructivo de limpieza"
+   ],
+   "out": "instructivo de limpieza"
+  },
+  {
+   "args": [
+    "IT-03 datalogger"
+   ],
+   "out": "it-03 datalogger"
+  },
+  {
+   "args": [
+    "SOP_04 limpieza.pdf"
+   ],
+   "out": "sop_04 limpieza.pdf"
+  },
+  {
+   "args": [
+    "Manual de calidad"
+   ],
+   "out": "manual de calidad"
+  },
+  {
+   "args": [
+    "PNO-1"
+   ],
+   "out": "pno-1"
+  },
+  {
+   "args": [
+    "guia 2"
+   ],
+   "out": "guia 2"
+  },
+  {
+   "args": [
+    "Programa anual"
+   ],
+   "out": "programa anual"
+  },
+  {
+   "args": [
+    "Plan de contingencia"
+   ],
+   "out": "plan de contingencia"
+  },
+  {
+   "args": [
+    "REG-ALM-009 Orden"
+   ],
+   "out": "reg-alm-009 orden"
+  },
+  {
+   "args": [
+    "proc 5"
+   ],
+   "out": "proc 5"
+  },
+  {
+   "args": [
+    "Ñandú 1"
+   ],
+   "out": "nandu 1"
+  },
+  {
+   "args": [
+    "ÁREA-3 almacén"
+   ],
+   "out": "area-3 almacen"
+  },
+  {
+   "args": [
+    "formatos varios"
+   ],
+   "out": "formatos varios"
+  },
+  {
+   "args": [
+    "registros.xlsx"
+   ],
+   "out": "registros.xlsx"
+  },
+  {
+   "args": [
+    ".oculto"
+   ],
+   "out": ".oculto"
+  },
+  {
+   "args": [
+    "nombre."
+   ],
+   "out": "nombre."
+  },
+  {
+   "args": [
+    "MAN 1 y POE 2"
+   ],
+   "out": "man 1 y poe 2"
+  },
+  {
+   "args": [
+    ""
+   ],
+   "out": ""
+  },
+  {
+   "args": [
+    "POEs"
+   ],
+   "out": "poes"
+  },
+  {
+   "args": [
+    "  Almacén Ñandú  "
+   ],
+   "out": "almacen nandu"
+  },
+  {
+   "args": [
+    "ÀÉÎÕÜ çß ﬁ Ω Å 한"
+   ],
+   "out": "aeiou cß ﬁ ω a 한"
+  },
+  {
+   "args": [
+    "İstanbul"
+   ],
+   "out": "istanbul"
+  },
+  {
+   "args": [
+    "ΟΔΟΣ"
+   ],
+   "out": "οδος"
+  }
+ ]
+}
