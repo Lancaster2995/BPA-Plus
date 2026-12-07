@@ -5,6 +5,11 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **06/12 (publicado, `CACHE` v98):** subidos el 04/12 a OPEN MEDIC los 30 corregidos + REG-001 (escaneo en
+  producción). El escáner leía v1 en los REG sin «Revisión N°» (la versión va en el pie pegada al
+  código: «…2028REG-030-04»); ahora la saca de ahí (`versionEnTexto` en `drive.js`, casos en
+  `test_drive_codigos.js`). Probado con clics en local con tu sesión: los 5 REG salen v6/v4
+  (cancelado sin guardar).
 - **03/12 (publicado, `CACHE` v97):** fase 5 de `specs/003-reescritura-rust` (T033–T050): la web con
   la apariencia y el orden del boceto (barra lateral, barra inferior con «Más», Panorama por
   Vencido/Este mes/Próximo, tabla de Documentos y de Retiro, acta, formato propio y revisar

@@ -600,6 +600,14 @@
       s.match(/_V(\d{1,3})(?=\.[a-z0-9]+$|$)/i);
     return m ? parseInt(m[1], 10) || 0 : 0;
   }
+  /* Versión pegada al propio código en el texto, como en el pie de los REG: «…05-06-2028REG-030-04». */
+  function versionEnTexto(text, codigo) {
+    if (!codigo) return 0;
+    var partes = String(codigo).split(/[-_ ]+/).map(function (p) { return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    var re = new RegExp(partes.join('[-_ ]?') + '[-.](\\d{1,2})(?!\\d)', 'i');
+    var m = String(text || '').match(re);
+    return m ? parseInt(m[1], 10) || 0 : 0;
+  }
   /* Fin de la vigencia: «Periodo de vigencia: 05-06-2026 – 05-06-2028» vence el 05-06-2028.
      Es la próxima revisión; la fecha de inicio daría el documento por vencido. */
   function finVigencia(text) {
@@ -732,6 +740,7 @@
       if (revDate) base.rev = revDate;
       if (area) base.area = area[1].trim();
       if (verM) { var vNum = parseInt(verM[1], 10); base.version = isNaN(vNum) ? 1 : vNum; }
+      else if (base.version === 1 && !versionFromName(file.name)) base.version = versionEnTexto(text, base.codigo) || 1;
       /* El regex resuelve la mayoría; el modelo local solo entra donde falló. */
       if (opts.sinIA || (isStandardCode(base.codigo) && aplicarSiglas(base, siglas).tipo !== 'Otro')) return base;
       return aiComplete(base, text);
@@ -1981,7 +1990,7 @@
     importPanel: importPanel, reviewPanel: reviewPanel, cronogramaPanel: cronogramaPanel,
     analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma,
     codigoFromName: codigoFromName, normalizeCode: normalizeCode, isStandardCode: isStandardCode,
-    nombreFromFile: nombreFromFile, versionFromName: versionFromName, finVigencia: finVigencia, textoDeXml: textoDeXml,
+    nombreFromFile: nombreFromFile, versionFromName: versionFromName, versionEnTexto: versionEnTexto, finVigencia: finVigencia, textoDeXml: textoDeXml,
     SIGLAS_BASE: SIGLAS_BASE, siglasDe: siglasDe, leerCodigo: leerCodigo, significado: significado, opciones: opciones, siglasPanel: siglasPanel,
     standardName: standardName, tipoFromName: tipoFromName, localFiles: localFiles, leerFormato: leerFormato,
     codigoFlexible: codigoFlexible, areaFromName: areaFromName, asignarCodigos: asignarCodigos, tomarDeClaude: tomarDeClaude,

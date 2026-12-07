@@ -54,4 +54,11 @@ for (const [f, cod, rev] of [['POE-ALM-001', 'POE-ALM-001', '07'], ['SGC-001', '
   assert.ok(plano.includes('Revisión N°: ' + rev), f + ' revisión');
   assert.equal(dr.finVigencia(t), '2028-06-05', f + ' vigencia');
 }
+// Pies reales de los REG de OPEN MEDIC (04/12): la versión va pegada al código, sin «Revisión N°».
+assert.equal(dr.versionEnTexto('Periodo de vigencia:    13-06-2026 - 13-06-2028                            REG-011-06', 'REG-011'), 6);
+assert.equal(dr.versionEnTexto('Periodo de Vigencia: 05-06-2026 – 05-06-2028REG-030-04', 'REG-030'), 4);
+assert.equal(dr.versionEnTexto('Ver formato REG-002-05\nPie: REG-021-04', 'REG-021'), 4, 'otro código no cuenta');
+assert.equal(dr.versionEnTexto('REG-0301-04', 'REG-030'), 0, 'código más largo');
+assert.equal(dr.versionEnTexto('sin versión REG-017', 'REG-017'), 0);
+assert.equal(dr.versionEnTexto('REG-017-04', ''), 0);
 console.log('ok');
