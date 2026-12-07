@@ -779,3 +779,65 @@ textarea.inp { height: 72px; min-height: 72px; padding: 8px 12px; resize: vertic
 .ev-op.ok span { color: var(--ok); }
 .ev-just { margin-top: 9px; font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--border); padding-top: 8px; }
 .avisos-nota { align-self: center; font-size: 12.5px; color: var(--ink-3); }
+
+/* ------------------------------ Calendario ------------------------------ */
+.cal-dos { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+.cal-lado { display: flex; flex-direction: column; gap: 24px; }
+.cal-h2 { font-size: 14px; font-weight: 600; padding: 14px 20px 8px; display: flex; gap: 8px; align-items: baseline; }
+.cal-h2 small, .cal-grupo h3 small { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+.cal-avisos { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin-bottom: 24px; }
+.cal-avisos.warn { border-color: var(--warn); background: var(--warn-soft); }
+.cal-avisos .cal-ico { width: 32px; height: 32px; border-radius: 8px; background: var(--beacon-soft); color: var(--primary); display: grid; place-items: center; flex: none; }
+.cal-avisos.warn .cal-ico { background: transparent; color: var(--warn); }
+.cal-avisos .cal-t { flex: 1; min-width: 0; }
+.cal-avisos .cal-t b { font-weight: 500; display: block; }
+.cal-avisos .cal-t small { color: var(--ink-3); font-size: 13px; }
+.cal-grupo { border-bottom: 1px solid var(--border); }
+.cal-grupo:last-child { border-bottom: 0; }
+.cal-grupo h3 { font-size: 13px; font-weight: 600; padding: 14px 20px 4px; display: flex; gap: 8px; align-items: center; }
+.cal-grupo h3.bad { color: var(--bad); }
+.cal-tarea { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 16px; align-items: center; padding: 10px 20px; }
+.cal-tarea + .cal-tarea { border-top: 1px solid var(--track); }
+.cal-tarea b, .cal-nom { font-weight: 500; }
+.cal-nom { background: none; border: 0; padding: 0; font: inherit; font-weight: 500; color: inherit; text-align: left; cursor: pointer; }
+.cal-nom:hover { color: var(--primary); text-decoration: underline; }
+.cal-tarea small { display: block; color: var(--ink-3); font-size: 13px; }
+.cal-tarea .cal-f { font-size: 13px; color: var(--ink-3); white-space: nowrap; text-align: right; display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.cal-tarea .cal-acc { display: flex; gap: 4px; }
+.cal-tarea.hecha .cal-nom { color: var(--ink-3); text-decoration: line-through; }
+.cal-auto { font-size: 12px; color: var(--ink-3); }
+.cal-chk { list-style: none; margin: 0; padding: 0; }
+.cal-chk li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 20px; border-top: 1px solid var(--track); font-size: 13px; }
+.cal-chk label { cursor: pointer; }
+.cal-chk input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primary); flex: none; cursor: pointer; }
+.cal-chk input:checked + label .cal-n { color: var(--ink-3); text-decoration: line-through; }
+.cal-chk small { display: block; color: var(--ink-3); font-size: 12px; }
+.cal-anio { min-width: 860px; }
+.cal-anio td small { display: block; color: var(--ink-3); font-size: 12px; font-weight: 400; }
+.cal-anio .cal-m { text-align: center; padding: 10px 4px; width: 44px; }
+.cal-m span, .cal-leyenda span > span { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.cal-leyenda span > span { width: 20px; height: 20px; border-radius: 5px; margin-right: 4px; }
+.cal-P { background: var(--beacon-soft); color: var(--primary); }
+.cal-X { background: var(--ok-soft); color: var(--ok); }
+.cal-R { background: var(--warn-soft); color: var(--warn); }
+.cal-leyenda { display: flex; gap: 16px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-3); align-items: center; }
+.cal-reg { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.cal-meses { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.cal-mes, .cal-check { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.cal-cada { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; }
+@media (max-width: 1100px) { .cal-dos { grid-template-columns: minmax(0, 1fr); } .cal-dos > .cal-lado { order: -1; } }
+@media (max-width: 560px) {
+  .cal-tarea { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; }
+  .cal-tarea .cal-acc { grid-column: 1 / -1; justify-content: flex-end; }
+  .cal-grupo h3, .cal-h2 { padding-left: 16px; padding-right: 16px; }
+  .cal-chk li { padding: 10px 16px; }
+  .cal-avisos { flex-wrap: wrap; }
+  .cal-avisos .btn { width: 100%; justify-content: center; }
+  .cal-meses { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.cal-dos .box-list { padding: 0; }
+.view-header .pills { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .header-actions > .pills { display: flex; flex-wrap: nowrap; width: 100%; }
+  .header-actions > .pills .pill { flex: 1; padding: 5px 6px; white-space: nowrap; }
+}

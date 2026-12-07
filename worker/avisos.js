@@ -23,6 +23,8 @@ export function pendientesDeHoy(items, enviados, hoy) {
   const out = [];
   for (const it of items) {
     const d = dias(it.fecha, hoy), hito = d <= 0 ? '0' : d <= 7 ? '7' : '';
+    // `solo0` (resumen semanal del calendario): solo el mismo día; uno atrasado ya no sirve.
+    if (it.solo0 && d !== 0) continue;
     if (hito && !(enviados[llave(it)] || '').includes(hito)) out.push({ ...it, dias: d, hito });
   }
   return out.sort((a, b) => a.dias - b.dias);
@@ -34,15 +36,17 @@ const cuando = (d) => (d < 0 ? 'vencido hace ' + -d + ' d' : d === 0 ? 'vence ho
 /* Lo de un día va en UNA notificación. Corta (Apple admite 4 KB cifrados); `tag` del día, así un
    reintento reemplaza al anterior en pantalla. `url` abre las alertas en la app móvil. */
 export function resumenPush(lista, hoy) {
-  const venc = lista.filter((x) => x.dias <= 0).length, prox = lista.length - venc;
+  const fechas = lista.filter((x) => x.kind !== 'sem');
+  const venc = fechas.filter((x) => x.dias <= 0).length, prox = fechas.length - venc;
   const titulo = [venc && plural(venc, 'vence hoy o ya venció', 'vencen hoy o ya vencieron'), prox && plural(prox, 'vence en 7 días', 'vencen en 7 días')]
-    .filter(Boolean).join(' · ');
-  const lineas = lista.slice(0, 4).map((x) => `${x.titulo} · ${x.dg} · ${cuando(x.dias)}`);
+    .filter(Boolean).join(' · ') || 'Tareas de la semana';
+  const lineas = lista.slice(0, 4).map((x) => (x.kind === 'sem' ? `${x.titulo} · ${x.dg}` : `${x.titulo} · ${x.dg} · ${cuando(x.dias)}`));
   if (lista.length > 4) lineas.push(`… y ${lista.length - 4} más`);
-  return { tag: 'avisos-' + hoy, title: 'BPA Plus · ' + titulo, body: lineas.join('\n'), url: '#/alertas' };
+  return { tag: 'avisos-' + hoy, title: 'BPA Plus · ' + titulo, body: lineas.join('\n'),
+    url: lista.every((x) => x.kind === 'cal' || x.kind === 'sem') ? '#/calendario' : '#/alertas' };
 }
 
-const KINDS = ['doc', 'cap', 'insp'];
+const KINDS = ['doc', 'cap', 'insp', 'cal', 'sem'];
 const texto = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : '');
 
 /* La app manda la lista entera cada vez que cambia. Sin teléfonos activados no se guarda nada
@@ -51,7 +55,7 @@ export async function sincronizarAvisos(env, uid, datos) {
   if (!env.AVISOS) throw falla(503, 'Los avisos push no están configurados en el servidor.');
   const crudos = Array.isArray(datos && datos.items) ? datos.items : null;
   if (!crudos || crudos.length > 500) throw falla(400, 'Lista de avisos no válida.');
-  const items = crudos.map((x) => ({ id: texto(x && x.id, 80), kind: x && x.kind, fecha: x && x.fecha, titulo: texto(x && x.titulo, 120), dg: texto(x && x.dg, 60) }))
+  const items = crudos.map((x) => ({ id: texto(x && x.id, 80), kind: x && x.kind, fecha: x && x.fecha, titulo: texto(x && x.titulo, 120), dg: texto(x && x.dg, 60), ...(x && x.solo0 === true ? { solo0: true } : {}) }))
     .filter((x) => x.id && x.titulo && KINDS.includes(x.kind) && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha) && Number.isFinite(Date.parse(x.fecha)));
   const estado = await leer(env.AVISOS, uid);
   if (!estado.subs.length) return { activo: false };

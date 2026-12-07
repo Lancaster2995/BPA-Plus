@@ -23,7 +23,8 @@
     return (A ? A.collect(VENTANA) : []).filter(function (it) { return it.fecha; }).slice(0, 500).map(function (it) {
       return {
         id: it.kind + ':' + it.obj.id, kind: it.kind, fecha: String(it.fecha).slice(0, 10),
-        titulo: String(it.titulo || '').slice(0, 120), dg: String(it.dg.init || it.dg.nombre || '').slice(0, 60)
+        titulo: String(it.titulo || '').slice(0, 120), dg: String(it.dg.init || it.dg.nombre || '').slice(0, 60),
+        solo0: it.solo0 ? true : undefined
       };
     });
   }

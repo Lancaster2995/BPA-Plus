@@ -90,6 +90,7 @@ export function ruta(hash) {
   if (p[0] === "mas") return { tab: "mas" };
   if (p[0] === "capacitaciones") return { tab: "mas", vista: "capacitaciones", ...sub(p.slice(1)) };
   if (p[0] === "almacen") return { tab: "mas", vista: "almacen" };
+  if (p[0] === "calendario") return { tab: "mas", vista: "calendario" };
   if (p[0] === "acta" && p[1]) {
     if (p[2] === "datos" || p[2] === "cierre") return { acta: p[1], pantalla: p[2] };
     const s = +p[2] - 1, i = +p[3] - 1;

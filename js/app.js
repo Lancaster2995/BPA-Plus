@@ -13,17 +13,18 @@
   var NAV = [
     { view: 'dashboard', label: 'Panorama', icon: 'pan', movil: true },
     { view: 'documentos', label: 'Documentos', icon: 'doc', movil: true },
+    { view: 'calendario', label: 'Calendario', icon: 'calendar', movil: true },
     { view: 'documentos-inspeccion', label: 'Documentos de inspección', icon: 'carp' },
     { view: 'informacion-almacen', label: 'Información del almacén', icon: 'alm' },
     { view: 'capacitaciones', label: 'Capacitaciones', corto: 'Capacit.', icon: 'gente', movil: true },
-    { view: 'autoinspecciones', label: 'Autoinspecciones', corto: 'Autoinsp.', icon: 'ins', movil: true },
+    { view: 'autoinspecciones', label: 'Autoinspecciones', corto: 'Autoinsp.', icon: 'ins' },
     { view: 'retiros', label: 'Retiro de mercado', icon: 'ret' }
   ];
 
   /* ------------------------------ Store ------------------------------ */
   var store = {
     state: { dg: '', view: 'dashboard', qDoc: '', filtDoc: 'todos', filtCap: 'todos', filtInsp: 'todos' },
-    data: { droguerias: [], documentos: [], documentosInspeccion: [], capacitaciones: [], inspecciones: [], actas: [], retiros: [] },
+    data: { droguerias: [], documentos: [], documentosInspeccion: [], capacitaciones: [], inspecciones: [], actas: [], retiros: [], calendario: [], calendarioMarcas: [] },
 
     load: function (cached) {
       var kinds = Object.keys(store.data);
@@ -74,7 +75,7 @@
       store.render(); store.renderChrome();
     },
     deleteDg: function (id) {
-      var kinds = ['documentos', 'documentosInspeccion', 'capacitaciones', 'inspecciones', 'actas', 'retiros'];
+      var kinds = ['documentos', 'documentosInspeccion', 'capacitaciones', 'inspecciones', 'actas', 'retiros', 'calendario', 'calendarioMarcas'];
       var ops = store.data.droguerias.filter(function (e) { return e.id === id; }).map(function (e) { return DB.del('droguerias', e.id); });
       kinds.forEach(function (k) { store.data[k].filter(function (x) { return x.e === id; }).forEach(function (x) { ops.push(DB.del(k, x.id)); }); });
       Promise.all(ops).then(function () {
@@ -399,6 +400,7 @@
       // Aviso push tocado con la web ya abierta (sw.js): abrir las alertas sin recargar.
       if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) {
         if (e.data && e.data.ir === '#/alertas') openAlerts();
+        else if (e.data && e.data.ir) location.hash = e.data.ir;
       });
       window.addEventListener('online', renderChrome);
       window.addEventListener('offline', renderChrome);

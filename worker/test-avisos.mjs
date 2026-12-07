@@ -94,4 +94,16 @@ await enviarAvisos(env, ocho('2027-10-14'));
 assert.equal(JSON.parse(kv.get('avisos/u1')).subs.length, 0, '410: el teléfono ya no existe');
 assert.deepEqual(await enviarAvisos({ AVISOS: KV }, ocho('2027-10-14')), { configurado: false, enviados: 0 }, 'sin clave VAPID no se envía nada');
 
+// Calendario: «cal» avisa a 7 días y el día; el resumen «sem» (solo0) solo el mismo lunes; los dos llevan al calendario.
+const cal = [{ id: 'cal:x@2026-12-14', kind: 'cal', fecha: '2026-12-14', titulo: 'Inventario', dg: 'OM' },
+  { id: 'sem:om@2026-12-07', kind: 'sem', fecha: '2026-12-07', titulo: 'Esta semana: 9 tareas', dg: 'OM', solo0: true },
+  { id: 'sem:om@2026-12-14', kind: 'sem', fecha: '2026-12-14', titulo: 'Esta semana: 9 tareas', dg: 'OM', solo0: true }];
+assert.deepEqual(pendientesDeHoy(cal, {}, '2026-12-07').map((x) => x.id + x.hito), ['sem:om@2026-12-070', 'cal:x@2026-12-147']);
+assert.deepEqual(pendientesDeHoy(cal, {}, '2026-12-08').map((x) => x.id), ['cal:x@2026-12-14'], 'el resumen del lunes no sale atrasado');
+const rc = resumenPush(pendientesDeHoy(cal, {}, '2026-12-07'), '2026-12-07');
+assert.equal(rc.url, '#/calendario');
+assert.equal(rc.title, 'BPA Plus · 1 vence en 7 días');
+assert.equal(resumenPush(pendientesDeHoy(cal.slice(1, 2), {}, '2026-12-07'), '2026-12-07').title, 'BPA Plus · Tareas de la semana');
+assert.equal(resumenPush(pendientesDeHoy([...cal, it('doc:a', '2026-12-07')], {}, '2026-12-07'), '2026-12-07').url, '#/alertas');
+
 console.log('OK: avisos push (RFC 8291, VAPID, hitos de 7 días y del día, un push por día, prueba al activar, 410, renovados)');

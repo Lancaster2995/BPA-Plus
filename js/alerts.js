@@ -33,6 +33,14 @@
       if (n <= w) items.push({ kind: 'insp', dg: byId[i.e], obj: i, fecha: i.prog, dias: n, titulo: i.area });
     });
 
+    var C = global.BPAPLUS.calendario;
+    if (C) C.itemsAviso(store.data, D.isoHoy(), w).forEach(function (it) {
+      // El resumen del lunes solo viaja al Worker (ventana larga); en el panel ya están las tareas.
+      if (it.kind === 'sem' && w <= WINDOW_DAYS) return;
+      var n = D.dias(it.fecha);
+      if (n <= w) items.push({ kind: it.kind, dg: byId[it.e], obj: { id: it.id.slice(it.kind.length + 1) }, fecha: it.fecha, dias: n, titulo: it.titulo, solo0: it.solo0 });
+    });
+
     items = items.filter(function (it) { return it.dg; });
     items.sort(function (a, b) { return a.dias - b.dias; });
     return items;
@@ -40,7 +48,7 @@
 
   function count() { return collect().length; }
 
-  var KIND_LABEL = { doc: 'Documento', cap: 'Capacitación', insp: 'Autoinspección' };
+  var KIND_LABEL = { doc: 'Documento', cap: 'Capacitación', insp: 'Autoinspección', cal: 'Calendario', sem: 'Calendario' };
   var KIND_ICON = { doc: 'doc', cap: 'cap', insp: 'insp' };
 
   function open() {
@@ -65,7 +73,8 @@
             m.close();
             if (!sameDg) store.setDg(it.dg.id);
             setTimeout(function () {
-              if (it.kind === 'doc') V.panels.docPanel(it.obj);
+              if (it.kind === 'cal' || it.kind === 'sem') location.hash = '#/calendario';
+              else if (it.kind === 'doc') V.panels.docPanel(it.obj);
               else if (it.kind === 'cap') V.panels.capPanel(it.obj);
               else V.panels.inspPanel(it.obj);
             }, sameDg ? 0 : 260);

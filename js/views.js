@@ -1327,7 +1327,8 @@
    * ===================================================================== */
   var RENDERERS = {
     dashboard: vDashboard, documentos: vDocumentos, 'documentos-inspeccion': vDocumentosInspeccion, 'informacion-almacen': vInformacionAlmacen, capacitaciones: vCapacitaciones,
-    autoinspecciones: vAutoinspecciones, retiros: function () { return global.BPAPLUS.retiro.view(); }
+    autoinspecciones: vAutoinspecciones, retiros: function () { return global.BPAPLUS.retiro.view(); },
+    calendario: function () { return global.BPAPLUS.calendario.view(); }
   };
   function render(view) { return (RENDERERS[view] || vDashboard)(); }
 
@@ -1366,6 +1367,7 @@
   function bind(container) {
     container.addEventListener('click', function (e) {
       var t = e.target;
+      if (t.closest('[data-cal]') && global.BPAPLUS.calendario.click(e)) return;
       var goto = t.closest('[data-goto]'); if (goto) return store.go(goto.dataset.goto);
       var act = t.closest('[data-action]');
       if (act) {

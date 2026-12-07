@@ -11,6 +11,7 @@ import "../../js/db.js";
 import "../../js/alerts.js";
 import "../../js/avisos.js";
 import "../../js/actas.js"; // membrete de los documentos del retiro
+import "../../js/calendario.js"; // fechas del calendario: las mismas reglas y avisos que la web
 import "../../js/retiro.js"; // simulacros de retiro: las mismas cifras y documentos que la web
 
 const B = window.BPAPLUS;
@@ -25,3 +26,4 @@ export const UI = B.ui;
 export const Alerts = B.alerts;
 export const Avisos = B.avisos;
 export const R = B.retiro;
+export const Cal = B.calendario;

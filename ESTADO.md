@@ -477,6 +477,34 @@ al activar, 410, renovados) y `npm run check` en `movil-app/` (el manejador de p
 Worker está **desplegado** (03/11) con el secreto y el cron; sin sesión responde 401 en las dos rutas
 nuevas. **Sin probar contra Apple/Google de verdad**: falta activar un teléfono.
 
+## Calendario (2026-12-07) — `js/calendario.js`, spec `specs/004-calendario-bpa/`
+
+Lo que mandan los POE con su fecha, por droguería. Se guardan solo las **actividades**
+(`calendario`) y las **marcas** (`calendarioMarcas`, id `actividad@fechaOriginal`, hecha o
+reprogramada); las fechas se calculan (diaria, semanal, mensual con «último día hábil», meses fijos,
+cada N meses/años desde la última hecha, por evento). Una capacitación realizada o una
+autoinspección con fecha real en el período cuenta sola como hecha.
+
+- **Open Medic** (RUC 20524232104) se carga una vez desde `js/calendario-om.js` (50 actividades
+  sacadas de sus POE y programas; ver `DataBase/OPEN MEDIC/calendario-BPA-OPENMEDIC.md`). Otra
+  droguería empieza vacía y se arma con «Actividad».
+- **Vistas:** Pendientes (vencido / hoy / esta semana / este mes / próximos 3 meses, una por
+  actividad) con los checks de «todos los días» y «esta semana»; Año y programas (P/X/R por mes,
+  filtro por REG; en diciembre abre en el año siguiente); Cuando ocurre (tareas por evento). El
+  nombre de una actividad abre su editor.
+- **Programa oficial lleno:** con un REG elegido y su archivo en Documentos, «Descargar REG-0xx AAAA»
+  baja el DOCX original con P/X/R en sus 12 columnas de meses (fila elegida por `filaPrograma`) y el
+  año cambiado (`drive.programaAnual` / `llenarPrograma`).
+- **Avisos:** las de un mes o más entran a Alertas y al push (`cal`, 7 días antes y el día); diarias y
+  semanales solo en un resumen push del lunes (`sem`, `solo0`). Tocar el push abre `#/calendario`.
+  El teléfono carga `calendario.js` y las dos colecciones: si no, al sincronizar borraría estos avisos.
+- **Móvil:** Más › Calendario (pendientes, checks, Hecha/Deshacer). Reprogramar y editar, en la web.
+
+Probado: `calendario.demo()` (node), `node worker/test-avisos.mjs`, `regression.js` (agregar, Hecha,
+Deshacer, check diario, resumen del lunes, año, editar y quitar), `npm run check`, y con clics a 1920 y
+375 (web `?demo` con el RUC de Open Medic, y móvil en modo demo). **Sin probar:** el push real (hay que
+activar con sesión en cada equipo) y la descarga del programa desde Drive con sesión.
+
 ## Pendiente
 
 Lo que queda está encargado en **[ENCARGO-CODEX-1.md](ENCARGO-CODEX-1.md)**, con criterios

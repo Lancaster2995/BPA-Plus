@@ -2,17 +2,18 @@
 // No es la web en pequeño: es el acta REGISTRO_004 en la mano para recorrer el almacén, el
 // panorama de la droguería activa y la consulta de documentos. Lo administrativo queda en la web.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alerts, Avisos, Cloud, D, DB, R, UI } from "./legacy.js";
+import { Alerts, Avisos, Cal, Cloud, D, DB, R, UI } from "./legacy.js";
 import {
   archivos, clave, contexto, dondeQuedo, mover, nombreCorto, pendiente, primeroDe, respondidos, responder, ruta, textoItem, urlDrive,
 } from "./data.js";
 
 const WEB_URL = "https://bpa-db.web.app/";
 const THEME_KEY = "bpa-plus-theme-v2"; // la misma clave que la web: mismo tema en el mismo sitio
-const KINDS = ["droguerias", "documentos", "documentosInspeccion", "capacitaciones", "inspecciones", "actas", "retiros"];
+// calendario/calendarioMarcas: también aquí, porque el teléfono manda al Worker la misma lista de avisos que la web.
+const KINDS = ["droguerias", "documentos", "documentosInspeccion", "capacitaciones", "inspecciones", "actas", "retiros", "calendario", "calendarioMarcas"];
 const NIVEL = { urgente: "Urgente", pronto: "Pronto", agenda: "Agenda" };
 const DIAS_CLS = { late: "urgente", soon: "pronto", ok: "ok", muted: "agenda" };
-const KIND_LABEL = { doc: "Documento", cap: "Capacitación", insp: "Autoinspección" };
+const KIND_LABEL = { doc: "Documento", cap: "Capacitación", insp: "Autoinspección", cal: "Calendario", sem: "Calendario" };
 
 /* ---------- Rutas #/… con pushState: el botón atrás del teléfono cierra hojas y vuelve del ítem al mapa ---------- */
 let emitir = () => {};
@@ -184,6 +185,7 @@ export default function App() {
   } else if (r.tab === "mas") {
     if (r.vista === "capacitaciones") { tabs = !formu; pantalla = <Capacitaciones {...ctx} r={r} />; }
     else if (r.vista === "almacen") { tabs = false; pantalla = <InfoAlmacen dg={dg} guardar={guardar} />; }
+    else if (r.vista === "calendario") pantalla = <Calendario {...ctx} />;
     else pantalla = <Mas dg={dg} byDg={byDg} />;
   } else if (r.tab === "documentos") {
     pantalla = <Documentos dg={dg} byDg={byDg} vista={r.vista} ficha={r.ficha} />;
@@ -928,6 +930,9 @@ function Mas({ dg, byDg }) {
       <header className="ptop"><h1>Más</h1><p>{dg.nombre}</p></header>
       <main className="pad cuerpo">
         <section className="card lista">
+          <button className="arow" onClick={() => nav.push("/calendario")}>
+            <Ico n="calendar" /><span className="tx"><b>Calendario</b><span className="sub">Lo que mandan los POE, con su fecha</span></span><span className="cnt">›</span>
+          </button>
           <button className="arow" onClick={() => nav.push("/capacitaciones")}>
             <Ico n="cap" /><span className="tx"><b>Capacitaciones</b><span className="sub">{real} de {caps.length} realizadas</span></span><span className="cnt">›</span>
           </button>
@@ -941,6 +946,62 @@ function Mas({ dg, byDg }) {
             <Ico n="dashboard" /><span className="tx"><b>Abrir la versión web</b><span className="sub">Imprimir, cargar archivos y formatos propios</span></span><span className="cnt">›</span>
           </a>
         </section>
+      </main>
+    </>
+  );
+}
+
+/* =============================== Calendario =============================== */
+/* Lo mismo que la vista web (calendario.js): pendientes por grupo y las rutinas del día y de la
+   semana. Reprogramar y editar actividades quedan en la web. */
+const CAL_GRUPOS = [["venc", "Vencido"], ["hoy", "Hoy"], ["sem", "Esta semana"], ["mes", "Este mes"], ["prox", "Próximos meses"]];
+function Calendario({ data, dg, byDg, guardar, borrar }) {
+  const hoy = D.isoHoy(), acts = byDg("calendario");
+  const g = Cal.agrupar(Cal.todas(data, dg.id, Cal.sumaDias(hoy, -400), Cal.sumaDias(hoy, 100), hoy), hoy);
+  const marcas = Cal.mapaMarcas(data.calendarioMarcas);
+  const hecha = (o) => { guardar("calendarioMarcas", { id: o.id, e: o.act.e, act: o.act.id, estado: "hecha", fecha: hoy, en: Date.now() }); UI.haptic(10); avisar("Marcada hecha · deja de avisar"); };
+  const rut = (a, clave) => {
+    const id = a.id + "@" + clave, m = marcas[id];
+    if (m) borrar("calendarioMarcas", m, "Vuelve a pendiente");
+    else guardar("calendarioMarcas", { id, e: a.e, act: a.id, estado: "hecha", fecha: hoy, en: Date.now() });
+  };
+  const rutinas = [["diaria", hoy, "Hoy, todos los días"], ["semanal", Cal.lunes(hoy), "Esta semana"]]
+    .map(([f, clave, t]) => [acts.filter((a) => a.frec === f), clave, t]).filter(([xs]) => xs.length);
+  const hay = CAL_GRUPOS.some(([k]) => g[k].length);
+  return (
+    <>
+      <header className="ptop">
+        <button className="back" onClick={() => nav.back("/mas")}>‹ Más</button>
+        <h1>Calendario</h1><p>{dg.nombre}</p>
+      </header>
+      <main className="pad cuerpo">
+        {!acts.length && <p className="vacio-txt">Esta droguería no tiene calendario todavía. Se arma desde la versión web.</p>}
+        {rutinas.map(([xs, clave, t]) => (
+          <section key={t} className="card lista" style={{ marginBottom: 14 }}>
+            <h3 className="sheet-t" style={{ padding: "12px 16px 0" }}>{t}</h3>
+            {xs.map((a) => (
+              <label key={a.id} className="arow" style={{ cursor: "pointer" }}>
+                <input type="checkbox" checked={!!marcas[a.id + "@" + clave]} onChange={() => rut(a, clave)} style={{ width: 20, height: 20, flex: "none" }} />
+                <span className="tx"><b style={marcas[a.id + "@" + clave] ? { textDecoration: "line-through", opacity: 0.6 } : null}>{a.nombre}</b><span className="sub">{[a.registro, a.nota].filter(Boolean).join(" · ")}</span></span>
+              </label>
+            ))}
+          </section>
+        ))}
+        {CAL_GRUPOS.filter(([k]) => g[k].length).map(([k, t]) => (
+          <section key={k} className="card lista" style={{ marginBottom: 14 }}>
+            <h3 className="sheet-t" style={{ padding: "12px 16px 0", color: k === "venc" ? "var(--bad)" : undefined }}>{t}</h3>
+            {g[k].map((o) => (
+              <div key={o.id} className="arow">
+                <span className="tx"><b style={o.estado === "hecha" ? { textDecoration: "line-through", opacity: 0.6 } : null}>{o.act.nombre}</b>
+                  <span className="sub">{D.fLocal(o.fecha)}{o.estado === "reprog" ? " · reprogramada" : ""} · {Cal.frecTexto(o.act)}{o.act.registro ? " · " + o.act.registro : ""}</span></span>
+                {o.estado === "hecha"
+                  ? (o.marca ? <button className="act" onClick={() => borrar("calendarioMarcas", o.marca, "Vuelve a pendiente")}>Deshacer</button> : <span className="tag realizada">Hecha</span>)
+                  : <button className="act" onClick={() => hecha(o)}>Hecha</button>}
+              </div>
+            ))}
+          </section>
+        ))}
+        {acts.length > 0 && !hay && <p className="vacio-txt">Nada pendiente con fecha.</p>}
       </main>
     </>
   );
@@ -1334,6 +1395,7 @@ function HojaAlertas({ dg, setDg, alertas }) {
   const abrir = (it) => {
     if (it.dg.id !== dg.id) setDg(it.dg.id);
     if (it.kind === "doc") nav.replace("/documentos/ficha/" + it.obj.id);
+    else if (it.kind === "cal" || it.kind === "sem") nav.replace("/calendario");
     else nav.back("/");
   };
   return (

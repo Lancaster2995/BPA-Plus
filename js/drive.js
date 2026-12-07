@@ -1371,6 +1371,53 @@
     });
   }
 
+
+  /* Programa anual (REG-028…037) lleno sobre su DOCX: cada fila cuyo primer texto contiene una
+     clave recibe P/X/R en sus 12 últimas celdas (los meses); la celda «2026» toma el año.
+     `filas` = [{ claves: [texto normalizado], meses: ['P','',...] }]. Devuelve { blob, faltan }. */
+  function programaAnual(meta, filas, anio) {
+    return Promise.all([downloadBinary(meta.driveId), loadScript(JSZIP_SRC)]).then(function (res) { return llenarPrograma(res[0], filas, anio); });
+  }
+  function llenarPrograma(buffer, filas, anio) {
+    var W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    var normal = global.BPAPLUS.calendario.normal;
+    function txt(n) { return Array.prototype.map.call(n.getElementsByTagNameNS(W, 't'), function (x) { return x.textContent; }).join(''); }
+    function put(cell, v) {
+      var t = cell.getElementsByTagNameNS(W, 't')[0];
+      if (!t) {
+        var p = cell.getElementsByTagNameNS(W, 'p')[0] || cell.appendChild(cell.ownerDocument.createElementNS(W, 'w:p'));
+        var r = p.appendChild(cell.ownerDocument.createElementNS(W, 'w:r'));
+        var pr = p.getElementsByTagNameNS(W, 'pPr')[0], jc = cell.ownerDocument.createElementNS(W, 'w:jc');
+        if (!pr) { pr = cell.ownerDocument.createElementNS(W, 'w:pPr'); p.insertBefore(pr, p.firstChild); }
+        jc.setAttributeNS(W, 'w:val', 'center'); pr.appendChild(jc);
+        t = r.appendChild(cell.ownerDocument.createElementNS(W, 'w:t'));
+      }
+      t.textContent = v;
+    }
+    return loadScript(JSZIP_SRC).then(function () {
+      return JSZip.loadAsync(buffer).then(function (zip) {
+        return zip.file('word/document.xml').async('string').then(function (src) {
+          var xml = new DOMParser().parseFromString(src, 'application/xml'), usadas = {};
+          Array.prototype.forEach.call(xml.getElementsByTagNameNS(W, 'tr'), function (tr) {
+            var celdas = Array.prototype.filter.call(tr.children, function (c) { return c.localName === 'tc'; });
+            celdas.forEach(function (c) { if (/^\s*20\d\d\s*$/.test(txt(c))) put(c, String(anio)); });
+            if (celdas.length < 13) return;
+            var nombre = normal(txt(celdas[0])), meses = celdas.slice(-12);
+            filas.forEach(function (f, i) {
+              if (!f.claves.some(function (k) { return nombre.indexOf(k) >= 0; })) return;
+              usadas[i] = true;
+              f.meses.forEach(function (v, m) { if (v) put(meses[m], v); });
+            });
+          });
+          zip.file('word/document.xml', new XMLSerializer().serializeToString(xml));
+          return zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }).then(function (blob) {
+            return { blob: blob, faltan: filas.filter(function (_, i) { return !usadas[i]; }).map(function (f) { return f.nombre; }) };
+          });
+        });
+      });
+    });
+  }
+
   /* ZIP de archivos guardados (`entradas` = [{ path, meta }]). La autorización va primero y una
      sola vez: con las descargas en paralelo cada una abriría su propia ventana de Google.
      Un archivo que ya no está en Drive no frena a los demás; se devuelve cuántos faltaron.
@@ -1997,7 +2044,7 @@
     prepareUpload: appFolder, subirArchivo: subirArchivo, storeFile: storeFile, storeMaterial: storeMaterial,
     storeFiles: storeFiles, archivos: archivos, sinArchivo: sinArchivo, renombrarArchivos: renombrarArchivos,
     materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
-    exportarFormato: exportarFormato, camposRequeridos: camposRequeridos,
+    exportarFormato: exportarFormato, camposRequeridos: camposRequeridos, programaAnual: programaAnual, llenarPrograma: llenarPrograma,
     deleteStored: deleteStored, filePanel: filePanel,
     linkPanel: linkPanel, carpetasSentinel: carpetasSentinel
   };
