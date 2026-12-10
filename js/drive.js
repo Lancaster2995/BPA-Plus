@@ -976,11 +976,30 @@
           records: (doc.records || []).concat(meta)
         });
       }
-      return Object.assign({}, doc, {
-        role: role, version: version, file: meta, templateMissing: false,
-        history: doc.file && version > (+doc.version || 1) ? (doc.history || []).concat(doc.file) : (doc.history || [])
-      });
+      return Object.assign(ponerVigente(doc, meta, version), { role: role, templateMissing: false });
     });
+  }
+  /* Todo camino que cambia el archivo vigente pasa por aquí (reemplazo, reescaneo, carpeta de
+     Sentinel). `doc.version` es la de la ficha antes del cambio. Con una versión mayor, el
+     anterior queda en «Versiones anteriores»; con la misma (una corrección), el que subió BPA
+     Plus va a la papelera de Drive para que no quede suelto con el texto viejo. */
+  function ponerVigente(doc, meta, version) {
+    var viejo = doc.file, otro = viejo && viejo.driveId !== meta.driveId;
+    var archivar = otro && version > (+doc.version || 1);
+    if (otro && !archivar) papelera(viejo);
+    return Object.assign({}, doc, {
+      version: version, file: meta,
+      history: archivar ? (doc.history || []).concat(viejo) : (doc.history || [])
+    });
+  }
+  /* Papelera de Drive, no borrado: se recupera durante 30 días. Solo archivos que subió BPA Plus
+     (`uploadedAt`); un archivo vinculado del cliente no se toca. Sin sesión de Google no la pide. */
+  function papelera(meta) {
+    if (!meta.driveId || !meta.uploadedAt || !isConnected()) return Promise.resolve();
+    return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(meta.driveId), {
+      method: 'PATCH', headers: { Authorization: 'Bearer ' + state.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trashed: true })
+    }).catch(function () {});
   }
   /* Un documento puede tener varios archivos: `file` es el principal (el vigente, el que
      versiona) y `anexos` el resto. Todo lo que ya lee `d.file` sigue funcionando igual. */
@@ -1491,7 +1510,7 @@
     var defaultRole = doc.tipo === 'Formato' ? 'plantilla' : 'controlado';
     var m = UI.dialog({
       title: agregar ? (doc.file ? 'Agregar archivos' : 'Cargar archivos') : (doc.file ? 'Reemplazar archivo' : 'Cargar archivo'),
-      body: (agregar ? '' : '<p class="dialog-note">El reemplazo conserva la versión anterior. Si eliges varios archivos, el primero queda como vigente y los demás como anexos. Los formatos llenados se archivan como registros y no sustituyen la plantilla vacía.</p>') +
+      body: (agregar ? '' : '<p class="dialog-note">Con una versión mayor, la anterior queda en «Versiones anteriores»; con la misma versión, el archivo anterior va a la papelera de Drive. Si eliges varios archivos, el primero queda como vigente y los demás como anexos. Los formatos llenados se archivan como registros y no sustituyen la plantilla vacía.</p>') +
         '<div class="field"><label for="df_file">PDF, Word o Excel (máximo 25 MB cada uno)</label><input class="inp" id="df_file" type="file" accept=".pdf,.doc,.docx,.xlsx" multiple required></div>' +
         (agregar ? '' : '<div class="grid-2"><div class="field"><label for="df_role">Uso del archivo</label><select class="inp" id="df_role">' +
           '<option value="controlado"' + (defaultRole === 'controlado' ? ' selected' : '') + '>Documento controlado</option>' +
@@ -2041,7 +2060,7 @@
     SIGLAS_BASE: SIGLAS_BASE, siglasDe: siglasDe, leerCodigo: leerCodigo, significado: significado, opciones: opciones, siglasPanel: siglasPanel,
     standardName: standardName, tipoFromName: tipoFromName, localFiles: localFiles, leerFormato: leerFormato,
     codigoFlexible: codigoFlexible, areaFromName: areaFromName, asignarCodigos: asignarCodigos, tomarDeClaude: tomarDeClaude,
-    prepareUpload: appFolder, subirArchivo: subirArchivo, storeFile: storeFile, storeMaterial: storeMaterial,
+    prepareUpload: appFolder, subirArchivo: subirArchivo, storeFile: storeFile, ponerVigente: ponerVigente, storeMaterial: storeMaterial,
     storeFiles: storeFiles, archivos: archivos, sinArchivo: sinArchivo, renombrarArchivos: renombrarArchivos,
     materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
     exportarFormato: exportarFormato, camposRequeridos: camposRequeridos, programaAnual: programaAnual, llenarPrograma: llenarPrograma,

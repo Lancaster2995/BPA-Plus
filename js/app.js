@@ -219,14 +219,16 @@
         /* Todo lo que el escaneo usó para sí mismo va con guion bajo y no se guarda. */
         Object.keys(clean).forEach(function (k) { if (k.charAt(0) === '_') delete clean[k]; });
         var obj = existing ? Object.assign({}, existing, clean, { id: existing.id }) : Object.assign({ id: D.nextId(), e: store.dg().id, area: 'Almacén', version: 1 }, clean);
+        /* `clean` ya trae la versión del escaneo: el reemplazo compara contra la de la ficha. */
+        var antes = existing ? Object.assign({}, obj, { version: existing.version }) : obj;
         var unchanged = existing && existing.file && clean.modifiedTime && existing.modifiedTime === clean.modifiedTime;
-        if (d.driveFileId) obj.file = {
+        if (d.driveFileId) obj = global.BPAPLUS.drive.ponerVigente(antes, {
           driveId: d.driveFileId, name: d._fileName || d.nombre, originalName: d._fileName || d.nombre,
           size: file && file.size || 0, contentType: file && file.type || '', driveUrl: d.driveUrl
-        };
+        }, obj.version);
         var needsUpload = file && !d.driveFileId && !unchanged;
         if (needsUpload && !canUpload) fallidos++;
-        var ready = needsUpload && canUpload ? global.BPAPLUS.drive.storeFile(store.dg().id, obj, file, clean.role, clean.version) : Promise.resolve(obj);
+        var ready = needsUpload && canUpload ? global.BPAPLUS.drive.storeFile(store.dg().id, antes, file, clean.role, obj.version) : Promise.resolve(obj);
         return ready.catch(function (err) {
           fallidos++; ultimoError = err && err.message || String(err); return obj;
         }).then(function (saved) { return store.save('documentos', saved); })
