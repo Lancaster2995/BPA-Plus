@@ -5,7 +5,7 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
-- **11/12 (en local, sin publicar):** T024 y T051 recorridos y marcados. Arreglos: Escape cierra los menús y devuelve el foco (`ui.js`), la ficha lateral ocupa todo el ancho en el móvil (`styles.css`), voseo → tú en 33 textos (web y Worker; el Worker se despliega aparte con Wrangler). Regresión OK. Al publicar: `CACHE` v103.
+- **11/12 (publicado, `046d552`, `CACHE` v103, web y Worker):** T024 y T051 recorridos y marcados. Arreglos: Escape cierra los menús y devuelve el foco (`ui.js`), la ficha lateral ocupa todo el ancho en el móvil (`styles.css`), voseo → tú en 33 textos (web y Worker; el Worker se despliega aparte con Wrangler). Regresión OK.
 - **11/12 (publicado, `c7e49b2`, `CACHE` v101, web y `movil/`):** todo lo de abajo marcado «en local»
   del 06/12 al 11/12 (fases 4, 6, 7 y 8, T070, T071, `ponerVigente`). Comprobado en producción: el wasm
   viaja en 273 KB con brotli; con la v101 activa, `codigoFromName` y `checklistOficial` (16 secciones)
