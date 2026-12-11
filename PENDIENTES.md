@@ -251,7 +251,16 @@ Panorama pintado (LCP = «Nada vencido ni pendiente…») a **1900 / 2036 / 2348
 medido antes). No se pudo medir con Ctrl+Shift+R: el panel no hace la recarga forzada y Claude in Chrome
 no estaba conectado.
 
-Para cerrar T069 falta:
+**Corregido el 11/12 (desplegado):** la causa no eran los scripts sino `Cache-Control: no-cache` en
+`firebase.json`: con eso la CDN de Firebase no guardaba nada (`X-Cache: MISS` siempre) y cada archivo iba al
+origen (TTFB 350–950 ms). Ahora `public, max-age=0, s-maxage=604800`: la CDN guarda (se vacía sola en cada
+deploy, según la documentación de Firebase Hosting) y el navegador sigue revalidando cada vez. Resultado: TTFB 120–160 ms (`HIT`);
+en frío, sin caché (Playwright, contexto nuevo, 1920 px) DOMContentLoaded **340–370 ms** (antes 1,4–2,0 s);
+con sesión en el navegador de la app, Panorama **1132 / 568 / 540 ms**. No hizo falta juntar los scripts.
+Sin medir exacto: el Panorama en frío **con sesión** (el panel no vacía la caché y Claude in Chrome no
+conectaba); por los números de arriba debería quedar cerca de 1–1,3 s.
+
+Para cerrar T069 falta (si se quiere la cifra exacta):
 - Medir producción en frío ya con el wasm nuevo (al publicar la ronda).
 - Si sigue > 2 s en frío: el wasm ya no es la causa; quedan ~20 scripts sin agrupar y los SDK de Firebase.
 

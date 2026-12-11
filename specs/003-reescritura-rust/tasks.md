@@ -192,7 +192,7 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 ## Phase 9: Polish & Cross-Cutting
 
 - [ ] T068 Paridad completa con el respaldo real: `node rust/grabar-casos.mjs --respaldo ../bpa-plus-test/respaldo-real.json` para todas las funciones y `cargo test` sin diferencias (SC-001)
-- [ ] T069 [P] Medir el peso de `js/rust/bpa_nucleo_bg.wasm` (menos de 400 KB) y el tiempo hasta pintar Panorama en la PC del usuario (menos de 2 s, SC-004) — 11/12: peso OK (273 KB br). Panorama en frío 1,9–2,3 s (no cumple estable; la causa son los ~20 scripts, no el wasm); en caliente 0,6–0,7 s
+- [ ] T069 [P] Medir el peso de `js/rust/bpa_nucleo_bg.wasm` (menos de 400 KB) y el tiempo hasta pintar Panorama en la PC del usuario (menos de 2 s, SC-004) — 11/12: peso OK (273 KB br). CDN de Firebase activada (firebase.json): scripts en frío 0,35 s, Panorama con sesión 0,54–1,13 s; falta solo la cifra exacta en frío con sesión
 - [ ] T070 [P] Prueba sin conexión en web y móvil (quickstart, fila «Sin conexión») — 11/12: móvil demo hecho con clics; web solo arranque y caché (las secciones piden sesión, ver PENDIENTES.md)
 - [x] T071 [P] Modo oscuro: recorrer las siete secciones con el tema oscuro, misma composición
 - [x] T072 Actualizar `README.md`, `ESTADO.md` y `PENDIENTES.md` (núcleo en Rust, cómo compilar, interfaz nueva) y la entrada de BPA Plus en `Desktop/Claude Core/MAPA.md` si cambia dónde vive algún concepto
