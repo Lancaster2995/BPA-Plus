@@ -5,6 +5,11 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **11/12 (publicado, `c7e49b2`, `CACHE` v101, web y `movil/`):** todo lo de abajo marcado «en local»
+  del 06/12 al 11/12 (fases 4, 6, 7 y 8, T070, T071, `ponerVigente`). Comprobado en producción: el wasm
+  viaja en 273 KB con brotli; con la v101 activa, `codigoFromName` y `checklistOficial` (16 secciones)
+  responden desde Rust; el móvil sirve el bundle nuevo. **Falta medir** el tiempo hasta el Panorama en
+  frío con tu sesión (T069): Claude in Chrome no estaba conectado.
 - **11/12 (en local, sin commit):** fases 6, 7 y 8 de `specs/003-reescritura-rust`.
   Fase 6 (códigos y cronograma en Rust) hecha salvo **T058** (escanear la carpeta con clics).
   Fase 7 (actas en Rust, T059–T063) terminada. Fase 8 (móvil con la apariencia del boceto,
