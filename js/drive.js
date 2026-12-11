@@ -65,7 +65,7 @@
           var popupTimer;
           var pedir = function () {
             popupTimer = setTimeout(function () {
-              if (document.hasFocus()) reject(new Error('El navegador bloqueó la ventana de Google. Permití las ventanas emergentes y volvé a intentar.'));
+              if (document.hasFocus()) reject(new Error('El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.'));
             }, 3000);
             client.requestAccessToken({ prompt: '' });
           };
@@ -86,7 +86,7 @@
             error_callback: function (error) {
               clearTimeout(popupTimer);
               reject(new Error(error && error.type === 'popup_failed_to_open'
-                ? 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes y volvé a intentar.'
+                ? 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.'
                 : 'No se completó la autorización de Google.'));
             }
           });
@@ -445,7 +445,7 @@
         /* Nunca lanza: con varios archivos, uno ilegible no debe tumbar a los demás. */
         return conFuente(d, 'local', vacio
           ? '«' + file.name + '» no se pudo leer ' + (sinRed ? 'sin conexión; con internet lo lee Claude.' : '(' + motivo + ').')
-          : sinRed ? 'Sin conexión: se leyó por columnas. Revisá que no falte nada.'
+          : sinRed ? 'Sin conexión: se leyó por columnas. Revisa que no falte nada.'
           : 'Claude no respondió (' + motivo + '); se leyó por columnas.');
       }
       return cronogramaConClaude(leido, file, kindHint)
@@ -1290,7 +1290,7 @@
         });
       });
       if (!best || !best.mapping.some(function (m) { return m.definition.key === 'nombre' && m.matched; })) {
-        throw new Error('No se encontró la columna configurada como Nombre del participante. Revisá la adaptación del formato.');
+        throw new Error('No se encontró la columna configurada como Nombre del participante. Revisa la adaptación del formato.');
       }
       var table = best.table, rows = direct(table, 'tr'), header = best.row, mapping = best.mapping;
       var footer = rows.length, maxCol = Math.max.apply(null, mapping.map(function (m) { return m.col; }));
@@ -1556,7 +1556,7 @@
           '<p class="dialog-note" id="im_via">Comprobando si Claude puede clasificar…</p>' +
           '<div class="field"><label for="im_local">Carpeta o archivos del dispositivo</label><input class="inp" id="im_local" type="file" accept=".pdf,.doc,.docx,.xlsx" webkitdirectory multiple><div class="hint">Lee PDF con texto, Word y Excel. Los Word .doc antiguos se identifican por el nombre. Cada original se guarda automáticamente en tu Drive.</div></div>' +
           '<div class="section-title">O seleccionar desde Google Drive</div>' +
-          '<div class="grid-2"><div class="field"><label for="im_folder">Carpeta «BPA Plus» de Sentinel</label><select class="inp" id="im_folder"><option value="">Elegí el cliente…</option></select><div class="hint">Sentinel la llena con «Preparar para BPA Plus».</div></div>' +
+          '<div class="grid-2"><div class="field"><label for="im_folder">Carpeta «BPA Plus» de Sentinel</label><select class="inp" id="im_folder"><option value="">Elige el cliente…</option></select><div class="hint">Sentinel la llena con «Preparar para BPA Plus».</div></div>' +
           '<div class="field"><label for="im_q">… o buscar por nombre</label><input class="inp" id="im_q" placeholder="POE, Registro…"></div></div>' +
           '<button class="btn btn-ghost btn-sm" id="im_go" type="button">' + UI.icon('search', 14) + ' Buscar</button>' +
           '<div id="im_results" style="margin-top:14px"></div>',
@@ -1567,7 +1567,7 @@
           conClaude.then(function (ok) {
             root.querySelector('#im_via').textContent = ok
               ? 'Clasifica Claude con tu plan (runner de esta PC). Si no responde, clasifican las reglas de la app.'
-              : 'Clasifican las reglas de la app. Para que clasifique Claude con tu plan, abrí el runner en esta PC (runner/iniciar.cmd) y volvé a abrir este panel.';
+              : 'Clasifican las reglas de la app. Para que clasifique Claude con tu plan, abre el runner en esta PC (runner/iniciar.cmd) y vuelve a abrir este panel.';
           });
           function renderResults() {
             var box = root.querySelector('#im_results');
@@ -1592,7 +1592,7 @@
             cargadas = true;
             withAuth(function () {
               carpetasSentinel().then(function (l) {
-                sel.innerHTML = '<option value="">' + (l.length ? 'Elegí el cliente…' : 'Sentinel aún no preparó ninguna carpeta') + '</option>' +
+                sel.innerHTML = '<option value="">' + (l.length ? 'Elige el cliente…' : 'Sentinel aún no preparó ninguna carpeta') + '</option>' +
                   l.map(function (c) { return '<option value="' + UI.esc(c.id) + '">' + UI.esc(c.cliente) + '</option>'; }).join('');
               }).catch(function (e) { cargadas = false; UI.note('Google Drive: ' + (e && e.message || e)); });
             });
@@ -1683,7 +1683,7 @@
             return '<label class="rv-card cat-row"><input type="checkbox" class="cat-ok" data-c="' + i + '" checked> <b>' + UI.esc(c) + '</b> <small>' +
               porCat[c].length + ' documento(s) · ' + UI.esc(porCat[c].slice(0, 3).map(function (d) { return d.nombre || d._fileName || ''; }).join(' · ')) + '</small></label>';
           }).join('') + '</div>' : '') +
-        (grupos.length ? '<p class="dialog-note">Estas siglas no son de las que la app ya conoce. Escribí qué significan y si nombran una categoría de documentos o un área: quedan guardadas para esta droguería. Las que dejes en blanco no se cambian; el documento se guarda con su código tal cual.</p>' : '') +
+        (grupos.length ? '<p class="dialog-note">Estas siglas no son de las que la app ya conoce. Escribe qué significan y si nombran una categoría de documentos o un área: quedan guardadas para esta droguería. Las que dejes en blanco no se cambian; el documento se guarda con su código tal cual.</p>' : '') +
         '<div class="rv-list">' + grupos.map(function (g, i) {
           var sug = sugerirSigla(g);
           return '<div class="rv-card sg-row" data-i="' + i + '">' +
@@ -1736,7 +1736,7 @@
   /* Por qué una ficha necesita ojo humano. Cadena vacía = lista para guardar. */
   function revisionPendiente(d) {
     if (!isStandardCode(d.codigo)) return 'Sin código — escribilo como figura en el documento. Si no tiene, asignale uno que no use otro documento.';
-    if (d._asignado) return 'No se encontró su código: la app le asignó el siguiente libre. Confirmalo o escribí el que figura en el documento.';
+    if (d._asignado) return 'No se encontró su código: la app le asignó el siguiente libre. Confírmalo o escribe el que figura en el documento.';
     if (d._origen === 'texto' && d._nuevas && d._nuevas.length) return 'Código leído dentro del documento, con siglas que no se conocen — confirmá que sea el suyo.';
     if (!String(d.nombre || '').trim()) return 'Sin nombre — escribilo.';
     if (d._duda) return 'Claude pide confirmar: ' + d._duda;
@@ -1865,7 +1865,7 @@
                ejemplo. Los formatos llenados sí llevan el código de su plantilla. */
             if (r.querySelector('.rv-role').value !== 'registro') {
               var otro = existingByCode[normCodigo(code)];
-              if (vistos[code]) return marcar(r, code + ' está dos veces en el lote. Cada documento lleva su propio código; si es el mismo, quitá uno.');
+              if (vistos[code]) return marcar(r, code + ' está dos veces en el lote. Cada documento lleva su propio código; si es el mismo, quita uno.');
               if (otro && otro.id !== r.dataset.existing) return marcar(r, code + ' ya es el código de «' + otro.nombre + '». Cada documento lleva el suyo.');
               vistos[code] = true;
             }
@@ -1931,7 +1931,7 @@
           }
           root.querySelector('#cr_file').onchange = function (event) {
             var files = localFiles(event.target.files, true), box = root.querySelector('#cr_results');
-            if (!files.length) { box.innerHTML = '<div class="row-empty">Seleccioná un archivo.</div>'; return; }
+            if (!files.length) { box.innerHTML = '<div class="row-empty">Selecciona un archivo.</div>'; return; }
             box.innerHTML = '<div class="row-empty">Analizando ' + UI.esc(files.map(function (f) { return f.name; }).join(', ')) + '…</div>';
             /* Varios cronogramas van a una sola revisión; reviewCronograma ya quita repetidos. */
             Promise.all(files.map(function (file) { return analizarCronograma(file, kindHint); })).then(function (all) {
@@ -1988,7 +1988,7 @@
     var m = UI.dialog({
       title: 'Revisar cronograma', wide: true, pagina: true,
       body: '<p class="dialog-note">' + (drafts.via === 'claude' ? 'Leído por Claude. ' : '') + UI.esc(drafts.aviso || '') +
-        ' Revisá temas, áreas y fechas antes de guardar.</p>' +
+        ' Revisa temas, áreas y fechas antes de guardar.</p>' +
         '<div class="section-title">Capacitaciones (' + caps.length + ')</div><div id="cr_caps">' + (caps.map(capRow).join('') || '<div class="row-empty">No detectadas.</div>') + '</div>' +
         '<div class="section-title">Autoinspecciones (' + inspecciones.length + ')</div><div id="cr_insp">' + (inspecciones.map(inspRow).join('') || '<div class="row-empty">No detectadas.</div>') + '</div>',
       footer: '<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" id="cr_save">Guardar cronograma</button>',

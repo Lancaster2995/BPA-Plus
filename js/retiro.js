@@ -303,7 +303,7 @@
     files = Array.prototype.slice.call(files || []);
     if (!files.length) return Promise.resolve(null);
     if (files.some(function (f) { return !TIPOS.test(f.name) || f.size >= 25 * 1024 * 1024; })) {
-      UI.note('Usá PDF, Word, Excel, JPG, PNG o ZIP de menos de 25 MB.');
+      UI.note('Usa PDF, Word, Excel, JPG, PNG o ZIP de menos de 25 MB.');
       return Promise.resolve(null);
     }
     var fallo = null;
@@ -349,9 +349,9 @@
           'sin generar los documentos.</p>' +
         '<div class="field"><label><input type="checkbox" id="x_sim"' + (sim(r) ? ' checked' : '') + '> Es un simulacro</label></div>' +
         '<div class="field" id="wrap_xprod"><label for="x_prod">Producto</label><input class="inp" id="x_prod" value="' + esc(r.producto) +
-          '"><div class="err">Ingresá el producto.</div></div>' +
+          '"><div class="err">Ingresa el producto.</div></div>' +
         '<div class="grid-2"><div class="field" id="wrap_xlote"><label for="x_lote">Lote / serie</label><input class="inp mono" id="x_lote" value="' +
-          esc(r.lote) + '"><div class="err">Ingresá el lote.</div></div>' +
+          esc(r.lote) + '"><div class="err">Ingresa el lote.</div></div>' +
           '<div class="field"><label for="x_fecha">Fecha del retiro</label><input class="inp" id="x_fecha" type="date" value="' + esc(r.cartaFabFecha || '') + '"></div></div>' +
         '<div class="field"><label for="x_files">Archivos del expediente</label><input class="inp" id="x_files" type="file" multiple accept="' + ACCEPT + '">' +
           '<div class="hint">PDF, Word, Excel, JPG, PNG o ZIP de menos de 25 MB; puedes elegir varios.' +
@@ -365,7 +365,7 @@
           var prod = v('#x_prod'), lote = v('#x_lote'), files = root.querySelector('#x_files').files;
           if (!prod) { root.querySelector('#wrap_xprod').classList.add('invalid'); root.querySelector('#x_prod').focus(); return; }
           if (!lote) { root.querySelector('#wrap_xlote').classList.add('invalid'); root.querySelector('#x_lote').focus(); return; }
-          if (!existing && !files.length) { UI.note('Elegí los archivos del expediente.'); return; }
+          if (!existing && !files.length) { UI.note('Elige los archivos del expediente.'); return; }
           var obj = Object.assign({}, (existing && store().find('retiros', r.id)) || r, {
             simulacro: root.querySelector('#x_sim').checked, producto: prod, lote: lote,
             cartaFabFecha: v('#x_fecha') || D.isoHoy()
@@ -572,7 +572,7 @@
     };
     Object.keys(fields).forEach(function (sel) { root.querySelector(sel).value = fields[sel]; });
     root.querySelector('#destList').innerHTML = r.dests.map(destRow).join('');
-    UI.note('Datos de LogisticS cargados; revisá el stock recuperado antes de guardar.');
+    UI.note('Datos de LogisticS cargados; revisa el stock recuperado antes de guardar.');
   }
 
   function elegirLoteLogistics(root, payload) {
@@ -619,7 +619,7 @@
     global.addEventListener('message', receive);
     timer = setInterval(send, 700); send();
     timeout = setTimeout(function () {
-      finish(); UI.note('LogisticS no respondió. Iniciá sesión, desbloquealo y volvé a intentar.');
+      finish(); UI.note('LogisticS no respondió. Inicia sesión, desbloquéalo y vuelve a intentarlo.');
     }, 120000);
   }
 
@@ -634,10 +634,10 @@
         '<div class="section-title">Producto</div>' +
         '<button class="btn btn-ghost btn-sm" type="button" data-logistics>' + icon('download', 14) + 'Traer de LogisticS</button>' +
         '<div class="field" id="wrap_prod"><label for="r_prod">Producto</label><input class="inp" id="r_prod" value="' + esc(r.producto) +
-          '"><div class="err">Ingresá el producto.</div></div>' +
+          '"><div class="err">Ingresa el producto.</div></div>' +
         '<div class="grid-2"><div class="field"><label for="r_cod">Código</label><input class="inp mono" id="r_cod" value="' + esc(r.codigo || '') + '"></div>' +
           '<div class="field" id="wrap_lote"><label for="r_lote">Lote / serie</label><input class="inp mono" id="r_lote" value="' + esc(r.lote) +
-            '"><div class="err">Ingresá el lote.</div></div></div>' +
+            '"><div class="err">Ingresa el lote.</div></div></div>' +
         '<div class="grid-2"><div class="field"><label for="r_pres">Presentación comercial</label><input class="inp" id="r_pres" value="' + esc(r.presentacion || '') + '"></div>' +
           '<div class="field"><label for="r_venc">Fecha de vencimiento</label><input class="inp" id="r_venc" value="' + esc(r.venc || '') + '" placeholder="N/A"></div></div>' +
         '<div class="grid-2"><div class="field"><label for="r_rs">Registro sanitario</label><input class="inp mono" id="r_rs" value="' + esc(r.rs || '') + '"></div>' +
@@ -687,7 +687,7 @@
           if (!lote) { root.querySelector('#wrap_lote').classList.add('invalid'); root.querySelector('#r_lote').focus(); return; }
           var ds = Array.prototype.map.call(list.querySelectorAll('.dest-row'), leerDest)
             .filter(function (d) { return d.nombre; });
-          if (!ds.length) { UI.note('Agregá al menos un destinatario: sin él no hay carta de inmovilización ni orden de retiro.'); return; }
+          if (!ds.length) { UI.note('Agrega al menos un destinatario: sin él no hay carta de inmovilización ni orden de retiro.'); return; }
           var obj = Object.assign({}, existing || {}, {
             id: existing ? existing.id : D.nextId(), e: store().dg().id,
             simulacro: root.querySelector('#r_sim').checked,

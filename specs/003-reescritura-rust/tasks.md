@@ -73,7 +73,7 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 - [X] T021 [US1] Implementar `queHacer` y `scoreCumplimiento` en `rust/src/fechas.rs`
 - [X] T022 [US1] `cargo test` con los casos de T016–T018 en verde; compilar a `js/rust/`
 - [X] T023 [US1] Hacer que `dias`, `edoc`, `ecap`, `normTxt`, `criterioDeDoc`, `numeroEnNombre`, `queHacer`, `scoreCumplimiento` de `js/domain.js` deleguen en `BPAPLUS.nucleo` cuando esté listo (la versión JS queda como respaldo, FR-012)
-- [ ] T024 [US1] Correr `timeout 240 node regression.js` en `../bpa-plus-test/` (imprime `OK`) y recorrer las siete secciones de la web con clics a 1920 px comparando estados con producción
+- [x] T024 [US1] Correr `timeout 240 node regression.js` en `../bpa-plus-test/` (imprime `OK`) y recorrer las siete secciones de la web con clics a 1920 px comparando estados con producción — 11/12: regresión OK; en producción con sesión (OPEN MEDIC) las 8 secciones dan el mismo texto con Rust y con `nucleo.listo=false`, 0 llamadas a Rust en la pasada JS
 
 **Checkpoint**: US1 publicable sola
 
@@ -135,7 +135,7 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 - [X] T048 [P] [US6] Formato propio (`js/formatos.js`) y Revisar cronograma (`js/drive.js`) a página completa con el estilo del boceto, en vez de modal
 - [X] T049 [US6] Estados vacío, carga, error y éxito en cada sección (FR-010), con los textos del boceto donde los hay
 - [X] T050 [US6] Ajustar selectores de `../bpa-plus-test/regression.js` al HTML nuevo sin cambiar lo que comprueba; `timeout 240 node regression.js` imprime `OK`
-- [ ] T051 [US6] Recorrer `contracts/interfaz.md` fila por fila con clics reales a 1920 y 375 px en la web; comparar cada sección con `boceto.html` a media resolución; nada cortado ni desbordado
+- [x] T051 [US6] Recorrer `contracts/interfaz.md` fila por fila con clics reales a 1920 y 375 px en la web; comparar cada sección con `boceto.html` a media resolución; nada cortado ni desbordado — 11/12 (demo local, Playwright): todas las filas presentes a 1920 y 375 px, sin desborde. Arreglado: Escape no cerraba los menús, la ficha a 375 px dejaba 30 px a la izquierda, voseo en 33 textos. «Biblioteca» queda como sección de la ficha, no como filtro (contrato corregido)
 
 **Checkpoint**: la web se ve como el boceto y no perdió funciones
 

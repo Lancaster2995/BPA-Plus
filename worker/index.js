@@ -113,7 +113,7 @@ function b64urlABytes(s) {
 async function verificarToken(request) {
   const header = request.headers.get('Authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (!token) throw new ErrorHttp(401, 'Iniciá sesión en BPA Plus.');
+  if (!token) throw new ErrorHttp(401, 'Inicia sesión en BPA Plus.');
 
   const partes = token.split('.');
   if (partes.length !== 3) throw new ErrorHttp(401, 'La sesión no es válida.');
@@ -127,7 +127,7 @@ async function verificarToken(request) {
   if (cabecera.alg !== 'RS256') throw new ErrorHttp(401, 'La sesión no es válida.');
 
   const jwk = (await clavesGoogle()).find((k) => k.kid === cabecera.kid);
-  if (!jwk) throw new ErrorHttp(401, 'La sesión venció. Volvé a entrar.');
+  if (!jwk) throw new ErrorHttp(401, 'La sesión venció. Vuelve a entrar.');
 
   /* Se rearma el JWK en vez de pasar el de Google tal cual: es lo que hace el worker de
      Organolépticos, que ya corre en producción con este mismo esquema. El de Google trae
@@ -142,7 +142,7 @@ async function verificarToken(request) {
   const ahora = Math.floor(Date.now() / 1000);
   if (cuerpo.aud !== PROJECT_ID) throw new ErrorHttp(401, 'La sesión no es de esta app.');
   if (cuerpo.iss !== 'https://securetoken.google.com/' + PROJECT_ID) throw new ErrorHttp(401, 'La sesión no es de esta app.');
-  if (!(cuerpo.exp > ahora)) throw new ErrorHttp(401, 'La sesión venció. Volvé a entrar.');
+  if (!(cuerpo.exp > ahora)) throw new ErrorHttp(401, 'La sesión venció. Vuelve a entrar.');
   if (!(cuerpo.iat <= ahora + 60)) throw new ErrorHttp(401, 'La sesión no es válida.');
   if (!cuerpo.sub) throw new ErrorHttp(401, 'La sesión no es válida.');
 
@@ -161,7 +161,7 @@ async function consumirCupo(kv, uid) {
   const previo = (await kv.get('uso/' + uid, 'json')) || {};
   const n = previo.dia === hoy ? (previo.n || 0) : 0;
   if (n >= LIMITE_DIARIO) {
-    throw new ErrorHttp(429, 'Llegaste al límite de ' + LIMITE_DIARIO + ' usos de IA por día (evaluaciones y lecturas de cronograma). Volvé mañana.');
+    throw new ErrorHttp(429, 'Llegaste al límite de ' + LIMITE_DIARIO + ' usos de IA por día (evaluaciones y lecturas de cronograma). Vuelve mañana.');
   }
   /* Se cae solo a los dos días: el contador del día siguiente arranca de cero igual. */
   await kv.put('uso/' + uid, JSON.stringify({ dia: hoy, n: n + 1 }), { expirationTtl: 172800 });
@@ -194,7 +194,7 @@ async function pedirAClaude(env, { sistema, esquema, contenido, que, conPdf }) {
   if (!res.ok) {
     console.error('Anthropic ' + res.status + ': ' + (await res.text()).slice(0, 500));
     if (res.status === 429) throw new ErrorHttp(429, 'La API está saturada. Probá en un minuto.');
-    if (res.status === 401) throw new ErrorHttp(500, 'La clave de API no es válida. Revisá el secreto ANTHROPIC_API_KEY.');
+    if (res.status === 401) throw new ErrorHttp(500, 'La clave de API no es válida. Revisa el secreto ANTHROPIC_API_KEY.');
     if (res.status === 400 && conPdf) throw new ErrorHttp(400, 'La API no pudo leer el archivo (¿protegido con contraseña?).');
     throw new ErrorHttp(502, 'No se pudo generar ' + que + ' (Anthropic respondió ' + res.status + ').');
   }

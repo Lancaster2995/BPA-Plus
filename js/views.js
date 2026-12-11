@@ -146,7 +146,7 @@
       body:
         '<div class="grid-2"><div class="field" id="wrap_codigo"><label for="f_cod">Código</label><input class="inp mono" id="f_cod" value="' + esc(d.codigo) + '" placeholder="Siglas y número"><div class="err">Siglas y número, como figura en el documento.</div></div>' +
         '<div class="field"><label for="f_ver">Versión</label><input class="inp mono" id="f_ver" type="number" min="1" value="' + esc(d.version) + '"></div></div>' +
-        '<div class="field" id="wrap_nombre"><label for="f_nom">Nombre del documento</label><input class="inp" id="f_nom" value="' + esc(d.nombre) + '" placeholder="Recepción de productos"><div class="err">Ingresá un nombre.</div></div>' +
+        '<div class="field" id="wrap_nombre"><label for="f_nom">Nombre del documento</label><input class="inp" id="f_nom" value="' + esc(d.nombre) + '" placeholder="Recepción de productos"><div class="err">Ingresa un nombre.</div></div>' +
         '<div class="grid-2"><div class="field"><label for="f_area">Área</label><select class="inp" id="f_area">' + opts(global.BPAPLUS.drive.opciones(AREAS, 'area', d.area), d.area) + '</select></div>' +
         '<div class="field"><label for="f_tipo">Tipo</label><select class="inp" id="f_tipo">' + opts(global.BPAPLUS.drive.opciones(TIPOS, 'tipo', d.tipo), d.tipo) + '</select></div></div>' +
         '<div class="field"><label for="f_rev">Fecha de próxima revisión / vencimiento</label><input class="inp" id="f_rev" type="date" value="' + esc(d.rev) + '">' +
@@ -563,7 +563,7 @@
     var m = UI.dialog({
       title: existing ? 'Editar capacitación' : 'Nueva capacitación', wide: true,
       body:
-        '<div class="field" id="wrap_tema"><label for="c_tema">Tema</label><input class="inp" id="c_tema" value="' + esc(c.tema) + '" placeholder="Inducción en BPA"><div class="err">Ingresá un tema.</div></div>' +
+        '<div class="field" id="wrap_tema"><label for="c_tema">Tema</label><input class="inp" id="c_tema" value="' + esc(c.tema) + '" placeholder="Inducción en BPA"><div class="err">Ingresa un tema.</div></div>' +
         '<div class="grid-2"><div class="field"><label for="c_area">Área</label><select class="inp" id="c_area">' + opts(AREAS, c.area) + '</select></div>' +
         '<div class="field"><label for="c_frec">Frecuencia</label><select class="inp" id="c_frec">' + opts(FRECS, c.frec) + '</select></div></div>' +
         '<div class="field"><label for="c_fecha">Fecha programada</label><input class="inp" id="c_fecha" type="date" value="' + esc(c.fecha) + '"></div>' +
@@ -602,7 +602,7 @@
         root.querySelector('#c_add').onclick = function () { var div = document.createElement('div'); div.innerHTML = attRow({ nombre: '', cargo: '' }); list.appendChild(div.firstChild); };
         list.addEventListener('click', function (e) { var b = e.target.closest('[data-delatt]'); if (b) b.closest('.mini-row').remove(); });
         root.querySelector('#c_save').onclick = function () {
-          if (!requiredReady) { UI.note('Esperá un momento: todavía se está analizando el formato de asistencia.'); return; }
+          if (!requiredReady) { UI.note('Espera un momento: todavía se está analizando el formato de asistencia.'); return; }
           var tema = root.querySelector('#c_tema').value.trim();
           if (!tema) { root.querySelector('#wrap_tema').classList.add('invalid'); root.querySelector('#c_tema').focus(); return; }
           var att = Array.prototype.map.call(list.querySelectorAll('.mini-row'), function (r) {
@@ -654,7 +654,7 @@
           return '<div class="file-item-row"><button class="file-item" data-mat="' + i + '">' + icon('doc', 16) +
             '<span><b>' + esc(f.name || 'archivo') + '</b><small>Vista previa</small></span></button>' +
             '<button class="icon-btn" data-mat-dl="' + i + '" title="Descargar" aria-label="Descargar ' + esc(f.name || 'archivo') + '">' + icon('download', 16) + '</button></div>';
-        }).join('') + '</div>' : '<div class="row-empty">Sin material cargado. Subí la diapositiva o el documento que se usó en la capacitación.</div>') +
+        }).join('') + '</div>' : '<div class="row-empty">Sin material cargado. Sube la diapositiva o el documento que se usó en la capacitación.</div>') +
         '<div class="row-foot"><button class="btn btn-primary btn-sm" data-mat-up>' + icon('upload', 14) + (mats.length ? 'Agregar material' : 'Subir material') + '</button>' +
         '<button class="btn btn-ghost btn-sm" data-diapo>' + icon('cap', 14) + 'Crear diapositiva</button>' +
         '<input type="file" data-mat-file accept=".pdf,.pptx,.ppt,.docx,.xlsx" multiple hidden></div>' +
@@ -1059,7 +1059,7 @@
           '<div class="field"><label for="a_poe">Lista de procedimientos operativos estándar verificados</label><input class="inp" id="a_poe" value="' + esc(a.poeVerificados) + '"></div>' +
           '<div class="field"><label for="a_prev">Resultados de inspecciones anteriores</label><textarea class="inp" id="a_prev" placeholder="Plan de acciones realizadas y su eficacia…">' + esc(a.resultadosPrevios || '') + '</textarea></div>' +
         '</details>' +
-        '<p class="dialog-note" style="margin-top:14px">Después de esto vas a completar el checklist de a una sección por vez — 15 en total, ' + total + ' ítems. Podés cerrar en cualquier momento: queda guardado tal cual lo dejaste.</p>';
+        '<p class="dialog-note" style="margin-top:14px">Después de esto vas a completar el checklist sección por sección — ' + a.checklist.length + ' en total, ' + total + ' ítems. Puedes cerrar en cualquier momento: queda guardado tal cual lo dejaste.</p>';
     }
     function collectHeader(root) {
       a.numActa = root.querySelector('#a_num').value.trim();
@@ -1212,7 +1212,7 @@
     var m = UI.dialog({
       title: existing ? 'Editar droguería' : 'Nueva droguería',
       body:
-        '<div class="field" id="wrap_en"><label for="e_nom">Razón social</label><input class="inp" id="e_nom" value="' + esc(e.nombre) + '"><div class="err">Ingresá la razón social.</div></div>' +
+        '<div class="field" id="wrap_en"><label for="e_nom">Razón social</label><input class="inp" id="e_nom" value="' + esc(e.nombre) + '"><div class="err">Ingresa la razón social.</div></div>' +
         '<div class="grid-2"><div class="field"><label for="e_ruc">RUC</label><input class="inp mono" id="e_ruc" value="' + esc(e.ruc) + '" maxlength="11"></div>' +
         '<div class="field"><label for="e_dt">Director técnico</label><input class="inp" id="e_dt" value="' + esc(e.dt || '') + '"></div></div>' +
         '<div class="grid-2"><div class="field"><label for="e_dtc">Cargo del D.T. (sello)</label><input class="inp" id="e_dtc" value="' + esc(e.dtCargo || '') + '" placeholder="D.T QUIMICO FARMACEUTICO"></div>' +

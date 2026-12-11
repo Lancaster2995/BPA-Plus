@@ -526,6 +526,7 @@ textarea.inp { height: 72px; min-height: 72px; padding: 8px 12px; resize: vertic
 
 .panel { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; border-left: 1px solid var(--border); max-width: 92vw; background: var(--surface); z-index: 41; display: flex; flex-direction: column; box-shadow: var(--shadow-2); transform: translateX(100%); transition: transform .18s cubic-bezier(.2,.7,.3,1); }
 .panel.show { transform: translateX(0); }
+@media (max-width: 760px) { .panel { width: 100%; max-width: none; border-left: 0; } }
 @media (min-width: 761px) {
   .panel { top: 24px; right: 24px; bottom: 24px; width: 400px; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 12px 32px #1822301f; transform: translateX(calc(100% + 32px)); }
   .panel.show { transform: none; }

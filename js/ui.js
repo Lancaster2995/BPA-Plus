@@ -209,13 +209,22 @@
       sh.style.top = Math.max(8, below ? r.bottom + 6 : r.top - 6 - h) + 'px';
       sh.style.left = Math.max(8, r.left + w > global.innerWidth - 8 ? r.right - w : r.left) + 'px';
     }
-    function close() { bd.classList.remove('show'); sh.classList.remove('show'); setTimeout(function () { bd.remove(); sh.remove(); }, 180); }
+    var api = { close: close };
+    function close() {
+      openStack = openStack.filter(function (x) { return x !== api; });
+      bd.classList.remove('show'); sh.classList.remove('show'); setTimeout(function () { bd.remove(); sh.remove(); }, 180);
+      if (anchor && anchor.focus) anchor.focus();
+    }
+    openStack.push(api);
     bd.addEventListener('click', close);
     sh.addEventListener('click', function (e) {
       var b = e.target.closest('[data-i]'); if (!b) return;
       close(); var o = options[+b.dataset.i]; if (o.onClick) o.onClick();
     });
-    requestAnimationFrame(function () { bd.classList.add('show'); sh.classList.add('show'); });
+    requestAnimationFrame(function () {
+      bd.classList.add('show'); sh.classList.add('show');
+      var first = sh.querySelector('[data-i]'); if (first) first.focus();
+    });
   }
 
   /* ------------------------------ Confirmación ------------------------------ */

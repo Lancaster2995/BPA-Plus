@@ -45,7 +45,7 @@ Abreviaturas: **Lateral** = barra lateral (en 375 px: barra superior, barra infe
 | Lista agrupada por criterio, buscar, filtrar por estado | Tabla con buscador y filtro (boceto); el grupo por criterio va como fila de título dentro de la tabla | En boceto + se adapta |
 | Nuevo documento | Cab. (boceto) | En boceto |
 | Escanear carpeta BPA (y clasificar con Claude) | Cab. y propuesta en panel (boceto) | En boceto |
-| Biblioteca documental (plantillas / registros) | Filtro «Documentos · Biblioteca» junto al de estado | Se adapta |
+| Biblioteca documental (plantillas / registros) | Sección «Biblioteca documental» dentro de la ficha de cada documento (no es filtro) | Se adapta |
 | Ficha: datos, abrir en Drive, editar, eliminar | Ficha (boceto) | En boceto |
 | Anexos, versiones anteriores (descargar, eliminar) | Ficha, secciones «Anexos» y «Versiones anteriores» | Se adapta |
 

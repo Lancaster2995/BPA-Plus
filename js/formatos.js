@@ -319,7 +319,7 @@
 
     function bodyHtml() {
       var list = (dg.formatos || []).filter(function (x) { return x.modulo === modulo; });
-      return '<p class="dialog-note">Cargá el formato en blanco que usa ' + esc(opts.nombre || dg.nombre) + ' (XLSX, DOCX o PDF). ' +
+      return '<p class="dialog-note">Carga el formato en blanco que usa ' + esc(opts.nombre || dg.nombre) + ' (XLSX, DOCX o PDF). ' +
         'BPA Plus lee su título, sus campos y sus columnas; desde entonces las actas de ' + esc(MODULOS[modulo].toLowerCase()) +
         ' se imprimen con ese formato ya llenado.</p>' +
         (list.length ? list.map(function (x, i) {
