@@ -345,7 +345,7 @@
     var m = UI.dialog({
       title: existing ? 'Editar expediente cargado' : 'Cargar expediente de retiro',
       body:
-        '<p class="dialog-note">Para un expediente que ya tenés armado: se guardan los archivos tal cual, ' +
+        '<p class="dialog-note">Para un expediente que ya tienes armado: se guardan los archivos tal cual, ' +
           'sin generar los documentos.</p>' +
         '<div class="field"><label><input type="checkbox" id="x_sim"' + (sim(r) ? ' checked' : '') + '> Es un simulacro</label></div>' +
         '<div class="field" id="wrap_xprod"><label for="x_prod">Producto</label><input class="inp" id="x_prod" value="' + esc(r.producto) +
@@ -354,7 +354,7 @@
           esc(r.lote) + '"><div class="err">Ingresá el lote.</div></div>' +
           '<div class="field"><label for="x_fecha">Fecha del retiro</label><input class="inp" id="x_fecha" type="date" value="' + esc(r.cartaFabFecha || '') + '"></div></div>' +
         '<div class="field"><label for="x_files">Archivos del expediente</label><input class="inp" id="x_files" type="file" multiple accept="' + ACCEPT + '">' +
-          '<div class="hint">PDF, Word, Excel, JPG, PNG o ZIP de menos de 25 MB; podés elegir varios.' +
+          '<div class="hint">PDF, Word, Excel, JPG, PNG o ZIP de menos de 25 MB; puedes elegir varios.' +
           (existing ? ' Se agregan a los que ya tiene.' : '') + '</div></div>',
       footer: '<button class="btn btn-ghost" data-close>Cancelar</button>' +
         '<button class="btn btn-primary" id="x_save">' + (existing ? 'Guardar' : 'Cargar') + '</button>',
@@ -441,7 +441,7 @@
         detalle('Recuperado', recuperado(r) + ' de ' + distribuida(r) + ' unidad(es) distribuida(s)')) +
         (r.manual ? '' : '<div class="section-title">Expediente (' + docs.length + ' documentos' +
           (arch.length ? ' · ' + arch.length + ' archivo(s) cargado(s)' : '') + ')</div>' +
-        '<p class="dialog-note">Imprimí cada hoja y, con ' + icon('upload', 13) + ', cargá su versión firmada o escaneada.</p>' +
+        '<p class="dialog-note">Imprime cada hoja y carga su versión firmada o escaneada con el botón de subir de su fila.</p>' +
         '<div class="file-list">' +
         docs.map(function (d, i) {
           return '<div class="file-item-row"><button class="file-item" data-doc="' + i + '">' + icon('print', 15) +

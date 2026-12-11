@@ -466,13 +466,14 @@ textarea.inp { height: 72px; min-height: 72px; padding: 8px 12px; resize: vertic
 .secs button:hover { background: var(--surface-2); }
 .secs button[aria-current="true"] { background: var(--beacon-soft); color: var(--ink); font-weight: 500; }
 .secs .n { width: 22px; flex: none; color: var(--ink-3); font-size: 12px; }
-.secs .nom { flex: 1; min-width: 0; }
+.secs .nom { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .secs .p { margin-left: auto; font-size: 12px; flex: none; }
 @media (max-width: 760px) {
   .acta-pag { grid-template-columns: minmax(0, 1fr); }
   .secs-box { position: static; max-height: none; overflow-x: auto; }
   .secs { display: flex; gap: 4px; }
   .secs button { white-space: nowrap; }
+  .secs wbr { display: none; }
   .secs .p { display: none; }
 }
 .section-step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); }

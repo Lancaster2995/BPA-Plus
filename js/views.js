@@ -1029,10 +1029,10 @@
 
     function computeHallazgos() { D.aplicarHallazgos(a); }
 
-    /* ---- lista de secciones a la izquierda (boceto): datos, las 15 secciones y el resumen ---- */
+    /* ---- lista de secciones a la izquierda (boceto): datos, las 16 secciones y el resumen ---- */
     function wizardProgressHtml() {
       function b(step, n, t, p) {
-        return '<li><button type="button" data-goto-step="' + step + '"' + (a.paso === step ? ' aria-current="true"' : '') + '><span class="n">' + n + '</span><span class="nom">' + esc(t) + '</span><span class="p">' + p + '</span></button></li>';
+        return '<li><button type="button" data-goto-step="' + step + '"' + (a.paso === step ? ' aria-current="true"' : '') + '><span class="n">' + n + '</span><span class="nom">' + esc(t).replace(/\//g, "/<wbr>") + '</span><span class="p">' + p + '</span></button></li>';
       }
       return '<nav class="box secs-box" aria-label="Secciones del acta"><ul class="secs">' +
         b(STEP_HEADER, '·', 'Datos generales', '') +

@@ -204,7 +204,7 @@ Firebase, sin errores.
 - Formato de producción: `rust/ra/fase7/formato-produccion-2026-12-09.json`, generado en Node con el domain.js de bpa-db.web.app (sin cuenta, no con clics en la web en vivo).
 - T063 con Playwright en `?demo` (local, sin nube): formato descargado de la web → llenado en autoinspecciones/ → descargado → cargado en la web → acta abierta, a 1920 px; y lo mismo a 375 px con el formato de producción. Todas las llamadas del acta las respondió Rust; sin avisos en consola.
 - Al publicar: subir CACHE de sw.js (domain.js, autoinspecciones/index.html y el wasm cambiaron).
-- Visto de paso (no es de esta fase): a 1920 px la lista de secciones del acta en la web tiene scroll horizontal (la sección 7 se corta).
+- ~~A 1920 px la lista de secciones del acta tenía scroll horizontal~~ — corregido el 11/12 en local (`<wbr>` tras cada «/» en `views.js`, `overflow-wrap` en `styles.css`; a 375 px las fichas siguen en una línea).
 - Un archivo de acta inválido deja en consola «Núcleo Rust: No es un formato… — se usa el JS» (el aviso sale una sola vez por sesión y después calla otros errores de Rust).
 
 ## Fase 8 · móvil con la apariencia del boceto (2026-12-10/11, sin commitear)
@@ -220,7 +220,7 @@ Hecho y probado con toques a 375 px en el modo demo (`movil-app`):
 Falta:
 - No probado: inicio de sesión real y avisos push (necesitan la cuenta; el demo no los tiene).
 - El demo local quedó con datos de prueba (segunda droguería, calendario, un documento de inspección, un acta 009-2026) en el IndexedDB de localhost:5174 y, copiados, en el de localhost:8080. No toca la cuenta real.
-- Visto en la web (no es de esta fase): la ficha del retiro dice «Imprimí cada hoja y, con , cargá…»: voseo y un ícono que no se ve.
+- ~~Ficha del retiro con voseo e ícono invisible~~ — corregido el 11/12 en local, junto con otros tres textos con voseo (`retiro.js`, `drive.js`).
 
 ## T069 · peso del wasm y tiempo hasta Panorama (11/12, sin marcar)
 Peso de `js/rust/bpa_nucleo.wasm` (núcleo con las fases 3–7):

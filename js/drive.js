@@ -1838,7 +1838,7 @@
           : '') +
         (listos.length
           ? '<details class="rv-group"' + (pendientes.length ? '' : ' open') + '>' +
-              '<summary class="rv-group-sum">Listos para guardar <span class="section-count">' + listos.length + '</span> — abrir solo si querés corregir algo</summary>' +
+              '<summary class="rv-group-sum">Listos para guardar <span class="section-count">' + listos.length + '</span> — ábrelo solo si quieres corregir algo</summary>' +
               '<div class="rv-list">' + listos.join('') + '</div>' +
             '</details>'
           : ''),
