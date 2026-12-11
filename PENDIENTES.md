@@ -242,6 +242,15 @@ Tiempo hasta pintar Panorama (Chrome, ventana 1920 px, sesión iniciada en OPEN 
 da wasm 81 856 B por la red de 237 687 B (brotli). El wasm nuevo viaja en ~273 KB → **cumple los 400 KB**.
 Además, el wasm ahora se pide en el evento `load` (`index.html`): ya no compite con los scripts en frío.
 
+**Medido el 11/12 en producción (v101), con sesión en OPEN MEDIC, vista de 1920 px, en el navegador de
+la app** (ahí el SW no se registra, así que cada recarga baja todo: 417 KB, wasm 273 KB con br):
+Panorama pintado (LCP = «Nada vencido ni pendiente…») a **1900 / 2036 / 2348 ms**; DOMContentLoaded
+1377 / 1657 / 1995 ms. Igual que antes de publicar (1924–2392 ms): el wasm ya no influye (se pide en
+`load`, después del DOMContentLoaded). **En frío no cumple < 2 s de forma estable**; lo que pesa son los
+~20 scripts que se bajan uno por uno antes del DOMContentLoaded. En caliente, con el SW, cumple (632–748 ms,
+medido antes). No se pudo medir con Ctrl+Shift+R: el panel no hace la recarga forzada y Claude in Chrome
+no estaba conectado.
+
 Para cerrar T069 falta:
 - Medir producción en frío ya con el wasm nuevo (al publicar la ronda).
 - Si sigue > 2 s en frío: el wasm ya no es la causa; quedan ~20 scripts sin agrupar y los SDK de Firebase.
