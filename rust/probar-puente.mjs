@@ -1,5 +1,5 @@
 // Prueba el camino completo que usa la app: js/domain.js → js/nucleo.js → js/rust/bpa_nucleo.wasm,
-// con los casos de rust/casos (salidas del JS original). Imprime OK o las diferencias.
+// con los casos de rust/casos (salidas del JS original, ya retirado). Imprime OK o las diferencias.
 //   node rust/probar-puente.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,9 +106,9 @@ if (fs.existsSync(F6)) {
   }
 }
 
-// La guardia: una fecha como objeto no viaja a Rust y la respuesta sigue siendo la del JS.
+// La guardia: una fecha como objeto no viaja a Rust; ya no hay JS detrás, así que es un Error con motivo.
 const conDate = enVm({ rev: '2020-01-01' }); conDate.rev = new ctx.Date(2020, 0, 1);
-if (D.edoc(conDate) !== 'vigente') fallas.push('edoc con Date: ' + D.edoc(conDate));
+try { D.edoc(conDate); fallas.push('edoc con Date: no lanzó'); } catch (e) { if (!/no se puede pasar/.test(e.message)) fallas.push('edoc con Date: ' + e.message); }
 
 for (const fn of fs.readdirSync(casosDir).map((a) => path.basename(a, '.json')).concat([...new Set(drive)])) if (!deRust[fn]) fallas.push(fn + ': nunca respondió Rust');
 console.log(`núcleo ${N.version}: ${total} casos por el puente`);

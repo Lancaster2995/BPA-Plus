@@ -287,87 +287,6 @@
   }
   function binary(file) { return file.localFile ? file.localFile.arrayBuffer() : downloadBinary(file.id); }
 
-  var MESES_IDX = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, set: 9, sep: 9, oct: 10, nov: 11, dic: 12 };
-  function parseFechaTextoJs(s) {
-    if (!s) return null;
-    s = String(s).trim();
-    var m = s.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
-    if (m) return m[1] + '-' + String(+m[2]).padStart(2, '0') + '-' + String(+m[3]).padStart(2, '0');
-    m = s.match(/(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);
-    if (m) {
-      var d = +m[1], mo = +m[2], y = +m[3]; if (y < 100) y += 2000;
-      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    }
-    m = s.toLowerCase().match(/(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})/);
-    if (m && MESES_IDX[m[2].slice(0, 3)]) return m[3] + '-' + String(MESES_IDX[m[2].slice(0, 3)]).padStart(2, '0') + '-' + String(+m[1]).padStart(2, '0');
-    m = D.normTxt(s).match(/(\d{1,2})\s+(ene|feb|mar|abr|may|jun|jul|ago|set|sep|oct|nov|dic)[a-z]*\s+(20\d{2})/);
-    if (m) return m[3] + '-' + String(MESES_IDX[m[2]]).padStart(2, '0') + '-' + String(+m[1]).padStart(2, '0');
-    return null;
-  }
-
-  /* kindHint: qué es el cronograma cuando ni el nombre ni el contenido lo dicen.
-     Lo manda la vista desde la que se importa (Autoinspecciones → 'inspecciones'). */
-  function analizarFilasCronogramaJs(rows, file, kindHint) {
-    var allText = rows.slice(0, 20).map(function (row) { return (row || []).join(' '); }).join(' ');
-    var year = +(String(file.name || '').match(/\b(20\d{2})\b/) || allText.match(/\b(20\d{2})\b/) || [])[1] || new Date().getFullYear();
-    var headers = [], months = {}, kind = /auto\s*inspe/i.test(file.name || '') ? 'inspecciones' : (kindHint || 'capacitaciones');
-    var result = { capacitaciones: [], inspecciones: [] };
-    var source = { driveFileId: file.id, driveUrl: file.webViewLink || ('https://drive.google.com/file/d/' + file.id + '/view') };
-
-    function cell(row, re) {
-      for (var i = 0; i < headers.length; i++) if (re.test(D.normTxt(headers[i] || ''))) return row[i];
-      return '';
-    }
-    /* Todas las fechas de la fila: una explícita, o una por cada mes marcado (X, ✓ o el día). */
-    function datesFor(row) {
-      var explicit = parseFechaTexto(cell(row, /\bfecha\b/));
-      if (explicit) return [explicit];
-      var out = [];
-      for (var i = 0; i < row.length; i++) {
-        var parsed = parseFechaTexto(row[i]);
-        if (parsed) return [parsed];
-        if (!months[i] || row[i] == null || String(row[i]).trim() === '') continue;
-        var day = /^\d{1,2}$/.test(String(row[i]).trim()) ? +row[i] : 1;
-        if (day < 1 || day > 31) day = 1;
-        out.push(year + '-' + String(months[i]).padStart(2, '0') + '-' + String(day).padStart(2, '0'));
-      }
-      return out;
-    }
-    rows.forEach(function (row) {
-      row = row || [];
-      var line = D.normTxt(row.join(' '));
-      if (/auto\s*inspeccion/.test(line)) kind = 'inspecciones';
-      else if (/cronograma.*capacit|capacitacion/.test(line) && !/auto\s*inspeccion/.test(line)) kind = 'capacitaciones';
-      var mesesFila = 0;
-      row.forEach(function (value, i) {
-        var n = D.normTxt(value || '');
-        if (MESES_IDX[n.slice(0, 3)] && n.length <= 10) { months[i] = MESES_IDX[n.slice(0, 3)]; mesesFila++; }
-      });
-      /* Encabezado: nombra columnas y no trae fechas. Una fila de datos que dice «personal»
-         o «capacitación» en el tema ya no pisa los encabezados. */
-      var fechas = headers.length && !mesesFila ? datesFor(row) : [];
-      var isHeader = mesesFila >= 3 || (!fechas.length && /\b(tema|curso|area|frecuencia|periodicidad|fecha|actividad|capacitacion|responsable|dirigido|personal|sector|proceso)\b/.test(line));
-      if (isHeader) {
-        row.forEach(function (value, i) { if (String(value || '').trim()) headers[i] = value; });
-        return;
-      }
-      if (!headers.length || !fechas.length) return;
-      fechas.forEach(function (fecha) {
-        if (kind === 'inspecciones') {
-          var area = String(cell(row, /\b(area|sector|proceso|unidad|zona)\b/) || '').trim();
-          if (!area) area = String(row.filter(function (v) { return String(v || '').trim().length > 2; })[0] || '').trim();
-          if (area) result.inspecciones.push(Object.assign({ area: area, prog: fecha }, source));
-        } else {
-          var tema = String(cell(row, /\b(tema|curso|actividad|capacitacion|nombre)\b/) || '').trim();
-          var capArea = String(cell(row, /\b(area|dirigido|personal|publico|unidad)\b/) || 'Almacén').trim();
-          var frec = String(cell(row, /\b(frecuencia|periodicidad)\b/) || 'Anual').trim();
-          if (tema) result.capacitaciones.push(Object.assign({ tema: tema, area: capArea || 'Almacén', frec: frec || 'Anual', fecha: fecha }, source));
-        }
-      });
-    });
-    return result;
-  }
-
   /* El cronograma llega en cualquier forma: Excel/ODS/CSV, Word, PDF, texto, una foto o una
      hoja de Google. Con conexión lo lee Claude (worker /leerCronograma), que entiende tablas
      por mes, listas y escaneos; sin conexión, o si falla, queda el lector local por columnas.
@@ -454,84 +373,10 @@
     }, function (e) { return conFuente({}, 'local', '«' + file.name + '»: ' + (e && e.message || e)); });
   }
 
-  /* Sinónimos de cada tipo. El orden importa: «Formato de registro» es un Registro. */
-  var TIPO_SINONIMOS = [
-    ['POE', /\b(poe|pnt|pno|sop|procedimientos?)\b/],
-    ['Registro', /\bregistros?\b/],
-    ['Formato', /\b(formatos?|for|fmt|planillas?|fichas?|formularios?)\b/],
-    ['Instructivo', /\b(instructivos?|ins|instruccion(es)?|guias?)\b/],
-    ['Manual', /\bmanual(es)?\b/],
-    ['Política', /\bpoliticas?\b/],
-    ['Programa', /\bprogramas?\b/],
-    ['Plan', /\bplan(es)?\b/],
-    ['Protocolo', /\bprotocolos?\b/]
-  ];
   /* «Manuales» → «Manual», «POEs» → «POE»: el tipo es el criterio en singular. */
   function singular(c) { return /[lnrd]es$/i.test(c) ? c.slice(0, -2) : /s$/i.test(c) ? c.slice(0, -1) : c; }
   function palabra(n, w) { w = D.normTxt(w).replace(/[^a-z0-9]+/g, ' ').trim(); return !!w && (' ' + n + ' ').indexOf(' ' + w + ' ') >= 0; }
-  /* Primero los sinónimos de la app; después lo que solo nombra la droguería (un criterio
-     «Kardex», la sigla PG = «Programa»). */
-  function tipoFromNameJs(name, siglas, criterios) {
-    var n = D.normTxt(name).replace(/[^a-z0-9]+/g, ' ');
-    for (var i = 0; i < TIPO_SINONIMOS.length; i++) if (TIPO_SINONIMOS[i][1].test(n)) return TIPO_SINONIMOS[i][0];
-    return (criterios || []).filter(function (c) { return palabra(n, c) || palabra(n, singular(c)); }).map(singular)[0] ||
-      Object.keys(siglas || {}).map(function (sg) { return siglas[sg].k === 'tipo' && palabra(n, siglas[sg].s) ? siglas[sg].s : ''; }).filter(Boolean)[0] ||
-      'Otro';
-  }
-  /* Área nombrada en el nombre o la carpeta, por su sigla o su significado («alm», «Calidad»). */
-  function areaFromNameJs(name, siglas) {
-    var n = D.normTxt(name).replace(/[^a-z0-9]+/g, ' ');
-    return Object.keys(siglas).map(function (sg) {
-      return siglas[sg].k === 'area' && (palabra(n, sg) || palabra(n, siglas[sg].s)) ? siglas[sg].s : '';
-    }).filter(Boolean)[0] || '';
-  }
   /* Bordes sin \b: el _ es carácter de palabra y standardName pega el código con _ al resto. */
-  /* «POE ALM N°001»: el N° entre la sigla y el número es parte del código, no lo corta. */
-  var CODIGO_CONOCIDO = /(?<![A-Za-z0-9])(POE|REGISTRO|FORMATO|FOR|MANUAL|INSTRUCTIVO|INS)(?:[\s._-]+([A-Z]{2,8}))?[\s._-]+(?:N\s*[°º.]?\s*)?0*(\d{1,4})(?![A-Za-z0-9])/i;
-  /* Cualquier otra sigla, en mayúsculas y unida con - o _: «Manual de usuario 2019»,
-     «COVID-19» o «DS-014-2011» no pasan por códigos. Una sola letra vale si le sigue otra
-     sigla, como en isStandardCode: «F-ALM-002» es F-ALM-002, no ALM-002. */
-  var CODIGO_LIBRE = /(?<![A-Za-z0-9])((?:[A-Z]{2,12}|[A-Z](?=[-_][A-Z]{2}))((?:[-_][A-Z]{2,12}){0,3}))[-_](\d{1,4})(?![A-Za-z0-9]|-\d)/g;
-  function codigoFromNameJs(name) {
-    var s = String(name || ''), k = s.match(CODIGO_CONOCIDO);
-    var libre = Array.from(s.matchAll(CODIGO_LIBRE)).filter(function (m) {
-      return m[2] || /^0\d{2,3}$|^\d{3}$/.test(m[3]);   // sin área, el número tiene que parecer de código
-    })[0];
-    /* El que empieza antes gana: en «ALM-POE-001» el código es todo, no «POE-001». */
-    if (libre && (!k || libre.index <= k.index)) return normalizeCode(libre[1] + '-' + libre[3].replace(/^0+(?=\d)/, ''));
-    if (!k) return '';
-    return k[1].toUpperCase() + (k[2] ? '-' + k[2].toUpperCase() : '') + '-' + k[3].padStart(3, '0');
-  }
-  /* El nombre de un archivo se lee con más soltura que su texto: «poe 12 recepcion» o «pg alm 02»
-     son códigos si las siglas son conocidas (de la app o de la droguería) y el número parece de
-     código (hasta 3 cifras, o con ceros: no un año). En el texto no: «el formato 3» es prosa. */
-  function codigoFlexibleJs(name, siglas) {
-    var w = D.normTxt(String(name || '').replace(/\.[^.]+$/, '')).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
-    for (var i = 0; i < w.length; i++) {
-      var partes = [], j = i;
-      while (j < w.length && partes.length < 4 && siglas[w[j]]) partes.push(w[j++]);
-      /* «pg alm 02» sin PG definida: la sigla desconocida es parte del código; tomar «ALM-002»
-         sería inventarlo. */
-      var antes = w[i - 1] || '';
-      if (partes.length && /^[A-Z]{2,4}$/.test(antes) && !/^(DE|DEL|LA|EL|EN|LOS|LAS|CON|SIN|POR|PARA)$/.test(antes)) continue;
-      if (partes.length && /^(N|NO|NRO)$/.test(w[j] || '') && /^\d/.test(w[j + 1] || '')) j++;   // «SGC N° 001»
-      if (partes.length && /^(0\d{1,3}|\d{1,3})$/.test(w[j] || '')) {
-        var c = normalizeCode(partes.join('-') + '-' + w[j]);
-        if (isStandardCode(c)) return c;
-      }
-    }
-    return '';
-  }
-  function normalizeCodeJs(value) {
-    var parts = String(value || '').toUpperCase().trim().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').split('-');
-    if (parts.length && /^\d+$/.test(parts[parts.length - 1])) parts[parts.length - 1] = parts[parts.length - 1].padStart(3, '0');
-    return parts.join('-');
-  }
-  /* Siglas y número. Qué siglas valen no lo decide la app: lo dice la droguería.
-     Una sola letra vale solo si le sigue otra sigla (F-ALM-002), no sola (A-001). */
-  function isStandardCodeJs(value) {
-    return /^([A-Z]{2,12}|[A-Z](?=-[A-Z]))(-[A-Z]{1,12}){0,4}-\d{3,4}$/.test(normalizeCode(value));
-  }
 
   /* ---------------- Siglas de los códigos ----------------
      La primera sigla de tipo dice qué es el documento y la primera de área dónde se usa.
@@ -549,20 +394,6 @@
   function siglasDe(dg) {
     if (dg === undefined) dg = dgActual();
     return Object.assign({}, SIGLAS_BASE, dg && dg.siglas);
-  }
-  function leerCodigoJs(codigo, siglas) {
-    siglas = siglas || siglasDe();
-    var out = { tipo: '', area: '', nuevas: [] };
-    if (!isStandardCode(codigo)) return out;
-    normalizeCode(codigo).split('-').forEach(function (sg) {
-      if (/^\d+$/.test(sg)) return;
-      var def = siglas[sg];
-      if (!def) out.nuevas.push({ sigla: sg });
-      else if (!out[def.k]) out[def.k] = def.s;
-    });
-    /* Qué nombra una desconocida se adivina: la primera es el tipo, salvo que otra ya lo diga. */
-    out.nuevas.forEach(function (n, j) { n.k = j === 0 && !out.tipo ? 'tipo' : 'area'; });
-    return out;
   }
   function aplicarSiglas(d, siglas) {
     var c = leerCodigo(d.codigo, siglas);
@@ -587,34 +418,6 @@
     return out;
   }
   function safePart(value) { return D.normTxt(value || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'documento'; }
-  function standardNameJs(doc, file, role, version) {
-    var ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
-    var code = normalizeCode(doc.codigo), date = (doc.fecha || D.isoHoy()).replace(/-/g, '');
-    if (role === 'registro') return code + '_' + date + '_' + Date.now() + '.' + ext;
-    return code + '_' + safePart(doc.nombre) + '_V' + String(version || doc.version || 1).padStart(2, '0') + '.' + ext;
-  }
-  /* Versión escrita en el nombre: «REVISION 07», «REV 3», «REG-002-05» o «_V05» (standardName). */
-  function versionFromNameJs(name) {
-    var s = String(name || ''), m = s.match(/(?:^|[^A-Za-z])(?:REVI[SC]I[OÓ]N|VERSI[OÓ]N|REV\.?)\s*N?[°º]?\s*0*(\d{1,3})(?!\d)/i) ||
-      s.match(/(?<![A-Za-z0-9])[A-Z]{2,12}(?:[-_][A-Z]{2,12}){0,3}[-_]\d{3}[-.](\d{1,2})(?!\d)/) ||
-      s.match(/_V(\d{1,3})(?=\.[a-z0-9]+$|$)/i);
-    return m ? parseInt(m[1], 10) || 0 : 0;
-  }
-  /* Versión pegada al propio código en el texto, como en el pie de los REG: «…05-06-2028REG-030-04». */
-  function versionEnTextoJs(text, codigo) {
-    if (!codigo) return 0;
-    var partes = String(codigo).split(/[-_ ]+/).map(function (p) { return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
-    var re = new RegExp(partes.join('[-_ ]?') + '[-.](\\d{1,2})(?!\\d)', 'i');
-    var m = String(text || '').match(re);
-    return m ? parseInt(m[1], 10) || 0 : 0;
-  }
-  /* Fin de la vigencia: «Periodo de vigencia: 05-06-2026 – 05-06-2028» vence el 05-06-2028.
-     Es la próxima revisión; la fecha de inicio daría el documento por vencido. */
-  function finVigenciaJs(text) {
-    var m = String(text || '').match(/(?:Fecha|Periodo|Período) de vigencia\s*:?\s*([\s\S]{0,60})/i);
-    var fechas = m ? (m[1].match(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|20\d{2}-\d{1,2}-\d{1,2}/g) || []).slice(0, 2) : [];
-    return fechas.length ? parseFechaTexto(fechas[fechas.length - 1]) : null;
-  }
   function nombreFromFile(name, codigo) {
     var base = name.replace(/\.[^.]+$/, '');
     if (codigo) {
@@ -811,62 +614,7 @@
      Un documento sin código recibe el siguiente libre: el prefijo que más usan los documentos
      guardados de su tipo (POE-ALM → POE-ALM-014) o, si no hay, sigla de tipo + sigla de área.
      Va a «Revisar» para que se vea, pero no frena el lote. */
-  function siglaPara(siglas, k, valor) {
-    var v = D.normTxt(valor), mejor = '';
-    function peso(sg) { return (sg.length >= 2 && sg.length <= 4 ? 0 : 10) + sg.length; }
-    Object.keys(siglas).forEach(function (sg) {
-      if (siglas[sg].k === k && D.normTxt(siglas[sg].s) === v && (!mejor || peso(sg) < peso(mejor))) mejor = sg;
-    });
-    return mejor;
-  }
-  /* Sigla para un tipo que no tiene: no puede ser una que ya signifique otra cosa
-     (PRO = Producción) ni la de otro tipo del lote (Programa y Protocolo no comparten PRO). */
-  function siglaNueva(tipo, siglas, usadas) {
-    var letras = D.normTxt(tipo).replace(/[^a-z]/g, '').toUpperCase() || 'DOC';
-    for (var n = 3; n <= Math.min(6, letras.length); n++) {
-      var s = letras.slice(0, n);
-      if (!siglas[s] && (!usadas[s] || usadas[s] === tipo)) return s;
-    }
-    return letras.slice(0, 6);
-  }
   function prefijo(codigo) { return normalizeCode(codigo).replace(/-\d+$/, ''); }
-  function asignarCodigosJs(drafts, existentes, siglas) {
-    var max = {}, porFuente = {}, usadas = {};
-    function anotar(c) { if (isStandardCode(c)) { var n = normalizeCode(c), p = prefijo(n); max[p] = Math.max(max[p] || 0, +n.match(/\d+$/)[0]); } }
-    existentes.forEach(function (e) { anotar(e.codigo); if (e.sourceId) porFuente[e.sourceId] = e; });
-    drafts.forEach(function (d) { anotar(d.codigo); });
-    drafts.forEach(function (d) {
-      if (isStandardCode(d.codigo)) return;
-      /* Ya guardado de un escaneo anterior: conserva su código. */
-      var previo = porFuente[d.sourceId];
-      if (previo && isStandardCode(previo.codigo)) {
-        d.codigo = previo.codigo; aplicarSiglas(d, siglas);
-        if (d.tipo === 'Otro') delete d._nuevas;
-        return;
-      }
-      var cuenta = {}, p = '';
-      existentes.forEach(function (e) {
-        if (!isStandardCode(e.codigo) || D.normTxt(e.tipo) !== D.normTxt(d.tipo)) return;
-        var q = prefijo(e.codigo); cuenta[q] = (cuenta[q] || 0) + 1;
-        if (!p || cuenta[q] > cuenta[p]) p = q;
-      });
-      if (!p || d.tipo === 'Otro') {
-        var tipo = d.tipo === 'Otro' ? 'Documento' : d.tipo;
-        var t = siglaPara(siglas, 'tipo', tipo) ||
-          (d._sigla && !siglas[d._sigla] && (!usadas[d._sigla] || usadas[d._sigla] === tipo) ? d._sigla : siglaNueva(tipo, siglas, usadas));
-        usadas[t] = tipo;
-        var a = siglaPara(siglas, 'area', d.area);
-        p = a ? t + '-' + a : t;
-      }
-      max[p] = (max[p] || 0) + 1;
-      d.codigo = p + '-' + String(max[p]).padStart(3, '0');
-      d._asignado = true;
-      aplicarSiglas(d, siglas);
-      /* DOC (sin tipo) la eligió la app: no hay nada que preguntar ni un tipo «Documento» que crear. */
-      if (d.tipo === 'Otro') delete d._nuevas;
-    });
-    return drafts;
-  }
 
   /* ---------------- Guardado de archivos en el Drive del usuario ----------------
      Firebase Storage quedó fuera de alcance: desde el 01/10/2025 un proyecto en el plan
@@ -1389,7 +1137,6 @@
         .then(function (blob) { download(blob, nombre + '.zip'); return true; });
     });
   }
-
 
   /* Programa anual (REG-028…037) lleno sobre su DOCX: cada fila cuyo primer texto contiene una
      clave recibe P/X/R en sus 12 últimas celdas (los meses); la celda «2026» toma el año.
@@ -2052,34 +1799,31 @@
   }
 
   /* ----- Núcleo en Rust (js/nucleo.js) -----
-     Códigos del escaneo y lector del cronograma: Rust si ya cargó; si no, o si un valor no
-     viaja, la versión JS de arriba (…Js). Dan lo mismo: rust/ra/fase6-rs (rust-anything gate).
-     A Rust van solo los campos que lee cada función, nunca el archivo (File) ni el borrador entero. */
-  function rust(f, args) { return D.rust ? D.rust(f, args) : undefined; }
-  function o(r, js) { return r === undefined ? js() : r; }
+     Códigos del escaneo y lector del cronograma: se calculan solo en Rust (D.rust lanza un
+     Error con el motivo si no acepta el pedido). A Rust van solo los campos que lee cada
+     función, nunca el archivo (File) ni el borrador entero. */
+  var rust = D.rust;
   function campos(x, ks) { var c = {}; ks.forEach(function (k) { if (x[k] !== undefined) c[k] = x[k]; }); return c; }
-  function normalizeCode(v) { return o(rust('normalizeCode', [v]), function () { return normalizeCodeJs(v); }); }
-  function isStandardCode(v) { return o(rust('isStandardCode', [v]), function () { return isStandardCodeJs(v); }); }
-  function codigoFromName(n) { return o(rust('codigoFromName', [n]), function () { return codigoFromNameJs(n); }); }
-  function codigoFlexible(n, sg) { return o(rust('codigoFlexible', [n, sg]), function () { return codigoFlexibleJs(n, sg); }); }
-  function leerCodigo(c, sg) { sg = sg || siglasDe(); return o(rust('leerCodigo', [c, sg]), function () { return leerCodigoJs(c, sg); }); }
-  function versionFromName(n) { return o(rust('versionFromName', [n]), function () { return versionFromNameJs(n); }); }
-  function versionEnTexto(t, c) { return o(rust('versionEnTexto', [t, c]), function () { return versionEnTextoJs(t, c); }); }
-  function finVigencia(t) { return o(rust('finVigencia', [t]), function () { return finVigenciaJs(t); }); }
-  function parseFechaTexto(s) { return o(rust('parseFechaTexto', [s]), function () { return parseFechaTextoJs(s); }); }
-  function tipoFromName(n, sg, cr) { return o(rust('tipoFromName', [n, sg, cr]), function () { return tipoFromNameJs(n, sg, cr); }); }
-  function areaFromName(n, sg) { return o(rust('areaFromName', [n, sg]), function () { return areaFromNameJs(n, sg); }); }
+  function normalizeCode(v) { return rust('normalizeCode', [v]); }
+  function isStandardCode(v) { return rust('isStandardCode', [v]); }
+  function codigoFromName(n) { return rust('codigoFromName', [n]); }
+  function codigoFlexible(n, sg) { return rust('codigoFlexible', [n, sg]); }
+  function leerCodigo(c, sg) { return rust('leerCodigo', [c, sg || siglasDe()]); }
+  function versionFromName(n) { return rust('versionFromName', [n]); }
+  function versionEnTexto(t, c) { return rust('versionEnTexto', [t, c]); }
+  function finVigencia(t) { return rust('finVigencia', [t]); }
+  function parseFechaTexto(s) { return rust('parseFechaTexto', [s]); }
+  function tipoFromName(n, sg, cr) { return rust('tipoFromName', [n, sg, cr]); }
+  function areaFromName(n, sg) { return rust('areaFromName', [n, sg]); }
   function standardName(doc, file, role, version) {
-    var r = rust('standardName', [campos(doc, ['codigo', 'fecha', 'nombre', 'version']), file.name, role, version, Date.now()]);
-    return o(r, function () { return standardNameJs(doc, file, role, version); });
+    return rust('standardName', [campos(doc, ['codigo', 'fecha', 'nombre', 'version']), file.name, role, version, Date.now()]);
   }
   /* Rust devuelve los borradores con su código; aquí se copian a los originales (el escaneo los
      sigue usando). Un borrador que ya tenía código vuelve sin `role`: no se toca. */
   function asignarCodigos(drafts, existentes, siglas) {
-    var r = Array.isArray(drafts) && Array.isArray(existentes) && siglas ? rust('asignarCodigos', [
+    var r = rust('asignarCodigos', [
       drafts.map(function (d) { return campos(d, ['codigo', 'sourceId', 'tipo', 'area', '_sigla', '_lleno']); }),
-      existentes.map(function (e) { return campos(e, ['codigo', 'sourceId', 'tipo']); }), siglas]) : undefined;
-    if (r === undefined) return asignarCodigosJs(drafts, existentes, siglas);
+      (existentes || []).map(function (e) { return campos(e, ['codigo', 'sourceId', 'tipo']); }), siglas || siglasDe()]);
     r.forEach(function (n, i) {
       if (!('role' in n)) return;
       ['codigo', '_asignado', 'tipo', 'area', 'role', '_nuevas'].forEach(function (k) { if (k in n) drafts[i][k] = n[k]; else if (k === '_nuevas') delete drafts[i][k]; });
@@ -2087,9 +1831,7 @@
     return drafts;
   }
   function analizarFilasCronograma(rows, file, kindHint) {
-    var ok = Array.isArray(rows) && rows.every(function (r) { return !r || Array.isArray(r); }) && typeof file.id === 'string';
-    var r = ok ? rust('analizarFilasCronograma', [rows, campos(file, ['id', 'name', 'webViewLink']), kindHint]) : undefined;
-    return o(r, function () { return analizarFilasCronogramaJs(rows, file, kindHint); });
+    return rust('analizarFilasCronograma', [rows, campos(file, ['id', 'name', 'webViewLink']), kindHint]);
   }
 
   global.BPAPLUS = global.BPAPLUS || {};

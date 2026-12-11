@@ -2,8 +2,15 @@
 // más las dos piezas que la web y el móvil comparten desde domain.js. Sin frameworks: OK o revienta.
 import assert from "node:assert/strict";
 
+import fs from "node:fs";
+
 globalThis.window = globalThis;
 await import("../../js/domain.js");
+await import("../../js/nucleo.js");
+// Las reglas las calcula el núcleo en Rust: el mismo .wasm que carga la app.
+const wasm = new URL("../../js/rust/bpa_nucleo.wasm", import.meta.url);
+globalThis.fetch = async () => new Response(fs.readFileSync(wasm), { headers: { "Content-Type": "application/wasm" } });
+if (!(await window.BPAPLUS.nucleo.cargar("bpa_nucleo.wasm"))) throw new Error("no cargó el núcleo");
 const D = window.BPAPLUS.domain;
 const { clave, nombreCorto, textoItem, contexto, mover, pendiente, dondeQuedo, primeroDe, responder, ruta, hojaDe, totalItems } = await import("../src/data.js");
 

@@ -196,7 +196,7 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 - [ ] T070 [P] Prueba sin conexión en web y móvil (quickstart, fila «Sin conexión») — 11/12: móvil demo hecho con clics; web solo arranque y caché (las secciones piden sesión, ver PENDIENTES.md)
 - [x] T071 [P] Modo oscuro: recorrer las siete secciones con el tema oscuro, misma composición
 - [x] T072 Actualizar `README.md`, `ESTADO.md` y `PENDIENTES.md` (núcleo en Rust, cómo compilar, interfaz nueva) y la entrada de BPA Plus en `Desktop/Claude Core/MAPA.md` si cambia dónde vive algún concepto
-- [ ] T073 Pedir al usuario el visto bueno para retirar las versiones JS de las funciones migradas (FR-012); hasta entonces quedan como respaldo
+- [x] T073 Pedir al usuario el visto bueno para retirar las versiones JS de las funciones migradas (FR-012); hasta entonces quedan como respaldo — 11/12: aprobado y hecho; domain.js 719→133 líneas, drive.js y retiro.js sin `…Js`; la app espera al wasm; pruebas y clics a 1920/375 y móvil OK
 
 ---
 

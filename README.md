@@ -224,18 +224,19 @@ movil-app/ → movil/       App móvil (Svelte + Vite) y su compilado
 
 ### Núcleo en Rust
 
-Las cuentas de `domain.js`, `retiro.js`, `actas` y `drive.js` (códigos y cronograma) corren en
-`js/rust/bpa_nucleo.wasm`, en la web y en el móvil. Cada función conserva su versión JS: si el
-wasm no carga o un valor no se puede pasar, responde el JS con el mismo resultado. El wasm se pide
-después del primer pintado (`load`), así que no frena el arranque.
+Las reglas de `domain.js`, `retiro.js`, `actas` y `drive.js` (códigos y cronograma) se calculan solo
+en `js/rust/bpa_nucleo.wasm`, en la web, el sub-programa y el móvil. Las versiones JS se retiraron el
+11/12/2026, después de dar lo mismo con el respaldo real (2302 casos). La app espera al wasm antes
+de pintar; si no carga, avisa que hay que recargar.
 
-Para cambiar una función del núcleo:
+Para cambiar una función del núcleo: ajustar o agregar sus casos en `rust/casos/<función>.json`
+(entrada → salida esperada), cambiar `rust/src/` y comprobar:
 
 ```powershell
-node rust\grabar-casos.mjs
 cargo test --manifest-path rust\Cargo.toml
 & rust\compilar.cmd
 node rust\probar-puente.mjs
+node test_drive_codigos.js
 ```
 
 `compilar.cmd` deja el wasm en `js/rust/`. Al publicar hay que subir el `CACHE` de `sw.js`

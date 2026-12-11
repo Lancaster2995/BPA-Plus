@@ -511,13 +511,19 @@ activar con sesión en cada equipo) y la descarga del programa desde Drive con s
   `movil-app/src/legacy.js`). Lleva fechas y estados (`dias`, `edoc`, `ecap`, `queHacer`,
   `scoreCumplimiento`…), las cifras del retiro (`retiro.rs`), las actas (`actas.rs`, checklist de
   291 ítems y 16 secciones), y los códigos y el cronograma del escaneo (`codigos.rs`, `cronograma.rs`;
-  `drive.js` delega 14 funciones y guarda la versión `…Js`).
-- Igualdad con el JS: `cargo test` (casos de `rust/casos/`), `node rust/probar-puente.mjs` y las gates
-  de rust-anything en `rust/ra/fase3`, `fase4`, `fase6`, `fase7`. Si cambia domain.js, retiro.js o drive.js
-  hay que volver a grabar los casos.
+  `drive.js` delega 14 funciones).
+- **11/12: versiones JS retiradas** (T073), tras dar lo mismo con el respaldo real (2302 casos) y 0
+  rechazos en 3198 llamadas en producción. La web, el sub-programa y el móvil esperan al wasm antes de
+  pintar; si no carga muestran «No cargó el núcleo de cálculo… Recarga la página». `nucleo.js` deja el
+  motivo de un rechazo en `nucleo.error` y `D.rust` lo lanza como Error (p. ej. «No es un formato de
+  acta de BPA Plus.»). `rust/grabar-casos.mjs` se borró: `rust/casos/` queda como la referencia fija y
+  un cambio de regla se hace editando esos casos. Las gates de `rust/ra/` quedan como historia (grababan
+  desde el JS). Pruebas: `cargo test`, `node rust/probar-puente.mjs`, `node test_drive_codigos.js`,
+  `npm --prefix movil-app run check` y `regression.js`, que ahora carga el wasm en jsdom.
 - Peso: 973 KB crudo, unos 273 KB con brotli, como lo manda Firebase. La medición del 11/12 que daba
   «Chrome lo recibe sin comprimir» leía archivos de la caché del service worker (`transferSize 0`),
-  no de la red: sin el service worker llega comprimido. El wasm se pide en el evento `load`.
+  no de la red: sin el service worker llega comprimido. Desde el 11/12 el wasm se pide al parsear el HTML
+  (antes, en `load`), porque la app lo necesita para pintar.
 - La versión JS de cada función sigue como respaldo hasta que el usuario dé el visto bueno (T073).
 
 ## Pendiente

@@ -39,9 +39,9 @@
     return '<div class="view-header"><div>' + BACK + '<div class="view-title">Autoinspecciones</div>' +
       '<div class="view-sub">Sub-programa · acta de inspección al almacén (REGISTRO_004)</div></div></div>' + pend +
       '<div class="section-title">Empezar</div>' +
-      '<div class="subprog"><div class="subprog-txt">Cargá el <b>formato</b> que descargaste desde BPA Plus (Autoinspecciones → Sub-programa → Formato). Trae los datos de la droguería y su checklist. También sirve para retomar un acta ya descargada.</div>' +
+      '<div class="subprog"><div class="subprog-txt">Carga el <b>formato</b> que descargaste desde BPA Plus (Autoinspecciones → Sub-programa → Formato). Trae los datos de la droguería y su checklist. También sirve para retomar un acta ya descargada.</div>' +
         '<button class="btn btn-primary" data-a="cargar">' + icon('upload', 16) + 'Cargar formato o acta</button></div>' +
-      '<div class="subprog" style="margin-top:8px"><div class="subprog-txt">¿No tenés el archivo a mano? Empezá con el formato oficial en blanco y escribí los datos del almacén a mano.</div>' +
+      '<div class="subprog" style="margin-top:8px"><div class="subprog-txt">¿No tienes el archivo a mano? Empieza con el formato oficial en blanco y escribe los datos del almacén a mano.</div>' +
         '<button class="btn btn-ghost" data-a="blanco">Formato oficial en blanco</button></div>' +
       '<p class="dialog-note" style="margin-top:20px">Todo pasa en este dispositivo: no hay cuenta, ni servidor, ni conexión. Al terminar se descarga el mismo formato ya llenado, y ese archivo se carga en el módulo de Autoinspecciones de la droguería.</p>';
   }
@@ -176,7 +176,10 @@
 
   /* ------------------------------ Arranque ------------------------------ */
   try { if (localStorage.getItem('bpa-plus-theme-v2') === 'dark') document.documentElement.classList.add('dark'); } catch (e) {}
-  render();
+  B.nucleo.cargando.then(function (ok) {
+    if (ok) render();
+    else el.innerHTML = '<div class="empty"><span class="es-title">' + esc(B.nucleo.SIN_NUCLEO) + '</span></div>';
+  });
 
   global.BPAPLUS.autoinspecciones = { abrir: abrir, actual: function () { return acta ? D.formatoActa(dg, acta) : null; } };
 })(window);

@@ -3,14 +3,20 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const window = { BPAPLUS: { ui: {} } };
+// Las reglas las calcula el núcleo en Rust: se carga el mismo .wasm que usa la web.
+const wasm = fs.readFileSync('js/rust/bpa_nucleo.wasm');
+const window = { BPAPLUS: { ui: {} }, console, TextEncoder, TextDecoder, WebAssembly,
+  fetch: async () => new Response(wasm, { headers: { 'Content-Type': 'application/wasm' } }) };
 vm.createContext(window); window.window = window;
-vm.runInContext(fs.readFileSync('js/domain.js', 'utf8'), window);
-vm.runInContext(fs.readFileSync('js/drive.js', 'utf8'), window);
+for (const f of ['domain', 'nucleo', 'drive']) vm.runInContext(fs.readFileSync('js/' + f + '.js', 'utf8'), window);
 const dr = window.BPAPLUS.drive;
+(async () => {
+if (!(await window.BPAPLUS.nucleo.cargar('bpa_nucleo.wasm'))) throw new Error('no cargó el núcleo');
 const SIGLAS = { POE: { s: 'POE', k: 'tipo' }, REG: { s: 'Registro', k: 'tipo' }, SGC: { s: 'Sistema de Gestión de la Calidad', k: 'tipo' }, ALM: { s: 'Almacén', k: 'area' } };
+// Hecho dentro del vm: la guardia de nucleo.js solo deja pasar objetos simples de su propio contexto.
+const SIGLAS_VM = vm.runInContext('(' + JSON.stringify(SIGLAS) + ')', window);
 const leer = n => {
-  const c = dr.codigoFromName(n) || dr.codigoFlexible(n, SIGLAS);
+  const c = dr.codigoFromName(n) || dr.codigoFlexible(n, SIGLAS_VM);
   return [c, dr.versionFromName(n), dr.nombreFromFile(n, c)];
 };
 
@@ -62,3 +68,4 @@ assert.equal(dr.versionEnTexto('REG-0301-04', 'REG-030'), 0, 'código más largo
 assert.equal(dr.versionEnTexto('sin versión REG-017', 'REG-017'), 0);
 assert.equal(dr.versionEnTexto('REG-017-04', ''), 0);
 console.log('ok');
+})().catch((e) => { console.error(e); process.exit(1); });

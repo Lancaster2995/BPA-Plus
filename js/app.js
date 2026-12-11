@@ -411,12 +411,16 @@
 
     /* Sin PIN: basta la sesión de la cuenta, que Firebase recuerda en este equipo. */
     var authed = gate(Auth);
-    var loaded = authed.then(loadData);
-    Promise.all([loaded, authed.then(start)]).then(function (r) {
+    /* Las reglas (estados, códigos, acta) las calcula el núcleo en Rust: sin él no se pinta nada. */
+    var listo = global.BPAPLUS.nucleo.cargando.then(function (ok) { if (!ok) throw new Error(global.BPAPLUS.nucleo.SIN_NUCLEO); });
+    var ambos = Promise.all([authed, listo]);
+    var loaded = ambos.then(loadData);
+    Promise.all([loaded, ambos.then(start)]).then(function (r) {
       route();
       if (r[0]) refresh();
     }).catch(function (err) {
-      document.getElementById('content').innerHTML = '<div class="empty"><span class="es-title">No se pudieron cargar tus datos</span>' +
+      var sinNucleo = err && err.message === global.BPAPLUS.nucleo.SIN_NUCLEO;
+      document.getElementById('content').innerHTML = '<div class="empty"><span class="es-title">' + (sinNucleo ? 'No se pudo abrir BPA Plus' : 'No se pudieron cargar tus datos') + '</span>' +
         '<span class="es-sub">' + UI.esc(err && err.message || err) + '</span></div>';
     });
   }
