@@ -47,7 +47,7 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 - [X] T011 Crear `rust/grabar-casos.mjs`: carga en Node (con `vm`, como `regression.js`) `js/domain.js`, `js/retiro.js` y `js/drive.js`, corre una función con una lista de entradas y escribe `rust/casos/<funcion>.json` (entrada → salida, con «hoy» fijo)
 - [X] T012 Agregar a `rust/grabar-casos.mjs` la opción `--respaldo <archivo.json>` que toma como entradas todos los registros de un respaldo exportado (botón «Exportar respaldo»)
 - [X] T013 Crear `rust/tests/casos.rs`: por cada `rust/casos/*.json`, llama a la función Rust del mismo nombre y compara la salida con la grabada
-- [ ] T014 Exportar el respaldo de la cuenta real (lo hace el usuario con «Exportar respaldo») y guardarlo fuera del repo en `../bpa-plus-test/respaldo-real.json`; si no está, los casos usan solo los ejemplos a mano
+- [x] T014 Exportar el respaldo de la cuenta real (lo hace el usuario con «Exportar respaldo») y guardarlo fuera del repo en `../bpa-plus-test/respaldo-real.json`; si no está, los casos usan solo los ejemplos a mano — 11/12: exportado con «Exportar respaldo» desde la sesión de producción (3 droguerías, 244 documentos, 357 KB)
 - [X] T015 Comprobar la caída: con `js/rust/bpa_nucleo.wasm` renombrado, la app abre y funciona con el JS (quickstart, fila «Sin wasm»)
 
 **Checkpoint**: el núcleo carga en web y móvil, se guarda sin conexión, y hay con qué comparar
@@ -191,7 +191,7 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 
 ## Phase 9: Polish & Cross-Cutting
 
-- [ ] T068 Paridad completa con el respaldo real: `node rust/grabar-casos.mjs --respaldo ../bpa-plus-test/respaldo-real.json` para todas las funciones y `cargo test` sin diferencias (SC-001)
+- [x] T068 Paridad completa con el respaldo real: `node rust/grabar-casos.mjs --respaldo ../bpa-plus-test/respaldo-real.json` para todas las funciones y `cargo test` sin diferencias (SC-001) — 11/12: 21 funciones, 2302 casos, `cargo test` OK. Los casos con datos reales no se suben al repo (público): se graban, se prueba y se vuelve `rust/casos` a lo de git
 - [ ] T069 [P] Medir el peso de `js/rust/bpa_nucleo_bg.wasm` (menos de 400 KB) y el tiempo hasta pintar Panorama en la PC del usuario (menos de 2 s, SC-004) — 11/12: peso OK (273 KB br). CDN de Firebase activada (firebase.json): scripts en frío 0,35 s, Panorama con sesión 0,54–1,13 s; falta solo la cifra exacta en frío con sesión
 - [ ] T070 [P] Prueba sin conexión en web y móvil (quickstart, fila «Sin conexión») — 11/12: móvil demo hecho con clics; web solo arranque y caché (las secciones piden sesión, ver PENDIENTES.md)
 - [x] T071 [P] Modo oscuro: recorrer las siete secciones con el tema oscuro, misma composición
