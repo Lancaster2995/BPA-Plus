@@ -44,7 +44,7 @@
   <script>if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('demo')) { delete BPAPLUS.cloud; delete BPAPLUS.auth; }</script>
   <script src="js/domain.js"></script>
   <script src="js/nucleo.js"></script>
-  <script>BPAPLUS.nucleo.cargar('js/rust/bpa_nucleo.wasm');</script>
+  <script>addEventListener('load', function () { BPAPLUS.nucleo.cargar('js/rust/bpa_nucleo.wasm'); });</script>
   <script src="js/db.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/formatos.js"></script>

@@ -80,17 +80,18 @@ export const urlDrive = (f) => f.driveUrl || (f.driveId ? "https://drive.google.
 
 // #/… → qué pantalla. Las hojas (droguerías, alertas, ficha) también son rutas: así el botón
 // atrás del teléfono las cierra. Los ítems van de 1 en la URL, como se leen.
+// Una hoja abierta sobre cualquier sección va como «?h=…» (#/documentos?h=mas): atrás la cierra.
+export const hojaDe = (hash) => new URLSearchParams(String(hash || "").split("?")[1] || "").get("h") || "";
 export function ruta(hash) {
-  const p = String(hash || "").replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  const p = String(hash || "").split("?")[0].replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
   // Listas con ficha (hoja) y formulario: …/ficha/<id>, …/nueva, …/editar/<id>, …/resultado/<id>.
   const sub = (r) => (["ficha", "nueva", "editar", "resultado"].includes(r[0]) ? { modo: r[0], id: r[1] || "" } : { modo: "", id: "" });
   if (p[0] === "actas" && p[1] === "programa") return { tab: "actas", vista: "programa", ...sub(p.slice(2)) };
   if (p[0] === "actas") return { tab: "actas", nueva: p[1] === "nueva", insp: p[1] === "nueva" ? p[2] || "" : "" };
   if (p[0] === "retiro") return { tab: "retiro", ...sub(p.slice(1)) };
-  if (p[0] === "mas") return { tab: "mas" };
-  if (p[0] === "capacitaciones") return { tab: "mas", vista: "capacitaciones", ...sub(p.slice(1)) };
-  if (p[0] === "almacen") return { tab: "mas", vista: "almacen" };
-  if (p[0] === "calendario") return { tab: "mas", vista: "calendario" };
+  if (p[0] === "capacitaciones") return { tab: "capacitaciones", ...sub(p.slice(1)) };
+  if (p[0] === "almacen") return { tab: "almacen" };
+  if (p[0] === "calendario") return { tab: "calendario" };
   if (p[0] === "acta" && p[1]) {
     if (p[2] === "datos" || p[2] === "cierre") return { acta: p[1], pantalla: p[2] };
     const s = +p[2] - 1, i = +p[3] - 1;
@@ -101,5 +102,6 @@ export function ruta(hash) {
     const exp = p[1] === "expediente", r = p.slice(exp ? 2 : 1);
     return { tab: "documentos", vista: exp ? "exp" : "docs", ficha: r[0] === "ficha" ? r[1] || "" : "" };
   }
-  return { tab: "panorama", hoja: p[0] === "droguerias" || p[0] === "alertas" ? p[0] : "" };
+  // #/droguerias, #/alertas y #/mas (enlaces viejos, avisos push) abren su hoja sobre el panorama.
+  return { tab: "panorama", hoja: ["droguerias", "alertas", "mas"].includes(p[0]) ? p[0] : "" };
 }

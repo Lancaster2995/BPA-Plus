@@ -87,17 +87,17 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 
 ### Tests for User Story 2
 
-- [ ] T025 [P] [US2] Grabar casos de `consumida`, `recuperado`, `distribuida`, `enAlmacen`, `nroDoc`, `anio` (stock mayor que lo entregado, `distribuida` vacía y cargada, destinatarios `almacen` y cliente; `data-model.md` Retiro) en `rust/casos/`
-- [ ] T026 [P] [US2] Grabar casos de `clave`, `sevOf`, `hallazgos` (acta vacía, con un «No» crítico, con observaciones; `data-model.md` Acta) en `rust/casos/`
-- [ ] T027 [P] [US2] Guardar en `../bpa-plus-test/pdf-antes/` los PDF de los diez documentos de un simulacro, un acta REGISTRO_004 y un acta de asistencia, impresos con la versión actual
+- [X] T025 [P] [US2] Grabar casos de `consumida`, `recuperado`, `distribuida`, `enAlmacen`, `nroDoc`, `anio` (stock mayor que lo entregado, `distribuida` vacía y cargada, destinatarios `almacen` y cliente; `data-model.md` Retiro) en `rust/casos/`
+- [X] T026 [P] [US2] Grabar casos de `clave`, `sevOf`, `hallazgos` (acta vacía, con un «No» crítico, con observaciones; `data-model.md` Acta) en `rust/casos/`
+- [X] T027 [P] [US2] Guardar en `../bpa-plus-test/pdf-antes/` los PDF de los diez documentos de un simulacro, un acta REGISTRO_004 y un acta de asistencia, impresos con la versión actual
 
 ### Implementation for User Story 2
 
-- [ ] T028 [US2] Implementar las cifras del retiro en `rust/src/retiro.rs` (reglas de `data-model.md` Retiro) y exportarlas
-- [ ] T029 [US2] Implementar `clave`, `sevOf`, `hallazgos` en `rust/src/actas.rs` y exportarlas
-- [ ] T030 [US2] `cargo test` en verde; compilar a `js/rust/`
-- [ ] T031 [US2] Hacer que `consumida`, `recuperado`, `distribuida`, `enAlmacen`, `nroDoc`, `anio` de `js/retiro.js` y `clave`, `sevOf`, `hallazgos` de `js/domain.js` deleguen en `BPAPLUS.nucleo`
-- [ ] T032 [US2] Imprimir los mismos documentos de T027 y comparar página por página con `pdf-antes/` (texto y cifras iguales)
+- [X] T028 [US2] Implementar las cifras del retiro en `rust/src/retiro.rs` (reglas de `data-model.md` Retiro) y exportarlas
+- [X] T029 [US2] Implementar `clave`, `sevOf`, `hallazgos` en `rust/src/actas.rs` y exportarlas
+- [X] T030 [US2] `cargo test` en verde; compilar a `js/rust/`
+- [X] T031 [US2] Hacer que `consumida`, `recuperado`, `distribuida`, `enAlmacen`, `nroDoc`, `anio` de `js/retiro.js` y `clave`, `sevOf`, `hallazgos` de `js/domain.js` deleguen en `BPAPLUS.nucleo`
+- [X] T032 [US2] Imprimir los mismos documentos de T027 y comparar página por página con `pdf-antes/` (texto y cifras iguales)
 
 **Checkpoint**: US1 y US2 publicables
 
@@ -149,15 +149,15 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 
 ### Tests for User Story 3
 
-- [ ] T052 [P] [US3] Grabar casos de `normalizeCode`, `isStandardCode`, `codigoFlexible`, `codigoFromName`, `leerCodigo`, `versionFromName`, `finVigencia`, `tipoFromName`, `areaFromName`, `standardName`, `asignarCodigos` con los nombres reales de la carpeta de prueba más `POE ALM N°001 REVISION 07`, `F-ALM-002` y nombres sin código (`data-model.md` reglas de códigos) en `rust/casos/`
-- [ ] T053 [P] [US3] Grabar casos de `parseFechaTexto` y `analizarFilasCronograma` (meses fusionados, filas duplicadas, el XLSX que usa `regression.js`) en `rust/casos/`
+- [x] T052 [P] [US3] Grabar casos de `normalizeCode`, `isStandardCode`, `codigoFlexible`, `codigoFromName`, `leerCodigo`, `versionFromName`, `finVigencia`, `tipoFromName`, `areaFromName`, `standardName`, `asignarCodigos` con los nombres reales de la carpeta de prueba más `POE ALM N°001 REVISION 07`, `F-ALM-002` y nombres sin código (`data-model.md` reglas de códigos) en `rust/casos/`
+- [x] T053 [P] [US3] Grabar casos de `parseFechaTexto` y `analizarFilasCronograma` (meses fusionados, filas duplicadas, el XLSX que usa `regression.js`) en `rust/casos/`
 
 ### Implementation for User Story 3
 
-- [ ] T054 [US3] Implementar las funciones de códigos en `rust/src/codigos.rs` y exportarlas
-- [ ] T055 [US3] Implementar `parseFechaTexto` y `analizarFilasCronograma` en `rust/src/cronograma.rs` y exportarlas
-- [ ] T056 [US3] `cargo test` en verde; compilar a `js/rust/`
-- [ ] T057 [US3] Hacer que esas funciones de `js/drive.js` deleguen en `BPAPLUS.nucleo` (la extracción de texto con mammoth, JSZip y pdf.js sigue en JS)
+- [x] T054 [US3] Implementar las funciones de códigos en `rust/src/codigos.rs` y exportarlas
+- [x] T055 [US3] Implementar `parseFechaTexto` y `analizarFilasCronograma` en `rust/src/cronograma.rs` y exportarlas
+- [x] T056 [US3] `cargo test` en verde; compilar a `js/rust/`
+- [x] T057 [US3] Hacer que esas funciones de `js/drive.js` deleguen en `BPAPLUS.nucleo` (la extracción de texto con mammoth, JSZip y pdf.js sigue en JS)
 - [ ] T058 [US3] Escanear la carpeta BPA de prueba con clics en la web, con y sin el runner encendido, y comparar la propuesta con la de producción
 
 ---
@@ -168,11 +168,11 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 
 **Independent Test**: un formato descargado de la versión actual se llena en el sub-programa nuevo y vuelve como acta
 
-- [ ] T059 [P] [US4] Grabar casos de `checklistOficial` (291 ítems, 15 secciones), `actaNueva`, `aplicarHallazgos`, `formatoActa`, `leerActa`, incluido un formato descargado hoy de producción (`data-model.md` Acta) en `rust/casos/`
-- [ ] T060 [US4] Implementar esas funciones en `rust/src/actas.rs`, con el checklist copiado sin editar (constitución IV), y exportarlas
-- [ ] T061 [US4] `cargo test` en verde; compilar; hacer que esas funciones de `js/domain.js` deleguen en `BPAPLUS.nucleo`
-- [ ] T062 [US4] Cargar `js/nucleo.js` en `autoinspecciones/` si el sub-programa usa estas funciones (sigue sin cuenta ni nube)
-- [ ] T063 [US4] Con clics: descargar el formato desde la web, llenarlo en `autoinspecciones/`, cargarlo de vuelta y ver el acta; repetir con el formato guardado en T059
+- [x] T059 [P] [US4] Grabar casos de `checklistOficial` (291 ítems, 16 secciones), `actaNueva`, `aplicarHallazgos`, `formatoActa`, `leerActa`, incluido un formato descargado hoy de producción (`data-model.md` Acta) en `rust/casos/`
+- [x] T060 [US4] Implementar esas funciones en `rust/src/actas.rs`, con el checklist copiado sin editar (constitución IV), y exportarlas
+- [x] T061 [US4] `cargo test` en verde; compilar; hacer que esas funciones de `js/domain.js` deleguen en `BPAPLUS.nucleo`
+- [x] T062 [US4] Cargar `js/nucleo.js` en `autoinspecciones/` si el sub-programa usa estas funciones (sigue sin cuenta ni nube)
+- [x] T063 [US4] Con clics: descargar el formato desde la web, llenarlo en `autoinspecciones/`, cargarlo de vuelta y ver el acta; repetir con el formato guardado en T059
 
 ---
 
@@ -182,20 +182,20 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 
 **Independent Test**: `npm --prefix movil-app run demo`, recorrer todas las pantallas a 375 px con toques
 
-- [ ] T064 [US5] Pasar los tokens, la letra y los componentes de T033–T034 a `movil-app/src/app.css`
-- [ ] T065 [US5] Rehacer la navegación de `movil-app/src/App.jsx` como la de 375 px del boceto (barra superior con droguería, barra inferior con cuatro secciones y «Más»)
-- [ ] T066 [US5] Rehacer cada pantalla de `movil-app/src/App.jsx` con las listas, fichas, acta y estados del boceto, conservando todas sus funciones actuales (spec 002)
-- [ ] T067 [US5] Compilar el móvil (`npm --prefix movil-app run build`) y recorrerlo a 375 px con toques: sin cortes, mismo resultado que la web
+- [X] T064 [US5] Pasar los tokens, la letra y los componentes de T033–T034 a `movil-app/src/app.css`
+- [X] T065 [US5] Rehacer la navegación de `movil-app/src/App.jsx` como la de 375 px del boceto (barra superior con droguería, barra inferior con cuatro secciones y «Más»)
+- [X] T066 [US5] Rehacer cada pantalla de `movil-app/src/App.jsx` con las listas, fichas, acta y estados del boceto, conservando todas sus funciones actuales (spec 002)
+- [X] T067 [US5] Compilar el móvil (`npm --prefix movil-app run build`) y recorrerlo a 375 px con toques: sin cortes, mismo resultado que la web
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting
 
 - [ ] T068 Paridad completa con el respaldo real: `node rust/grabar-casos.mjs --respaldo ../bpa-plus-test/respaldo-real.json` para todas las funciones y `cargo test` sin diferencias (SC-001)
-- [ ] T069 [P] Medir el peso de `js/rust/bpa_nucleo_bg.wasm` (menos de 400 KB) y el tiempo hasta pintar Panorama en la PC del usuario (menos de 2 s, SC-004)
-- [ ] T070 [P] Prueba sin conexión en web y móvil (quickstart, fila «Sin conexión»)
-- [ ] T071 [P] Modo oscuro: recorrer las siete secciones con el tema oscuro, misma composición
-- [ ] T072 Actualizar `README.md`, `ESTADO.md` y `PENDIENTES.md` (núcleo en Rust, cómo compilar, interfaz nueva) y la entrada de BPA Plus en `Desktop/Claude Core/MAPA.md` si cambia dónde vive algún concepto
+- [ ] T069 [P] Medir el peso de `js/rust/bpa_nucleo_bg.wasm` (menos de 400 KB) y el tiempo hasta pintar Panorama en la PC del usuario (menos de 2 s, SC-004) — 11/12: peso OK (273 KB br); falta medir en frío en producción al publicar
+- [ ] T070 [P] Prueba sin conexión en web y móvil (quickstart, fila «Sin conexión») — 11/12: móvil demo hecho con clics; web solo arranque y caché (las secciones piden sesión, ver PENDIENTES.md)
+- [x] T071 [P] Modo oscuro: recorrer las siete secciones con el tema oscuro, misma composición
+- [x] T072 Actualizar `README.md`, `ESTADO.md` y `PENDIENTES.md` (núcleo en Rust, cómo compilar, interfaz nueva) y la entrada de BPA Plus en `Desktop/Claude Core/MAPA.md` si cambia dónde vive algún concepto
 - [ ] T073 Pedir al usuario el visto bueno para retirar las versiones JS de las funciones migradas (FR-012); hasta entonces quedan como respaldo
 
 ---

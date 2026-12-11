@@ -4,7 +4,7 @@
    de la caché y se actualizan por detrás para la próxima apertura. Un despliegue
    cambia CACHE, el SW nuevo precarga todo y recarga las ventanas abiertas.
    ========================================================================== */
-var CACHE = 'bpa-plus-v100';
+var CACHE = 'bpa-plus-v101';
 var ASSETS = [
   './', './index.html', './styles.css', './manifest.json',
   './js/config.js', './js/cloud.js', './js/auth.js', './js/domain.js', './js/nucleo.js', './js/rust/bpa_nucleo.wasm', './js/db.js', './js/ui.js', './js/formatos.js', './js/actas.js', './js/retiro.js', './js/calendario.js', './js/calendario-om.js', './js/views.js', './js/drive.js', './js/alerts.js', './js/avisos.js', './js/app.js',
@@ -54,15 +54,20 @@ self.addEventListener('notificationclick', function (e) {
   }));
 });
 
-/* Solo el mismo origen: Firestore, Auth, Drive y las CDN van directo, sin pasar por acá. */
+/* El mismo origen, la letra y el SDK de Firebase; Firestore, Auth y Drive van directo, sin pasar por acá. */
 self.addEventListener('fetch', function (e) {
-  var o = new URL(e.request.url).origin;
-  /* La letra Inter (Google Fonts) también se guarda: sin ella la app sin conexión cambia de letra. */
-  if (e.request.method !== 'GET' || (o !== self.location.origin && o !== 'https://fonts.googleapis.com' && o !== 'https://fonts.gstatic.com')) return;
+  var u = new URL(e.request.url), o = u.origin;
+  /* La letra Inter (Google Fonts) también se guarda: sin ella la app sin conexión cambia de letra.
+     Firebase llega por CDN (js/cloud.js): sin guardarlo, la web sin red no abre en cuanto el
+     navegador vacía su caché HTTP (lo mismo hace el móvil en movil-app/vite.config.js). */
+  var propio = o === self.location.origin || o === 'https://fonts.googleapis.com' || o === 'https://fonts.gstatic.com' ||
+    (o === 'https://www.gstatic.com' && u.pathname.indexOf('/firebasejs/') === 0);
+  if (e.request.method !== 'GET' || !propio) return;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(e.request).then(function (hit) {
       var net = fetch(e.request).then(function (res) {
-        if (res.status === 200) c.put(e.request, res.clone()).catch(function () {});
+        // La hoja de Google Fonts se pide sin CORS y llega opaca (status 0): también se guarda.
+        if (res.status === 200 || res.type === 'opaque') c.put(e.request, res.clone()).catch(function () {});
         return res;
       });
       if (!hit) return net;

@@ -1,0 +1,265 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    {
+     "seccion": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD"
+    },
+    0
+   ],
+   "out": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD::0"
+  },
+  {
+   "args": [
+    {
+     "seccion": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD"
+    },
+    1
+   ],
+   "out": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD::1"
+  },
+  {
+   "args": [
+    {
+     "seccion": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD"
+    },
+    11
+   ],
+   "out": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD::11"
+  },
+  {
+   "args": [
+    {
+     "seccion": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD"
+    },
+    -1
+   ],
+   "out": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD::-1"
+  },
+  {
+   "args": [
+    {
+     "seccion": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD"
+    },
+    2.5
+   ],
+   "out": "SISTEMA DE ASEGURAMIENTO DE LA CALIDAD::2.5"
+  },
+  {
+   "args": [
+    {
+     "seccion": "X"
+    },
+    0
+   ],
+   "out": "X::0"
+  },
+  {
+   "args": [
+    {
+     "seccion": "X"
+    },
+    1
+   ],
+   "out": "X::1"
+  },
+  {
+   "args": [
+    {
+     "seccion": "X"
+    },
+    11
+   ],
+   "out": "X::11"
+  },
+  {
+   "args": [
+    {
+     "seccion": "X"
+    },
+    -1
+   ],
+   "out": "X::-1"
+  },
+  {
+   "args": [
+    {
+     "seccion": "X"
+    },
+    2.5
+   ],
+   "out": "X::2.5"
+  },
+  {
+   "args": [
+    {},
+    0
+   ],
+   "out": "undefined::0"
+  },
+  {
+   "args": [
+    {},
+    1
+   ],
+   "out": "undefined::1"
+  },
+  {
+   "args": [
+    {},
+    11
+   ],
+   "out": "undefined::11"
+  },
+  {
+   "args": [
+    {},
+    -1
+   ],
+   "out": "undefined::-1"
+  },
+  {
+   "args": [
+    {},
+    2.5
+   ],
+   "out": "undefined::2.5"
+  },
+  {
+   "args": [
+    {
+     "seccion": 3
+    },
+    0
+   ],
+   "out": "3::0"
+  },
+  {
+   "args": [
+    {
+     "seccion": 3
+    },
+    1
+   ],
+   "out": "3::1"
+  },
+  {
+   "args": [
+    {
+     "seccion": 3
+    },
+    11
+   ],
+   "out": "3::11"
+  },
+  {
+   "args": [
+    {
+     "seccion": 3
+    },
+    -1
+   ],
+   "out": "3::-1"
+  },
+  {
+   "args": [
+    {
+     "seccion": 3
+    },
+    2.5
+   ],
+   "out": "3::2.5"
+  },
+  {
+   "args": [
+    {
+     "seccion": ""
+    },
+    0
+   ],
+   "out": "::0"
+  },
+  {
+   "args": [
+    {
+     "seccion": ""
+    },
+    1
+   ],
+   "out": "::1"
+  },
+  {
+   "args": [
+    {
+     "seccion": ""
+    },
+    11
+   ],
+   "out": "::11"
+  },
+  {
+   "args": [
+    {
+     "seccion": ""
+    },
+    -1
+   ],
+   "out": "::-1"
+  },
+  {
+   "args": [
+    {
+     "seccion": ""
+    },
+    2.5
+   ],
+   "out": "::2.5"
+  },
+  {
+   "args": [
+    {
+     "seccion": null
+    },
+    0
+   ],
+   "out": "null::0"
+  },
+  {
+   "args": [
+    {
+     "seccion": null
+    },
+    1
+   ],
+   "out": "null::1"
+  },
+  {
+   "args": [
+    {
+     "seccion": null
+    },
+    11
+   ],
+   "out": "null::11"
+  },
+  {
+   "args": [
+    {
+     "seccion": null
+    },
+    -1
+   ],
+   "out": "null::-1"
+  },
+  {
+   "args": [
+    {
+     "seccion": null
+    },
+    2.5
+   ],
+   "out": "null::2.5"
+  }
+ ]
+}

@@ -124,7 +124,7 @@
 
     var side = document.getElementById('sidebar');
     if (side) side.innerHTML =
-      '<div class="marca"><span class="logo">B+</span><span>BPA <b>Plus</b></span></div>' +
+      '<div class="marca"><img class="logo" src="icons/icon-192.png?v=6" alt=""><span>BPA <b>Plus</b></span></div>' +
       '<button class="drog" id="dgSwitch" aria-haspopup="menu" aria-label="Droguería: ' + esc(dg.nombre) + ' · cambiar">' + drog + '</button>' +
       '<nav class="nav" aria-label="Secciones">' + NAV.map(item).join('') + '</nav>' +
       '<div class="pie">' +
@@ -138,7 +138,7 @@
 
     var top = document.getElementById('topbar');
     if (top) top.innerHTML =
-      '<span class="marca"><span class="logo">B+</span></span>' +
+      '<span class="marca"><img class="logo" src="icons/icon-192.png?v=6" alt=""></span>' +
       '<button class="drog" id="dgSwitchM" aria-haspopup="menu" aria-label="Droguería: ' + esc(dg.nombre) + ' · cambiar"><span class="drog-t"><b>' + esc(dg.nombre) + '</b></span>' + ico('chevron') + '</button>' +
       '<button class="icon-btn" id="alertBellM" aria-label="Alertas' + (alertN ? ' (' + alertN + ')' : '') + '">' + UI.icon('bell', 20) + (alertN ? '<span class="bell-badge">' + alertN + '</span>' : '') + '</button>';
 

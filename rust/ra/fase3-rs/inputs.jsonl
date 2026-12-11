@@ -1,0 +1,374 @@
+{"fn": "dias", "args": ["2026-12-03", {"$undefined": true}]}
+{"fn": "dias", "args": ["2026-12-03", null]}
+{"fn": "dias", "args": ["2026-12-03", ""]}
+{"fn": "dias", "args": ["2026-12-03", 0]}
+{"fn": "dias", "args": ["2026-12-03", "2026-12-03"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-12-02"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-12-04"]}
+{"fn": "dias", "args": ["2026-12-03", "2025-10-29"]}
+{"fn": "dias", "args": ["2026-12-03", "2027-02-01"]}
+{"fn": "dias", "args": ["2026-12-03", "2027-02-02"]}
+{"fn": "dias", "args": ["2026-12-03", "2027-01-31"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-02-30"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-13-01"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-00-10"]}
+{"fn": "dias", "args": ["2026-12-03", "99-01-01"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-12-03T10:00:00Z"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-1-5"]}
+{"fn": "dias", "args": ["2026-12-03", " 2026-12-05"]}
+{"fn": "dias", "args": ["2026-12-03", "2026/12/05"]}
+{"fn": "dias", "args": ["2026-12-03", "abc"]}
+{"fn": "dias", "args": ["2026-12-03", "2026-xx-01"]}
+{"fn": "dias", "args": ["2026-12-03", 20261203]}
+{"fn": "dias", "args": ["2026-12-03", true]}
+{"fn": "dias", "args": ["2026-12-03", "2028-02-29"]}
+{"fn": "dias", "args": ["2026-12-03", "1900-03-01"]}
+{"fn": "dias", "args": ["2026-12-03", "2100-03-01"]}
+{"fn": "edoc", "args": ["2026-12-03", {}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": null}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": ""}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": 0}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-12-03"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-12-02"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-12-04"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2025-10-29"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2027-02-01"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2027-02-02"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2027-01-31"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-02-30"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-13-01"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-00-10"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "99-01-01"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-12-03T10:00:00Z"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-1-5"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": " 2026-12-05"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026/12/05"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "abc"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2026-xx-01"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": 20261203}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": true}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2028-02-29"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "1900-03-01"}]}
+{"fn": "edoc", "args": ["2026-12-03", {"rev": "2100-03-01"}]}
+{"fn": "edoc", "args": ["2026-12-03", {}]}
+{"fn": "ecap", "args": ["2026-12-03", {}]}
+{"fn": "ecap", "args": ["2026-12-03", {"est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": null}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": null, "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": ""}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": 0}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": 0, "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-03"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-03", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-02"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-02", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-04"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-04", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2025-10-29"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2025-10-29", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2027-02-01"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2027-02-01", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2027-02-02"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2027-02-02", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2027-01-31"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2027-01-31", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-02-30"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-02-30", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-13-01"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-13-01", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-00-10"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-00-10", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "99-01-01"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "99-01-01", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-03T10:00:00Z"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-12-03T10:00:00Z", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-1-5"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-1-5", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": " 2026-12-05"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": " 2026-12-05", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026/12/05"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026/12/05", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "abc"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "abc", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-xx-01"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2026-xx-01", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": 20261203}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": 20261203, "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": true}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": true, "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2028-02-29"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2028-02-29", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "1900-03-01"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "1900-03-01", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2100-03-01"}]}
+{"fn": "ecap", "args": ["2026-12-03", {"fecha": "2100-03-01", "est": "realizada"}]}
+{"fn": "ecap", "args": ["2026-12-03", {}]}
+{"fn": "normTxt", "args": ["2026-12-03", {"$undefined": true}]}
+{"fn": "normTxt", "args": ["2026-12-03", null]}
+{"fn": "normTxt", "args": ["2026-12-03", ""]}
+{"fn": "normTxt", "args": ["2026-12-03", 0]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-12-03"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-12-02"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-12-04"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2025-10-29"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2027-02-01"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2027-02-02"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2027-01-31"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-02-30"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-13-01"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-00-10"]}
+{"fn": "normTxt", "args": ["2026-12-03", "99-01-01"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-12-03T10:00:00Z"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-1-5"]}
+{"fn": "normTxt", "args": ["2026-12-03", " 2026-12-05"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026/12/05"]}
+{"fn": "normTxt", "args": ["2026-12-03", "abc"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2026-xx-01"]}
+{"fn": "normTxt", "args": ["2026-12-03", 20261203]}
+{"fn": "normTxt", "args": ["2026-12-03", true]}
+{"fn": "normTxt", "args": ["2026-12-03", "2028-02-29"]}
+{"fn": "normTxt", "args": ["2026-12-03", "1900-03-01"]}
+{"fn": "normTxt", "args": ["2026-12-03", "2100-03-01"]}
+{"fn": "normTxt", "args": ["2026-12-03", "POE-ALM-001 Recepción.docx"]}
+{"fn": "normTxt", "args": ["2026-12-03", "POE ALM N°001 REVISION 07"]}
+{"fn": "normTxt", "args": ["2026-12-03", "FOR 12 temperatura"]}
+{"fn": "normTxt", "args": ["2026-12-03", "F-ALM-002"]}
+{"fn": "normTxt", "args": ["2026-12-03", "Registro de temperatura"]}
+{"fn": "normTxt", "args": ["2026-12-03", "Plano del local"]}
+{"fn": "normTxt", "args": ["2026-12-03", "Instructivo de limpieza"]}
+{"fn": "normTxt", "args": ["2026-12-03", "IT-03 datalogger"]}
+{"fn": "normTxt", "args": ["2026-12-03", "SOP_04 limpieza.pdf"]}
+{"fn": "normTxt", "args": ["2026-12-03", "Manual de calidad"]}
+{"fn": "normTxt", "args": ["2026-12-03", "PNO-1"]}
+{"fn": "normTxt", "args": ["2026-12-03", "guia 2"]}
+{"fn": "normTxt", "args": ["2026-12-03", "Programa anual"]}
+{"fn": "normTxt", "args": ["2026-12-03", "Plan de contingencia"]}
+{"fn": "normTxt", "args": ["2026-12-03", "REG-ALM-009 Orden"]}
+{"fn": "normTxt", "args": ["2026-12-03", "proc 5"]}
+{"fn": "normTxt", "args": ["2026-12-03", "Ñandú 1"]}
+{"fn": "normTxt", "args": ["2026-12-03", "ÁREA-3 almacén"]}
+{"fn": "normTxt", "args": ["2026-12-03", "formatos varios"]}
+{"fn": "normTxt", "args": ["2026-12-03", "registros.xlsx"]}
+{"fn": "normTxt", "args": ["2026-12-03", ".oculto"]}
+{"fn": "normTxt", "args": ["2026-12-03", "nombre."]}
+{"fn": "normTxt", "args": ["2026-12-03", "MAN 1 y POE 2"]}
+{"fn": "normTxt", "args": ["2026-12-03", ""]}
+{"fn": "normTxt", "args": ["2026-12-03", "POEs"]}
+{"fn": "normTxt", "args": ["2026-12-03", "  Almacén Ñandú  "]}
+{"fn": "normTxt", "args": ["2026-12-03", "ÀÉÎÕÜ çß ﬁ Ω Å 한"]}
+{"fn": "normTxt", "args": ["2026-12-03", "İstanbul"]}
+{"fn": "normTxt", "args": ["2026-12-03", "ΟΔΟΣ"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "POE-ALM-001 Recepción.docx"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "POE ALM N°001 REVISION 07"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "FOR 12 temperatura"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "F-ALM-002"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "Registro de temperatura"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "Plano del local"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "Instructivo de limpieza"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "IT-03 datalogger"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "SOP_04 limpieza.pdf"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "Manual de calidad"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "PNO-1"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "guia 2"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "Programa anual"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "Plan de contingencia"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "REG-ALM-009 Orden"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "proc 5"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "Ñandú 1"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "ÁREA-3 almacén"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "formatos varios"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "registros.xlsx"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", ".oculto"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "nombre."]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "MAN 1 y POE 2"]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", ""]}
+{"fn": "numeroEnNombre", "args": ["2026-12-03", "POEs"]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE-ALM-001 Recepción.docx"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE ALM N°001 REVISION 07"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "FOR 12 temperatura"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "F-ALM-002"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Registro de temperatura"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plano del local"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Instructivo de limpieza"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "IT-03 datalogger"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "SOP_04 limpieza.pdf"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Manual de calidad"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "PNO-1"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "guia 2"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Programa anual"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plan de contingencia"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "REG-ALM-009 Orden"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "proc 5"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Ñandú 1"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "ÁREA-3 almacén"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "formatos varios"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "registros.xlsx"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ".oculto"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "nombre."}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "MAN 1 y POE 2"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ""}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POEs"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d2", "codigo": "POE-ALM-003", "nombre": "Limpieza y sanitización del almacén", "tipo": "POE", "rev": "2026-11-21", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d3", "codigo": "FOR-ALM-011", "nombre": "Registro de recepción de mercadería", "tipo": "Formato", "rev": "2026-12-31", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d4", "codigo": "INS-ALM-021", "nombre": "Uso del datalogger de temperatura", "tipo": "Instructivo", "rev": "2026-11-30", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d5", "codigo": "MAN-CAL-031", "nombre": "Manual de Buenas Prácticas de Almacenamiento", "tipo": "Manual", "rev": "2028-04-16", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d6", "codigo": "F-ALM-002", "nombre": "Registro de temperatura", "tipo": "", "rev": "2026-11-30", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d7", "nombre": "Sin código", "rev": "2026-11-03", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d8", "codigo": "POE 7", "nombre": "Sin fecha", "tipo": "POE", "rev": null, "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE-ALM-001 Recepción.docx"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE ALM N°001 REVISION 07"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "FOR 12 temperatura"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "F-ALM-002"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Registro de temperatura"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plano del local"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Instructivo de limpieza"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "IT-03 datalogger"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "SOP_04 limpieza.pdf"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Manual de calidad"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "PNO-1"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "guia 2"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Programa anual"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plan de contingencia"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "REG-ALM-009 Orden"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "proc 5"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Ñandú 1"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "ÁREA-3 almacén"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "formatos varios"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "registros.xlsx"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ".oculto"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "nombre."}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "MAN 1 y POE 2"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ""}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POEs"}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d2", "codigo": "POE-ALM-003", "nombre": "Limpieza y sanitización del almacén", "tipo": "POE", "rev": "2026-11-21", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d3", "codigo": "FOR-ALM-011", "nombre": "Registro de recepción de mercadería", "tipo": "Formato", "rev": "2026-12-31", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d4", "codigo": "INS-ALM-021", "nombre": "Uso del datalogger de temperatura", "tipo": "Instructivo", "rev": "2026-11-30", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d5", "codigo": "MAN-CAL-031", "nombre": "Manual de Buenas Prácticas de Almacenamiento", "tipo": "Manual", "rev": "2028-04-16", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d6", "codigo": "F-ALM-002", "nombre": "Registro de temperatura", "tipo": "", "rev": "2026-11-30", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d7", "nombre": "Sin código", "rev": "2026-11-03", "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d8", "codigo": "POE 7", "nombre": "Sin fecha", "tipo": "POE", "rev": null, "version": 1}, ["POEs", "Formatos", "Instructivos", "Registros", "Manuales", "Programas", "Planes"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE-ALM-001 Recepción.docx"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE ALM N°001 REVISION 07"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "FOR 12 temperatura"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "F-ALM-002"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Registro de temperatura"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plano del local"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Instructivo de limpieza"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "IT-03 datalogger"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "SOP_04 limpieza.pdf"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Manual de calidad"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "PNO-1"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "guia 2"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Programa anual"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plan de contingencia"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "REG-ALM-009 Orden"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "proc 5"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Ñandú 1"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "ÁREA-3 almacén"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "formatos varios"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "registros.xlsx"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ".oculto"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "nombre."}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "MAN 1 y POE 2"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ""}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POEs"}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d2", "codigo": "POE-ALM-003", "nombre": "Limpieza y sanitización del almacén", "tipo": "POE", "rev": "2026-11-21", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d3", "codigo": "FOR-ALM-011", "nombre": "Registro de recepción de mercadería", "tipo": "Formato", "rev": "2026-12-31", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d4", "codigo": "INS-ALM-021", "nombre": "Uso del datalogger de temperatura", "tipo": "Instructivo", "rev": "2026-11-30", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d5", "codigo": "MAN-CAL-031", "nombre": "Manual de Buenas Prácticas de Almacenamiento", "tipo": "Manual", "rev": "2028-04-16", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d6", "codigo": "F-ALM-002", "nombre": "Registro de temperatura", "tipo": "", "rev": "2026-11-30", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d7", "nombre": "Sin código", "rev": "2026-11-03", "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d8", "codigo": "POE 7", "nombre": "Sin fecha", "tipo": "POE", "rev": null, "version": 1}, ["Procedimientos", "Registros", "Guías"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE-ALM-001 Recepción.docx"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE ALM N°001 REVISION 07"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "FOR 12 temperatura"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "F-ALM-002"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Registro de temperatura"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plano del local"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Instructivo de limpieza"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "IT-03 datalogger"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "SOP_04 limpieza.pdf"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Manual de calidad"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "PNO-1"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "guia 2"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Programa anual"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plan de contingencia"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "REG-ALM-009 Orden"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "proc 5"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Ñandú 1"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "ÁREA-3 almacén"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "formatos varios"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "registros.xlsx"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ".oculto"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "nombre."}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "MAN 1 y POE 2"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ""}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POEs"}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d2", "codigo": "POE-ALM-003", "nombre": "Limpieza y sanitización del almacén", "tipo": "POE", "rev": "2026-11-21", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d3", "codigo": "FOR-ALM-011", "nombre": "Registro de recepción de mercadería", "tipo": "Formato", "rev": "2026-12-31", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d4", "codigo": "INS-ALM-021", "nombre": "Uso del datalogger de temperatura", "tipo": "Instructivo", "rev": "2026-11-30", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d5", "codigo": "MAN-CAL-031", "nombre": "Manual de Buenas Prácticas de Almacenamiento", "tipo": "Manual", "rev": "2028-04-16", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d6", "codigo": "F-ALM-002", "nombre": "Registro de temperatura", "tipo": "", "rev": "2026-11-30", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d7", "nombre": "Sin código", "rev": "2026-11-03", "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d8", "codigo": "POE 7", "nombre": "Sin fecha", "tipo": "POE", "rev": null, "version": 1}, ["Otros documentos"]]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE-ALM-001 Recepción.docx"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POE ALM N°001 REVISION 07"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "FOR 12 temperatura"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "F-ALM-002"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Registro de temperatura"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plano del local"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Instructivo de limpieza"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "IT-03 datalogger"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "SOP_04 limpieza.pdf"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Manual de calidad"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "PNO-1"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "guia 2"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Programa anual"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Plan de contingencia"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "REG-ALM-009 Orden"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "proc 5"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "Ñandú 1"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "ÁREA-3 almacén"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "formatos varios"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "registros.xlsx"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ".oculto"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "nombre."}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "MAN 1 y POE 2"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": ""}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"codigo": "", "nombre": "POEs"}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d2", "codigo": "POE-ALM-003", "nombre": "Limpieza y sanitización del almacén", "tipo": "POE", "rev": "2026-11-21", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d3", "codigo": "FOR-ALM-011", "nombre": "Registro de recepción de mercadería", "tipo": "Formato", "rev": "2026-12-31", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d4", "codigo": "INS-ALM-021", "nombre": "Uso del datalogger de temperatura", "tipo": "Instructivo", "rev": "2026-11-30", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d5", "codigo": "MAN-CAL-031", "nombre": "Manual de Buenas Prácticas de Almacenamiento", "tipo": "Manual", "rev": "2028-04-16", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d6", "codigo": "F-ALM-002", "nombre": "Registro de temperatura", "tipo": "", "rev": "2026-11-30", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d7", "nombre": "Sin código", "rev": "2026-11-03", "version": 1}, []]}
+{"fn": "criterioDeDoc", "args": ["2026-12-03", {"id": "d8", "codigo": "POE 7", "nombre": "Sin fecha", "tipo": "POE", "rev": null, "version": 1}, []]}
+{"fn": "scoreCumplimiento", "args": ["2026-12-03", [{"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}, {"id": "d2", "codigo": "POE-ALM-003", "nombre": "Limpieza y sanitización del almacén", "tipo": "POE", "rev": "2026-11-21", "version": 1}, {"id": "d3", "codigo": "FOR-ALM-011", "nombre": "Registro de recepción de mercadería", "tipo": "Formato", "rev": "2026-12-31", "version": 1}, {"id": "d4", "codigo": "INS-ALM-021", "nombre": "Uso del datalogger de temperatura", "tipo": "Instructivo", "rev": "2026-11-30", "version": 1}, {"id": "d5", "codigo": "MAN-CAL-031", "nombre": "Manual de Buenas Prácticas de Almacenamiento", "tipo": "Manual", "rev": "2028-04-16", "version": 1}, {"id": "d6", "codigo": "F-ALM-002", "nombre": "Registro de temperatura", "tipo": "", "rev": "2026-11-30", "version": 1}, {"id": "d7", "nombre": "Sin código", "rev": "2026-11-03", "version": 1}, {"id": "d8", "codigo": "POE 7", "nombre": "Sin fecha", "tipo": "POE", "rev": null, "version": 1}], [{"id": "c0", "tema": "Inducción en BPA", "fecha": "2026-11-25", "est": "pendiente"}, {"id": "c1", "tema": "Cadena de frío", "fecha": "2026-12-18", "est": null}, {"id": "c2", "tema": "Control especial", "fecha": "2027-02-01", "est": "pendiente"}, {"id": "c3", "tema": "Limpieza", "fecha": "2026-10-24", "est": "realizada"}, {"id": "c4", "tema": "Trazabilidad", "fecha": "2027-04-02", "est": null}, {"id": "c5", "tema": "Sin fecha", "fecha": "", "est": null}, {"id": "c6", "fecha": "2026-11-25", "est": null}], [{"id": "i0", "area": "Almacén general", "prog": "2026-11-13", "real": "2026-11-15", "hall": 2}, {"id": "i1", "area": "Cadena de frío", "prog": "2026-12-28", "real": null, "hall": 0}, {"id": "i2", "area": "Almacén general", "prog": "2026-12-01", "real": null, "hall": 0}, {"id": "i3", "area": "Despacho", "prog": "2026-11-28", "real": "2026-11-29", "hall": "1"}, {"id": "i4", "area": "Sin fecha", "prog": "", "real": null}, {"id": "i5", "area": "Otra", "prog": "2026-12-28", "real": null}]]}
+{"fn": "scoreCumplimiento", "args": ["2026-12-03", [], [], []]}
+{"fn": "scoreCumplimiento", "args": ["2026-12-03", [{"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}], [], [{"id": "i1", "area": "Cadena de frío", "prog": "2026-12-28", "real": null, "hall": 0}]]}
+{"fn": "queHacer", "args": ["2026-12-03", [{"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}, {"id": "d2", "codigo": "POE-ALM-003", "nombre": "Limpieza y sanitización del almacén", "tipo": "POE", "rev": "2026-11-21", "version": 1}, {"id": "d3", "codigo": "FOR-ALM-011", "nombre": "Registro de recepción de mercadería", "tipo": "Formato", "rev": "2026-12-31", "version": 1}, {"id": "d4", "codigo": "INS-ALM-021", "nombre": "Uso del datalogger de temperatura", "tipo": "Instructivo", "rev": "2026-11-30", "version": 1}, {"id": "d5", "codigo": "MAN-CAL-031", "nombre": "Manual de Buenas Prácticas de Almacenamiento", "tipo": "Manual", "rev": "2028-04-16", "version": 1}, {"id": "d6", "codigo": "F-ALM-002", "nombre": "Registro de temperatura", "tipo": "", "rev": "2026-11-30", "version": 1}, {"id": "d7", "nombre": "Sin código", "rev": "2026-11-03", "version": 1}, {"id": "d8", "codigo": "POE 7", "nombre": "Sin fecha", "tipo": "POE", "rev": null, "version": 1}], [{"id": "c0", "tema": "Inducción en BPA", "fecha": "2026-11-25", "est": "pendiente"}, {"id": "c1", "tema": "Cadena de frío", "fecha": "2026-12-18", "est": null}, {"id": "c2", "tema": "Control especial", "fecha": "2027-02-01", "est": "pendiente"}, {"id": "c3", "tema": "Limpieza", "fecha": "2026-10-24", "est": "realizada"}, {"id": "c4", "tema": "Trazabilidad", "fecha": "2027-04-02", "est": null}, {"id": "c5", "tema": "Sin fecha", "fecha": "", "est": null}, {"id": "c6", "fecha": "2026-11-25", "est": null}], [{"id": "i0", "area": "Almacén general", "prog": "2026-11-13", "real": "2026-11-15", "hall": 2}, {"id": "i1", "area": "Cadena de frío", "prog": "2026-12-28", "real": null, "hall": 0}, {"id": "i2", "area": "Almacén general", "prog": "2026-12-01", "real": null, "hall": 0}, {"id": "i3", "area": "Despacho", "prog": "2026-11-28", "real": "2026-11-29", "hall": "1"}, {"id": "i4", "area": "Sin fecha", "prog": "", "real": null}, {"id": "i5", "area": "Otra", "prog": "2026-12-28", "real": null}]]}
+{"fn": "queHacer", "args": ["2026-12-03", [], [], []]}
+{"fn": "queHacer", "args": ["2026-12-03", [{"id": "d0", "codigo": "POE-ALM-001", "nombre": "Recepción de productos farmacéuticos", "tipo": "POE", "rev": "2027-10-19", "version": 1}, {"id": "d1", "codigo": "POE-ALM-002", "nombre": "Control de temperatura y humedad", "tipo": "POE", "rev": "2027-01-13", "version": 1}], [], [{"id": "i1", "area": "Cadena de frío", "prog": "2026-12-28", "real": null, "hall": 0}]]}
+{"fn": "dias", "args": ["2026-12-31", "2026-12-03"]}
+{"fn": "edoc", "args": ["2026-12-31", {"rev": "2027-01-15"}]}
+{"fn": "dias", "args": ["2024-02-29", "2026-12-03"]}
+{"fn": "edoc", "args": ["2024-02-29", {"rev": "2027-01-15"}]}
+{"fn": "dias", "args": ["2026-01-01", "2026-12-03"]}
+{"fn": "edoc", "args": ["2026-01-01", {"rev": "2027-01-15"}]}
+{"fn": "dias", "args": ["2026-02-30", "2026-12-03"]}
+{"fn": "edoc", "args": ["2026-02-30", {"rev": "2027-01-15"}]}
+{"fn": "dias", "args": ["26-12-03", "2026-12-03"]}
+{"fn": "edoc", "args": ["26-12-03", {"rev": "2027-01-15"}]}
+{"fn": "dias", "args": ["x", "2026-12-03"]}
+{"fn": "edoc", "args": ["x", {"rev": "2027-01-15"}]}

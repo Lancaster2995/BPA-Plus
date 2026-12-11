@@ -41,10 +41,17 @@ fn igual_que_el_js() {
                 "criterioDeDoc" => n::criterio_de_doc(&a[0], &a[1]).into(),
                 "scoreCumplimiento" => serde_json::from_str(&n::score_cumplimiento(&a[0], &a[1], &a[2], hoy)).unwrap(),
                 "queHacer" => serde_json::from_str(&n::que_hacer(&a[0], &a[1], &a[2], hoy)).unwrap(),
+                "recuperado" | "distribuida" | "enAlmacen" | "consumida" | "anio" | "nroDoc" | "clave" | "hallazgos"
+                | "checklistOficial" | "actaNueva" | "aplicarHallazgos" | "formatoActa" | "leerActa" => {
+                    let pedido = serde_json::json!({ "f": fun, "a": a, "hoy": hoy }).to_string();
+                    let t = n::despachar(&pedido).unwrap_or_else(|e| format!("{{\"error\":{}}}", Value::from(e)));
+                    let r: Value = serde_json::from_str(&t).unwrap();
+                    if let Some(x) = r.get("$js").and_then(Value::as_str) { serde_json::json!({ "$js": x }) } else { r }
+                }
                 otro => panic!("sin función para {otro}"),
             };
             total += 1;
-            let ok = if fun == "dias" || fun == "numeroEnNombre" { mismo_num(&obtenido, esperado) } else { &obtenido == esperado };
+            let ok = if matches!(fun.as_str(), "dias" | "numeroEnNombre" | "recuperado" | "distribuida" | "enAlmacen" | "consumida") { mismo_num(&obtenido, esperado) } else { &obtenido == esperado };
             if !ok {
                 fallas.push(format!("{fun}({}) → Rust {obtenido} · JS {esperado}", a.join(", ")));
             }

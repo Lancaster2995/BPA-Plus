@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 globalThis.window = globalThis;
 await import("../../js/domain.js");
 const D = window.BPAPLUS.domain;
-const { clave, nombreCorto, textoItem, contexto, mover, pendiente, dondeQuedo, primeroDe, responder, ruta, totalItems } = await import("../src/data.js");
+const { clave, nombreCorto, textoItem, contexto, mover, pendiente, dondeQuedo, primeroDe, responder, ruta, hojaDe, totalItems } = await import("../src/data.js");
 
 const acta = D.actaNueva({ id: "dg1", nombre: "ITC" });
 const L = acta.checklist;
@@ -73,9 +73,12 @@ assert.deepEqual(ruta("#/retiro/editar/r1"), { tab: "retiro", modo: "editar", id
 assert.deepEqual(ruta("#/retiro/raro"), { tab: "retiro", modo: "", id: "" }, "un tramo desconocido cae en la lista");
 assert.deepEqual(ruta("#/actas/programa/resultado/i1"), { tab: "actas", vista: "programa", modo: "resultado", id: "i1" });
 assert.deepEqual(ruta("#/actas"), { tab: "actas", nueva: false, insp: "" });
-assert.deepEqual(ruta("#/capacitaciones/nueva"), { tab: "mas", vista: "capacitaciones", modo: "nueva", id: "" });
-assert.deepEqual(ruta("#/almacen"), { tab: "mas", vista: "almacen" });
-assert.deepEqual(ruta("#/mas"), { tab: "mas" });
+assert.deepEqual(ruta("#/capacitaciones/nueva"), { tab: "capacitaciones", modo: "nueva", id: "" });
+assert.deepEqual(ruta("#/almacen"), { tab: "almacen" });
+assert.deepEqual(ruta("#/mas"), { tab: "panorama", hoja: "mas" });
+assert.deepEqual(ruta("#/documentos?h=mas"), { tab: "documentos", vista: "docs", ficha: "" }, "la hoja no cambia la sección");
+assert.equal(hojaDe("#/documentos?h=mas"), "mas");
+assert.equal(hojaDe("#/documentos"), "");
 
 // retiro.js (el mismo de la web): recuperado = suma de stocks; distribuida = la declarada o la mayor entrega
 globalThis.document = { createElement: () => ({}), addEventListener() {}, documentElement: { classList: {} } };

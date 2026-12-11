@@ -1,0 +1,27 @@
+{
+  "unit": "rust/ra/fase3/",
+  "files": 1,
+  "fingerprint": "b60a2a31d2e23609",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 2241,
+  "cases_hash": "61d24c9e4658e29f",
+  "coverage": {
+    "lines": 59,
+    "reached": 59,
+    "files": [
+      {
+        "file": "rust/ra/fase3/fase3.mjs",
+        "lines": 59,
+        "reached": 59,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 2241,
+  "dropped": 0,
+  "inapplicable": 0
+}

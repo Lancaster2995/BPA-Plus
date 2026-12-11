@@ -505,6 +505,21 @@ Deshacer, check diario, resumen del lunes, año, editar y quitar), `npm run chec
 375 (web `?demo` con el RUC de Open Medic, y móvil en modo demo). **Sin probar:** el push real (hay que
 activar con sesión en cada equipo) y la descarga del programa desde Drive con sesión.
 
+## Núcleo en Rust (2026-12-03 → 12-11) — `rust/`, spec `specs/003-reescritura-rust/`
+
+- `rust/src/` → `js/rust/bpa_nucleo.wasm`, cargado por `js/nucleo.js` (web, `autoinspecciones/` y
+  `movil-app/src/legacy.js`). Lleva fechas y estados (`dias`, `edoc`, `ecap`, `queHacer`,
+  `scoreCumplimiento`…), las cifras del retiro (`retiro.rs`), las actas (`actas.rs`, checklist de
+  291 ítems y 16 secciones), y los códigos y el cronograma del escaneo (`codigos.rs`, `cronograma.rs`;
+  `drive.js` delega 14 funciones y guarda la versión `…Js`).
+- Igualdad con el JS: `cargo test` (casos de `rust/casos/`), `node rust/probar-puente.mjs` y las gates
+  de rust-anything en `rust/ra/fase3`, `fase4`, `fase6`, `fase7`. Si cambia domain.js, retiro.js o drive.js
+  hay que volver a grabar los casos.
+- Peso: 973 KB crudo, unos 273 KB con brotli, como lo manda Firebase. La medición del 11/12 que daba
+  «Chrome lo recibe sin comprimir» leía archivos de la caché del service worker (`transferSize 0`),
+  no de la red: sin el service worker llega comprimido. El wasm se pide en el evento `load`.
+- La versión JS de cada función sigue como respaldo hasta que el usuario dé el visto bueno (T073).
+
 ## Pendiente
 
 Lo que queda está encargado en **[ENCARGO-CODEX-1.md](ENCARGO-CODEX-1.md)**, con criterios

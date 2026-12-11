@@ -92,6 +92,80 @@ pub fn campo<'a>(o: &'a Value, clave: &str) -> Option<&'a Value> {
     o.as_object().and_then(|m| m.get(clave))
 }
 
+/// Espacio en blanco de JS (`\s`, `trim`): no es el de Rust (U+0085 no, U+FEFF sí).
+pub fn blanco(c: char) -> bool {
+    matches!(c, '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'..='\u{200a}' | '\u{2028}' | '\u{2029}' | '\u{202f}' | '\u{205f}' | '\u{3000}' | '\u{feff}')
+}
+/// `\s` de JS dentro de una clase de fancy-regex.
+pub const S: &str = r"\t\n\x0B\x0C\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}";
+/// `s.trim()`
+pub fn trim(s: &str) -> &str {
+    s.trim_matches(blanco)
+}
+/// `s.length` (unidades UTF-16).
+pub fn largo(s: &str) -> usize {
+    s.encode_utf16().count()
+}
+/// `s.slice(a, b)` en unidades UTF-16 (`b` = `None` hasta el final; negativos desde el final).
+pub fn slice(s: &str, a: isize, b: Option<isize>) -> String {
+    let u: Vec<u16> = s.encode_utf16().collect();
+    let n = u.len() as isize;
+    let fija = |x: isize| if x < 0 { (n + x).max(0) } else { x.min(n) } as usize;
+    let (a, b) = (fija(a), fija(b.unwrap_or(n)));
+    if a >= b { String::new() } else { String::from_utf16_lossy(&u[a..b]) }
+}
+/// `s.padStart(n, '0')`
+pub fn pad0(s: &str, n: usize) -> String {
+    let l = largo(s);
+    if l >= n { s.to_string() } else { "0".repeat(n - l) + s }
+}
+
+fn indice(k: &str) -> Option<usize> {
+    if k == "0" || (!k.starts_with('0') && !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit())) {
+        k.parse::<u32>().ok().filter(|&n| n != u32::MAX).map(|n| n as usize)
+    } else {
+        None
+    }
+}
+/// `v[k]`: lanza el TypeError de JS si `v` es null o undefined.
+pub fn prop(v: Option<&Value>, k: &str) -> Result<Option<Value>, String> {
+    Ok(match v {
+        None | Some(Value::Null) => {
+            let que = if v.is_none() { "undefined" } else { "null" };
+            return Err(format!("TypeError: Cannot read properties of {que} (reading '{k}')"));
+        }
+        Some(Value::Object(m)) => m.get(k).cloned(),
+        Some(Value::Array(a)) if k == "length" => Some(Value::from(a.len())),
+        Some(Value::Array(a)) => indice(k).and_then(|i| a.get(i).cloned()),
+        Some(Value::String(s)) if k == "length" => Some(Value::from(largo(s))),
+        Some(Value::String(s)) => indice(k).filter(|&i| i < largo(s)).map(|i| Value::from(slice(s, i as isize, Some(i as isize + 1)))),
+        Some(_) => None,
+    })
+}
+/// `Object.keys(v)`, en el orden de JS: primero los índices de menor a mayor, luego el resto.
+pub fn claves(v: Option<&Value>) -> Result<Vec<String>, String> {
+    Ok(match v {
+        None | Some(Value::Null) => return Err("TypeError: Cannot convert undefined or null to object".into()),
+        Some(Value::Object(m)) => {
+            let mut ks: Vec<String> = m.keys().cloned().collect();
+            ks.sort_by_key(|k| indice(k).map_or((1, 0), |i| (0, i)));
+            ks
+        }
+        Some(Value::Array(a)) => (0..a.len()).map(|i| i.to_string()).collect(),
+        Some(Value::String(s)) => (0..largo(s)).map(|i| i.to_string()).collect(),
+        Some(_) => vec![],
+    })
+}
+/// `a === b` para lo que sale de JSON (dos objetos nunca son el mismo).
+pub fn identico(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (None, None) => true,
+        (Some(Value::Number(x)), Some(Value::Number(y))) => x.as_f64() == y.as_f64(),
+        (Some(x @ (Value::Null | Value::Bool(_) | Value::String(_))), Some(y)) => x == y,
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod t {
     use super::*;

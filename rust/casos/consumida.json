@@ -1,0 +1,2061 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "nombre": "INTELLIGENCE TECHNOLOGY COMPANY S.A.C. — Almacén",
+     "ruc": "20608966405",
+     "direccion": "Av. Manuel Olguín 501, Int. 1105 — Santiago de Surco, Lima",
+     "firmante": "",
+     "cargo": "Jefe de Almacén",
+     "guia": "GRE T001-27673",
+     "entregada": 1,
+     "stock": 0,
+     "fechaCarta": "2026-09-02",
+     "fechaResp": "2026-09-03"
+    }
+   ],
+   "out": 1
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "nombre": "INTELLIGENCE TECHNOLOGY COMPANY S.A.C.",
+     "ruc": "20608966405",
+     "direccion": "Av. Manuel Olguín 501, Int. 1105 — Santiago de Surco, Lima",
+     "firmante": "",
+     "cargo": "Gerente General",
+     "guia": "GRE EG07-00000285",
+     "entregada": 1,
+     "stock": 1,
+     "fechaCarta": "2026-09-02",
+     "fechaResp": "2026-09-03"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": 30,
+     "stock": 30
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 50,
+     "stock": 70
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": 40,
+     "stock": 15
+    }
+   ],
+   "out": 25
+  },
+  {
+   "args": [
+    {
+     "tipo": "cliente",
+     "entregada": "12",
+     "stock": "5"
+    }
+   ],
+   "out": 7
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "entregada": "",
+     "stock": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "tipo": "Almacen",
+     "stock": 3
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 1.5,
+     "stock": 0.25
+    }
+   ],
+   "out": 1.25
+  },
+  {
+   "args": [
+    {
+     "entregada": -4,
+     "stock": -2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "abc",
+     "stock": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": "Infinity",
+     "stock": "Infinity"
+    }
+   ],
+   "out": {
+    "$js": "NaN"
+   }
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": "-0"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.1,
+     "stock": 0.2
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "entregada": 0.7,
+     "stock": 0.1
+    }
+   ],
+   "out": 0.6
+  },
+  {
+   "args": [
+    {
+     "tipo": "almacen",
+     "stock": 0.1
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    "texto"
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    7
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    true
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": 0
+  }
+ ]
+}

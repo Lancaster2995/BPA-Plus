@@ -1,10 +1,10 @@
-// BPA Plus móvil (boceto aprobado el 2026-11-02, ../boceto-movil-bpaplus.html).
-// No es la web en pequeño: es el acta REGISTRO_004 en la mano para recorrer el almacén, el
-// panorama de la droguería activa y la consulta de documentos. Lo administrativo queda en la web.
+// BPA Plus móvil: la vista de 375 px del boceto (specs/003-reescritura-rust/boceto.html), con las
+// funciones de la spec 002: el acta REGISTRO_004 en la mano para recorrer el almacén, el panorama,
+// documentos, capacitaciones, programa, retiro y calendario. Lo administrativo queda en la web.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alerts, Avisos, Cal, Cloud, D, DB, R, UI } from "./legacy.js";
 import {
-  archivos, clave, contexto, dondeQuedo, mover, nombreCorto, pendiente, primeroDe, respondidos, responder, ruta, textoItem, urlDrive,
+  archivos, clave, contexto, dondeQuedo, hojaDe, mover, nombreCorto, pendiente, primeroDe, respondidos, responder, ruta, textoItem, urlDrive,
 } from "./data.js";
 
 const WEB_URL = "https://bpa-db.web.app/";
@@ -29,13 +29,28 @@ let avisar = () => {};
 UI.note = (msg) => avisar(msg);
 
 const Ico = ({ n, s = 20 }) => <span className="ico" aria-hidden="true" dangerouslySetInnerHTML={{ __html: UI.icon(n, s) }} />;
-const Logo = ({ s = 22 }) => (
-  <svg width={s} height={s} viewBox="0 0 64 64" aria-hidden="true">
-    <rect x="10" y="10" width="6" height="44" rx="2" fill="#173B58" />
-    <path d="M16 32a16 16 0 0 1 32 0h-8a8 8 0 0 0-16 0z" fill="#2370A1" />
-    <path d="M16 32a16 16 0 0 0 32 0h-8a8 8 0 0 1-16 0z" fill="#173B58" />
-  </svg>
+const Logo = ({ grande }) => <span className={"logo" + (grande ? " grande" : "")} aria-hidden="true">B+</span>;
+// Cabecera de sección del boceto: título, droguería y la acción primaria debajo.
+const Cab = ({ t, sub, children }) => (
+  <div className="cab"><div><h1>{t}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="acc">{children}</div>}</div>
 );
+const Vacio = ({ i, t, p, children }) => (
+  <div className="vacio"><span className="ico"><Ico n={i} s={22} /></span><h3>{t}</h3>{p && <p>{p}</p>}{children}</div>
+);
+// Fila de lista del boceto: icono, título y detalle, fecha, estado y acción. Tocar la fila abre su ficha.
+function Fila({ i, t, s, f, est, onClick, children }) {
+  const tecla = (e) => (e.key === "Enter" || e.key === " ") && e.target === e.currentTarget && (e.preventDefault(), onClick());
+  return (
+    <li role={onClick ? "button" : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={onClick ? tecla : undefined}>
+      {i && <span className="ico"><Ico n={i} s={18} /></span>}
+      <span className="t">{t}{s && <small>{s}</small>}</span>
+      {f && <span className="f">{f}</span>}
+      {est}
+      {children}
+    </li>
+  );
+}
+const sinBurbuja = (fn) => (e) => { e.stopPropagation(); fn(); };
 const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
 const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0) + "%";
 const porFecha = (a, b) => String(b.fecha || "").localeCompare(String(a.fecha || ""));
@@ -44,7 +59,7 @@ const enCurso = (actas) => actas.filter((a) => !a.completada).sort(porFecha);
 const urlItem = (id, p) => (p ? `/acta/${id}/${p.s + 1}/${p.i + 1}` : `/acta/${id}/cierre`);
 
 const esOscuro = () => document.documentElement.classList.contains("dark");
-function pintarTema() { document.getElementById("themeColor")?.setAttribute("content", esOscuro() ? "#0B1726" : "#173B58"); }
+function pintarTema() { document.getElementById("themeColor")?.setAttribute("content", esOscuro() ? "#0D1C2B" : "#173B58"); }
 function cambiarTema() {
   const t = esOscuro() ? "light" : "dark";
   document.documentElement.classList.toggle("dark", t === "dark");
@@ -59,11 +74,12 @@ export default function App() {
   const [errDatos, setErrDatos] = useState("");
   const [dgId, setDgId] = useState("");
   const [r, setR] = useState(() => ruta(location.hash));
+  const [hojaAbierta, setHoja] = useState(() => hojaDe(location.hash));
   const [online, setOnline] = useState(navigator.onLine);
 
   useEffect(() => {
     pintarTema();
-    emitir = () => setR(ruta(location.hash));
+    emitir = () => { setR(ruta(location.hash)); setHoja(hojaDe(location.hash)); };
     const red = () => setOnline(navigator.onLine);
     // Tocar un aviso push con la app abierta: el SW (public/push-sw.js) pide ir a su ruta sin recargar.
     const aviso = (e) => e.data && e.data.ir && nav.push(String(e.data.ir).replace(/^#/, ""));
@@ -182,36 +198,93 @@ export default function App() {
   } else if (r.tab === "retiro") {
     tabs = !formu;
     pantalla = <Retiros {...ctx} r={r} />;
-  } else if (r.tab === "mas") {
-    if (r.vista === "capacitaciones") { tabs = !formu; pantalla = <Capacitaciones {...ctx} r={r} />; }
-    else if (r.vista === "almacen") { tabs = false; pantalla = <InfoAlmacen dg={dg} guardar={guardar} />; }
-    else if (r.vista === "calendario") pantalla = <Calendario {...ctx} />;
-    else pantalla = <Mas dg={dg} byDg={byDg} />;
+  } else if (r.tab === "capacitaciones") {
+    tabs = !formu;
+    pantalla = <Capacitaciones {...ctx} r={r} />;
+  } else if (r.tab === "almacen") {
+    pantalla = <InfoAlmacen dg={dg} guardar={guardar} />;
+  } else if (r.tab === "calendario") {
+    pantalla = <Calendario {...ctx} />;
   } else if (r.tab === "documentos") {
     pantalla = <Documentos dg={dg} byDg={byDg} vista={r.vista} ficha={r.ficha} />;
   } else {
     pantalla = <Panorama {...ctx} />;
-    if (r.hoja === "droguerias") hoja = <HojaDroguerias {...ctx} />;
-    if (r.hoja === "alertas") hoja = <HojaAlertas {...ctx} />;
   }
+
+  // Las hojas van sobre la sección en la que se abren (#/…?h=mas); #/mas y #/alertas viejos, sobre el panorama.
+  const h = hojaAbierta || r.hoja || "";
+  const base = location.hash.split("?")[0].replace(/^#/, "") || "/";
+  const cerrar = () => nav.back(r.hoja ? "/" : base);
+  // Desde otra hoja (Más → Alertas) se reemplaza: atrás cierra de una vez.
+  const abrirHoja = (x, encima) => nav[encima ? "replace" : "push"]((r.hoja ? "/" : base) + "?h=" + x);
+  if (tabs && h === "droguerias") hoja = <HojaDroguerias {...ctx} cerrar={cerrar} />;
+  if (tabs && h === "alertas") hoja = <HojaAlertas {...ctx} cerrar={cerrar} />;
+  if (tabs && h === "mas") hoja = <HojaMas {...ctx} r={r} cerrar={cerrar} abrirHoja={abrirHoja} />;
 
   return (
     <div className={"app" + (tabs ? " con-tabs" : "")}>
+      {tabs && <TopBar dg={dg} online={online} abrir={() => abrirHoja("droguerias")} />}
       {pantalla}
-      {tabs && <Tabs tab={r.tab} />}
+      {tabs && <NavMovil r={r} mas={h === "mas"} abrirMas={() => (h === "mas" ? cerrar() : abrirHoja("mas"))} />}
       {hoja}
       <Toasts />
     </div>
   );
 }
 
+/* =============================== Barras (vista de 375 px del boceto) =============================== */
+function TopBar({ dg, online, abrir }) {
+  return (
+    <header className="top-movil">
+      <Logo />
+      <button className="drog" onClick={abrir} aria-haspopup="dialog" aria-label={"Droguería: " + dg.nombre + ". Cambiar"}>
+        <span>
+          <b>{dg.nombre}</b>
+          <small><span className={"sync-i" + (online ? "" : " off")} />{!Cloud ? "Demo local" : online ? "Sincronizado" : "Sin conexión · se envía al volver"}</small>
+        </span>
+        <Ico n="chevron" s={18} />
+      </button>
+    </header>
+  );
+}
+
+// Cuatro secciones y «Más» (hoja con Documentos de inspección, Información del almacén, Retiro,
+// Calendario y lo del pie de la web: alertas, avisos, tema, versión web, cerrar sesión).
+const SECCIONES = [["panorama", "/", "pan", "Panorama"], ["documentos", "/documentos", "doc", "Documentos"],
+  ["calendario", "/calendario", "calendar", "Calendario"], ["capacitaciones", "/capacitaciones", "gente", "Capacit."]];
+const EN_MAS = (r) => ["retiro", "almacen", "actas"].includes(r.tab) || (r.tab === "documentos" && r.vista === "exp");
+function NavMovil({ r, mas, abrirMas }) {
+  const actual = EN_MAS(r) ? "mas" : r.tab;
+  return (
+    <nav className="nav-movil" aria-label="Navegación">
+      {SECCIONES.map(([id, p, ic, l]) => (
+        <button key={id} aria-current={!mas && actual === id ? "page" : undefined}
+          onClick={() => (actual !== id || mas || r.modo || r.vista === "programa" ? nav.replace(p) : window.scrollTo(0, 0))}>
+          <Ico n={ic} />{l}
+        </button>
+      ))}
+      <button aria-current={mas || actual === "mas" ? "page" : undefined} aria-expanded={mas} onClick={abrirMas}><Ico n="mas" />Más</button>
+    </nav>
+  );
+}
+
 /* =============================== Panorama =============================== */
-function Panorama({ dg, byDg, guardar, alertas, online }) {
+/* Las listas «Vencido / Este mes / Próximo» de la web (views.js vDashboard), salidas de queHacer.
+   El puntaje y los indicadores se quitaron por redundantes (contracts/interfaz.md). */
+const ICO_KIND = { doc: "doc", cap: "gente", insp: "ins" };
+const fechaTodo = (t) => (t.kind === "doc" ? t.obj.rev : t.kind === "cap" ? t.obj.fecha : t.obj.real || t.obj.prog);
+function Panorama({ dg, byDg, guardar }) {
   const docs = byDg("documentos"), caps = byDg("capacitaciones"), insp = byDg("inspecciones"), actas = byDg("actas").map(normalizar);
-  const sc = D.scoreCumplimiento(docs, caps, insp);
-  const todo = D.queHacer(docs, caps, insp);
   const abiertas = enCurso(actas);
   const actual = abiertas[0];
+  const mes = D.isoHoy().slice(0, 7);
+  const grupos = { vencido: [], mes: [], prox: [] };
+  D.queHacer(docs, caps, insp).forEach((t) => {
+    const f = fechaTodo(t);
+    if (t.nivel === "urgente") grupos.vencido.push(t);
+    else if (f && String(f).slice(0, 7) <= mes) grupos.mes.push(t);
+    else grupos.prox.push(t);
+  });
 
   const iniciar = (i) => {
     const a = abiertas.find((x) => x.inspeccionId === i.id);
@@ -222,68 +295,58 @@ function Panorama({ dg, byDg, guardar, alertas, online }) {
     UI.haptic(10);
     avisar("Capacitación marcada como realizada", { label: "Deshacer", fn: () => guardar("capacitaciones", c) });
   };
+  const estado = (t) => {
+    if (t.nivel === "urgente") return <span className="tag vencido">{t.kind === "insp" && t.obj.real ? "Sin cerrar" : "Vencido"}</span>;
+    return t.kind === "doc" ? <span className="tag por_vencer">Por vencer</span> : <span className="tag">Pendiente</span>;
+  };
   const fila = (t, k) => {
-    const o = t.obj;
-    let lado = <span className={"tag " + t.nivel}>{NIVEL[t.nivel]}</span>, abrir = null;
+    const o = t.obj, f = fechaTodo(t);
+    let abrir = null, accion = null;
     if (t.kind === "doc") abrir = () => nav.push("/documentos/ficha/" + o.id);
-    if (t.kind === "cap") lado = <button className="act" onClick={() => realizada(o)}>Realizada</button>;
-    if (t.kind === "insp" && !o.real) lado = <button className="act" onClick={() => iniciar(o)}>{abiertas.some((a) => a.inspeccionId === o.id) ? "Seguir acta" : "Iniciar acta"}</button>;
+    if (t.kind === "cap") {
+      abrir = () => nav.push("/capacitaciones/ficha/" + o.id);
+      accion = <button className="btn peq" onClick={sinBurbuja(() => realizada(o))}>Realizada</button>;
+    }
+    if (t.kind === "insp" && !o.real) {
+      abrir = () => nav.push("/actas/programa/ficha/" + o.id);
+      accion = <button className="btn peq" onClick={sinBurbuja(() => iniciar(o))}>{abiertas.some((a) => a.inspeccionId === o.id) ? "Seguir acta" : "Iniciar acta"}</button>;
+    }
     if (t.kind === "insp" && o.real) {
       const a = actas.filter((x) => x.inspeccionId === o.id).sort(porFecha)[0];
-      if (a) abrir = () => nav.push("/acta/" + a.id);
+      abrir = a ? () => nav.push("/acta/" + a.id) : () => nav.push("/actas/programa/ficha/" + o.id);
     }
-    const txt = <span className="tx"><b>{t.titulo}</b><span className="sub">{t.sub}</span></span>;
     return (
-      <div className="todo-row" key={k}>
-        {abrir ? <button className="todo-btn" onClick={abrir}>{txt}</button> : txt}
-        {lado}
-      </div>
+      <Fila key={k} i={ICO_KIND[t.kind]} t={<b>{t.titulo}</b>} s={t.sub} f={f ? D.fLocal(f) : null} est={estado(t)} onClick={abrir}>
+        {accion || <button className="btn peq" onClick={sinBurbuja(abrir)}>Abrir</button>}
+      </Fila>
     );
   };
+  const bloque = (titulo, lista) => lista.length > 0 && (
+    <section className="panel" key={titulo}><h2>{titulo}</h2><ul className="lista">{lista.map(fila)}</ul></section>
+  );
+  const hay = grupos.vencido.length + grupos.mes.length + grupos.prox.length > 0;
 
   return (
-    <>
-      <header className="dghead">
-        <span className="logo"><Logo /></span>
-        <button className="dgname" onClick={() => nav.push("/droguerias")} aria-label="Cambiar droguería">
-          <b>{dg.nombre}</b>
-          <small><span className={"dot-sync" + (online ? "" : " off")} /><span className="mono">{dg.ruc ? "RUC " + dg.ruc : "Sin RUC"}</span> · {!Cloud ? "Demo local" : online ? "Conectado" : "Sin conexión"} ▾</small>
-        </button>
-        <button className="bell" onClick={() => nav.push("/alertas")} aria-label={"Alertas" + (alertas.length ? " (" + alertas.length + ")" : "")}>
-          <Ico n="bell" />{alertas.length > 0 && <span className="badge">{alertas.length}</span>}
-        </button>
-      </header>
-      <main className="pad cuerpo">
-        {actual ? <ActaCta a={actual} insp={insp} /> : (
-          <section className="card acta-cta">
-            <div className="k">Autoinspección</div>
-            <div className="t">Sin acta en curso</div>
-            <div className="s">Empieza una desde la autoinspección programada o en blanco.</div>
-            <button className="btn pri" onClick={() => nav.push("/actas/nueva")}><Ico n="plus" />Nueva acta</button>
+    <main className="main">
+      <Cab t="Panorama" sub={dg.nombre} />
+      <div className="pila">
+        {actual && <ActaCta a={actual} insp={insp} />}
+        {bloque("Vencido", grupos.vencido)}
+        {bloque("Este mes", grupos.mes)}
+        {bloque("Próximo", grupos.prox)}
+        {!hay && (
+          <section className="panel">
+            {docs.length
+              ? <Vacio i="check" t="Todo al día" p="Nada vencido ni pendiente en esta droguería." />
+              : <Vacio i="scan" t="Aún no hay documentos" p="Escanea la carpeta BPA de la droguería desde la versión web y la app arma la lista con sus fechas.">
+                  <a className="btn pri" href={WEB_URL + "#/documentos"} target="_blank" rel="noopener noreferrer"><Ico n="scan" s={18} />Escanear en la web</a>
+                </Vacio>}
           </section>
         )}
-        <section className="card score" aria-label="Cumplimiento">
-          <div className="ring">
-            <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" className="r-bg" /><circle cx="18" cy="18" r="15.9" className="r-fg" strokeDasharray={sc.score + " 100"} /></svg>
-            <b>{sc.score}%</b>
-          </div>
-          <div className="meters">
-            <Medidor l="Documentos al día" n={sc.docsOK} t={sc.docsTot} />
-            <Medidor l="Capacitaciones al día" n={sc.capsOK} t={sc.capsTot} />
-            <Medidor l="Autoinspecciones" n={sc.inspOK} t={sc.inspTot} />
-          </div>
-        </section>
-        <h2 className="sec-t">Qué hacer ahora</h2>
-        {todo.length ? <section className="card todo">{todo.map(fila)}</section>
-          : <section className="card vacio"><Ico n="check" /> Nada vencido ni atrasado en esta droguería.</section>}
-      </main>
-    </>
+      </div>
+    </main>
   );
 }
-
-const Medidor = ({ l, n, t }) => (
-  <div><span>{l}</span><span className="mono">{n}/{t}</span><em><i style={{ width: pct(n, t) }} /></em></div>
-);
 
 function seguir(a) {
   nav.push("/acta/" + a.id);
@@ -294,27 +357,15 @@ function ActaCta({ a, insp }) {
   const h = D.hallazgos(a), dq = dondeQuedo(a), L = a.checklist.length;
   const destino = insp.find((i) => i.id === a.inspeccionId);
   return (
-    <section className="card acta-cta">
-      <div className="k">Acta en curso</div>
-      <div className="t">Acta N.° <span className="mono">{a.numActa || "—"}</span> · {destino ? destino.area : a.almacen}</div>
-      <div className="s">Sección {dq ? dq.s + 1 : L} de {L} · <span className="mono">{h.evaluados} / {h.total}</span> ítems · {plural(h.critico, "crítico", "críticos")}, {plural(h.mayor, "mayor", "mayores")}</div>
-      <div className="bar"><i style={{ width: pct(h.evaluados, h.total) }} /></div>
-      <button className="btn pri" onClick={() => seguir(a)}>Seguir el recorrido</button>
+    <section className="panel">
+      <h2>Acta en curso</h2>
+      <div className="resumen">
+        <div className="fila-res"><b>Acta N.° <span className="mono">{a.numActa || "—"}</span> · {destino ? destino.area : a.almacen}</b></div>
+        <p className="nota">Sección {dq ? dq.s + 1 : L} de {L} · <span className="mono">{h.evaluados} / {h.total}</span> ítems · {plural(h.critico, "crítico", "críticos")}, {plural(h.mayor, "mayor", "mayores")}</p>
+        <div className="bar"><i style={{ width: pct(h.evaluados, h.total) }} /></div>
+        <button className="btn pri ancho" onClick={() => seguir(a)}>Seguir el recorrido</button>
+      </div>
     </section>
-  );
-}
-
-function Tabs({ tab }) {
-  const T = [["panorama", "/", "dashboard", "Panorama"], ["actas", "/actas", "clipboard", "Acta"], ["documentos", "/documentos", "doc", "Documentos"],
-    ["retiro", "/retiro", "flag", "Retiro"], ["mas", "/mas", "menu", "Más"]];
-  return (
-    <nav className="tabs" aria-label="Secciones">
-      {T.map(([id, p, ic, l]) => (
-        <button key={id} className={"tab" + (tab === id ? " on" : "")} aria-current={tab === id ? "page" : undefined} onClick={() => tab !== id && nav.replace(p)}>
-          <span className="ic"><Ico n={ic} /></span>{l}
-        </button>
-      ))}
-    </nav>
   );
 }
 
@@ -323,29 +374,32 @@ function Actas({ dg, byDg }) {
   const insp = byDg("inspecciones");
   const actas = byDg("actas").map(normalizar).sort((x, y) => (x.completada ? 1 : 0) - (y.completada ? 1 : 0) || porFecha(x, y));
   return (
-    <>
-      <header className="ptop"><h1>Actas de inspección</h1><p>REGISTRO_004 · {dg.nombre}</p><SegActa vista="actas" /></header>
-      <main className="pad cuerpo">
-        <button className="btn pri" onClick={() => nav.push("/actas/nueva")}><Ico n="plus" />Nueva acta</button>
-        {actas.length ? (
-          <section className="card lista" style={{ marginTop: 14 }}>
+    <main className="main">
+      <Cab t="Autoinspecciones" sub={"Acta REGISTRO_004 · " + dg.nombre}>
+        <button className="btn pri" onClick={() => nav.push("/actas/nueva")}><Ico n="plus" s={18} />Nueva acta</button>
+      </Cab>
+      <SegActa vista="actas" />
+      {actas.length ? (
+        <section className="panel">
+          <ul className="lista">
             {actas.map((a) => {
               const h = D.hallazgos(a), destino = insp.find((i) => i.id === a.inspeccionId);
               return (
-                <button key={a.id} className="arow" onClick={() => nav.push("/acta/" + a.id)}>
-                  <span className="tx">
-                    <b>Acta N.° <span className="mono">{a.numActa || "—"}</span></b>
-                    <span className="sub">{D.fLocal(a.fecha)}{a.auditor ? " · " + a.auditor : ""}{destino ? " · " + destino.area : ""}{h.abiertos ? " · " + plural(h.abiertos, "hallazgo", "hallazgos") : ""}</span>
-                    <small className="mini"><i style={{ width: pct(h.evaluados, h.total) }} /></small>
-                  </span>
-                  <span className={"tag " + (a.completada ? "ok" : "pronto")}>{a.completada ? "Completada" : pct(h.evaluados, h.total)}</span>
-                </button>
+                <Fila key={a.id} i="ins" onClick={() => nav.push("/acta/" + a.id)}
+                  t={<b>Acta N.° <span className="mono">{a.numActa || "—"}</span>{destino ? " · " + destino.area : ""}</b>}
+                  s={[a.auditor, h.abiertos ? plural(h.abiertos, "hallazgo", "hallazgos") : "", `${h.evaluados} / ${h.total} ítems`].filter(Boolean).join(" · ")}
+                  f={D.fLocal(a.fecha)}
+                  est={<span className={"tag " + (a.completada ? "ok" : "pronto")}>{a.completada ? "Completada" : "En progreso (" + pct(h.evaluados, h.total) + ")"}</span>} />
               );
             })}
-          </section>
-        ) : <p className="vacio-txt">Todavía no hay actas en esta droguería.</p>}
-      </main>
-    </>
+          </ul>
+        </section>
+      ) : (
+        <section className="panel">
+          <Vacio i="ins" t="Sin actas" p="Empieza el acta REGISTRO_004 desde una autoinspección programada o en blanco, y recorre el almacén ítem por ítem." />
+        </section>
+      )}
+    </main>
   );
 }
 
@@ -376,12 +430,12 @@ function DatosActa({ acta, dg, inspecciones, titulo, boton, onGuardar }) {
   };
   return (
     <div className="pantalla">
-      <header className="ahead compacto">
-        <button className="back" onClick={() => nav.back("/actas")}>‹ Volver</button>
-        <h3>{titulo}</h3>
+      <header className="ahead">
+        <button className="btn ter peq back" onClick={() => nav.back("/actas")}>← Volver</button>
+        <h1>{titulo}</h1>
         <div className="meta">REGISTRO_004 · {dg.nombre}</div>
       </header>
-      <form className="form pad" onSubmit={enviar}>
+      <form className="form" onSubmit={enviar}>
         <label>Acta N.°<input className="inp mono" {...campo("numActa")} placeholder="001-2026" /></label>
         <label>Autoinspección destino
           <select className="inp" {...campo("inspeccionId")}>
@@ -426,8 +480,8 @@ function Mapa({ a, insp }) {
   return (
     <div className="pantalla">
       <header className="ahead">
-        <button className="back" onClick={() => nav.back("/actas")}>‹ Volver</button>
-        <h3>Acta N.° <span className="mono">{a.numActa || "—"}</span></h3>
+        <button className="btn ter peq back" onClick={() => nav.back("/actas")}>← Actas</button>
+        <h1>Acta N.° <span className="mono">{a.numActa || "—"}</span></h1>
         <div className="meta">REGISTRO_004 · {destino ? destino.area : a.almacen} · {D.fLocal(a.fecha)}{a.auditor ? " · " + a.auditor : ""}</div>
         <div className="bar"><i style={{ width: pct(h.evaluados, h.total) }} /></div>
         <div className="hall">
@@ -435,25 +489,27 @@ function Mapa({ a, insp }) {
           <span><b>{h.menor}</b>Menores</span><span><b>{h.evaluados}</b>de {h.total}</span>
         </div>
       </header>
-      <main className="pad cuerpo mapa">
-        <section className="card secs">
-          <button className="srow" onClick={() => nav.push(`/acta/${a.id}/datos`)}>
-            <span className="n"><Ico n="edit" s={14} /></span><span className="tx">Datos generales del acta</span><span className="cnt">›</span>
-          </button>
-          {L.map((sec, s) => {
-            const d = respondidos(a, s), t = sec.items.length;
-            return (
-              <button key={s} className={"srow" + (d === t ? " done" : dq && dq.s === s ? " cur" : "")} onClick={() => ir(s, primeroDe(a, s))}>
-                <span className="n">{d === t ? "✓" : s + 1}</span>
-                <span className="tx">{nombreCorto(sec.seccion)}<small><i style={{ width: pct(d, t) }} /></small></span>
-                <span className="cnt">{d}/{t}</span>
-              </button>
-            );
-          })}
-          <button className="srow" onClick={() => nav.push(`/acta/${a.id}/cierre`)}>
-            <span className="n"><Ico n="check" s={14} /></span><span className="tx">Cierre y resultado</span><span className="cnt">›</span>
-          </button>
-        </section>
+      <main className="main">
+        <nav className="panel" aria-label="Secciones del acta">
+          <ul className="secs">
+            <li><button onClick={() => nav.push(`/acta/${a.id}/datos`)}>
+              <span className="n"><Ico n="edit" s={16} /></span><span className="tx">Datos generales del acta</span><Ico n="right" s={16} />
+            </button></li>
+            {L.map((sec, s) => {
+              const d = respondidos(a, s), t = sec.items.length;
+              return (
+                <li key={s} className={d === t ? "done" : ""}><button aria-current={!!dq && dq.s === s} onClick={() => ir(s, primeroDe(a, s))}>
+                  <span className="n">{d === t ? <Ico n="check" s={16} /> : s + 1}</span>
+                  <span className="tx">{nombreCorto(sec.seccion)}</span>
+                  <span className="p">{d === t ? "listo" : d + "/" + t}</span>
+                </button></li>
+              );
+            })}
+            <li><button onClick={() => nav.push(`/acta/${a.id}/cierre`)}>
+              <span className="n"><Ico n="check" s={16} /></span><span className="tx">Cierre y resultado</span><Ico n="right" s={16} />
+            </button></li>
+          </ul>
+        </nav>
       </main>
       <div className="sticky">
         <button className="btn pri" onClick={() => (dq ? ir(dq.s, dq.i) : nav.push(`/acta/${a.id}/cierre`))}>
@@ -484,14 +540,14 @@ function Item({ a, s, i, guardar, online }) {
   return (
     <div className="pantalla item">
       <header className="itop">
-        <button className="back" onClick={() => nav.back(`/acta/${a.id}`)}>‹ {nombreCorto(sec.seccion)}</button>
+        <button className="btn ter peq back" onClick={() => nav.back(`/acta/${a.id}`)}><span>←</span><span>{nombreCorto(sec.seccion)}</span></button>
         <span className="pos">ítem {i + 1} / {sec.items.length}</span>
       </header>
       <div className={"ticks" + (sec.items.length > 40 ? " muchos" : "")} aria-hidden="true">
         {sec.items.map((_, k) => <i key={k} className={k === i ? "cur" : a.respuestas[clave(sec, k)]?.v || ""} />)}
       </div>
-      {!online && <div className="offline">● Sin conexión · se guarda en el teléfono y se envía al volver</div>}
-      <section className="card qcard">
+      {!online && <div className="aviso warn" role="status"><Ico n="cloudoff" s={18} />Sin conexión: se guarda en el teléfono y se envía al volver.</div>}
+      <section className="panel qcard">
         <div className="qsec">Sección {s + 1} · {nombreCorto(sec.seccion)}</div>
         {ctx && <div className="ctx">{ctx.ref && <b>{ctx.ref}) </b>}{ctx.texto}</div>}
         <h2 className="q">{!ctx && it.ref && <span className="ref">{it.ref}) </span>}{textoItem(it)}</h2>
@@ -500,19 +556,19 @@ function Item({ a, s, i, guardar, online }) {
       {r.v === "no" && (
         <div className="obs">
           <label htmlFor="obs">Observación del hallazgo</label>
-          <textarea id="obs" ref={obsRef} className="ta" rows={3} value={r.obs || ""} onChange={obs} placeholder="Qué se encontró y dónde…" />
-          <div className="hint">🎤 Dicta con el micrófono del teclado · se guarda mientras escribes</div>
+          <textarea id="obs" ref={obsRef} className="inp" rows={3} value={r.obs || ""} onChange={obs} placeholder="Qué se encontró y dónde…" />
+          <div className="nota">Puedes dictar con el micrófono del teclado. Se guarda mientras escribes.</div>
         </div>
       )}
       <footer className="ifoot">
-        <div className="yn">
-          <button className={"si" + (r.v === "si" ? " sel" : "")} aria-pressed={r.v === "si"} onClick={() => marcar("si")}><Ico n="check" s={22} />Sí</button>
-          <button className={"no" + (r.v === "no" ? " sel" : "")} aria-pressed={r.v === "no"} onClick={() => marcar("no")}><Ico n="x" s={22} />No</button>
+        <div className="sino" role="group" aria-label={"Respuesta " + (s + 1) + "." + (i + 1)}>
+          <button className="si" aria-pressed={r.v === "si"} onClick={() => marcar("si")}><Ico n="check" s={20} />Sí</button>
+          <button className="no" aria-pressed={r.v === "no"} onClick={() => marcar("no")}><Ico n="x" s={20} />No</button>
         </div>
         <div className="nav2">
-          <button disabled={!antes} onClick={() => ir(antes)}>‹ Anterior</button>
-          <button onClick={() => ir(pendiente(a, s, i))}>Saltar</button>
-          <button className="next" onClick={() => ir(mover(a, s, i, 1))}>Siguiente ›</button>
+          <button className="btn ter" disabled={!antes} onClick={() => ir(antes)}>Anterior</button>
+          <button className="btn ter" onClick={() => ir(pendiente(a, s, i))}>Saltar</button>
+          <button className="btn ter" onClick={() => ir(mover(a, s, i, 1))}>Siguiente</button>
         </div>
       </footer>
     </div>
@@ -534,13 +590,13 @@ function Cierre({ a, insp, guardar }) {
   };
   return (
     <div className="pantalla">
-      <header className="ahead compacto">
-        <button className="back" onClick={() => nav.back(`/acta/${a.id}`)}>‹ Secciones</button>
-        <h3>Cierre del acta</h3>
+      <header className="ahead">
+        <button className="btn ter peq back" onClick={() => nav.back(`/acta/${a.id}`)}>← Secciones</button>
+        <h1>Cierre del acta</h1>
         <div className="meta">Acta N.° {a.numActa || "—"} · {D.fLocal(a.fecha)}</div>
       </header>
-      <main className="pad cuerpo form">
-        <section className="card resumen">
+      <main className="form">
+        <section className="panel resumen">
           <div className="fila-res"><span>Ítems evaluados</span><b className="mono">{h.evaluados} / {h.total} ({pct(h.evaluados, h.total)})</b></div>
           <div className="bar"><i style={{ width: pct(h.evaluados, h.total) }} /></div>
           <div className="chips">
@@ -559,8 +615,8 @@ function Cierre({ a, insp, guardar }) {
         <label>Observaciones adicionales<textarea className="inp" rows={3} {...texto("observAdicionales")} /></label>
         <label>Evaluación y conclusiones<textarea className="inp" rows={3} {...texto("conclusiones")} /></label>
         <label>Propuestas de medidas correctivas<textarea className="inp" rows={3} {...texto("medidas")} /></label>
-        <section className="card resultado">
-          <h4>Resultado de la autoinspección</h4>
+        <section className="panel resultado">
+          <h2>Resultado de la autoinspección</h2>
           {!destino && <p>Vincula el acta a una autoinspección en <button className="link" onClick={() => nav.push(`/acta/${a.id}/datos`)}>Datos generales</button> para registrar su resultado.</p>}
           {destino && destino.real && <p><b>{destino.area}</b>: registrado el {D.fLocal(destino.real)} · {plural(destino.hall || 0, "hallazgo abierto", "hallazgos abiertos")}.</p>}
           {destino && !destino.real && (
@@ -577,91 +633,88 @@ function Cierre({ a, insp, guardar }) {
 }
 
 /* =============================== Documentos y expediente =============================== */
+const FILT_DOC = [["todos", "Todos"], ["vigente", "Vigentes"], ["por_vencer", "Por vencer"], ["vencido", "Vencidos"]];
 function Documentos({ dg, byDg, vista, ficha }) {
   const [q, setQ] = useState("");
+  const [filt, setFilt] = useState("todos");
   const docs = byDg("documentos"), ins = byDg("documentosInspeccion");
   const nq = D.normTxt(q);
-  const base = vista === "exp" ? "/documentos/expediente" : "/documentos";
+  const exp = vista === "exp";
+  const base = exp ? "/documentos/expediente" : "/documentos";
   const abrir = (id) => nav.push(base + "/ficha/" + id);
 
-  // Agrupados por criterio y ordenados como en la vista Documentos de la web.
-  const crit = dg.criterios && dg.criterios.length ? dg.criterios : D.CRITERIOS_DEFAULT;
-  const grupos = new Map(crit.concat(D.MISC_LABEL).map((c) => [c, []]));
-  docs.filter((d) => !nq || D.normTxt(d.codigo + " " + d.nombre + " " + d.area).includes(nq)).forEach((d) => {
-    const c = D.criterioDeDoc(d, crit);
-    if (!grupos.has(c)) grupos.set(c, []);
-    grupos.get(c).push(d);
-  });
-  grupos.forEach((l) => l.sort((x, y) => {
-    const nx = D.numeroEnNombre(x.codigo || x.nombre), ny = D.numeroEnNombre(y.codigo || y.nombre);
-    return nx !== ny ? nx - ny : (x.codigo || "").localeCompare(y.codigo || "");
-  }));
-
-  const secciones = D.SECCIONES_INSPECCION.map((s) => ({ s, filas: D.docsSeccion(s, ins) }));
-  const requeridos = secciones.flatMap((x) => x.filas.filter((f) => f.tipo));
-  const cargados = requeridos.filter((f) => archivos(f.d).length).length;
-
   let cuerpo;
-  if (vista === "exp") {
-    let grupoPrevio = null;
-    cuerpo = (
-      <>
-        <p className="avance">{cargados} de {requeridos.length} requeridos cargados</p>
-        {secciones.map(({ s, filas }) => {
-          const vis = filas.filter((x) => !nq || D.normTxt(x.titulo).includes(nq));
-          const cab = s.grupo && s.grupo !== grupoPrevio ? <h2 className="sec-t">{s.grupo}</h2> : null;
-          grupoPrevio = s.grupo || null;
-          if (!vis.length && nq) return null;
-          return (
-            <React.Fragment key={s.id}>
-              {cab}
-              <h3 className={s.grupo ? "sub-t" : "sec-t"}>{s.titulo}</h3>
-              <section className="card dlist">
-                {vis.length ? vis.map((x, k) => {
-                  const n = archivos(x.d).length;
-                  return (
-                    <button key={k} className="drow" disabled={!n} onClick={() => abrir(x.d.id)}>
-                      <span className="tx"><span className="nm">{x.titulo}</span><span className="sub">{n ? plural(n, "archivo", "archivos") : "Se carga desde la web"}</span></span>
-                      <span className={"tag " + (n ? "ok" : "pronto")}>{n ? "Cargado" : "Pendiente"}</span>
-                    </button>
-                  );
-                }) : <p className="vacio-txt">Aún no hay documentos.</p>}
-              </section>
-            </React.Fragment>
-          );
-        })}
-      </>
-    );
+  if (exp) {
+    // Documentos de inspección: el expediente para la visita de DIGEMID, por grupo y sección.
+    const secciones = D.SECCIONES_INSPECCION.map((s) => ({ s, filas: D.docsSeccion(s, ins).filter((x) => !nq || D.normTxt(x.titulo).includes(nq)) }));
+    cuerpo = secciones.filter((x) => x.filas.length || !nq).map(({ s, filas }) => (
+      <section className="panel" key={s.id}>
+        <h2 className="grupo-t">{s.titulo}{s.grupo && <small>· {s.grupo}</small>}</h2>
+        {filas.length ? (
+          <ul className="lista">
+            {filas.map((x, k) => {
+              const n = archivos(x.d).length;
+              return (
+                <Fila key={k} i="doc" t={<b>{x.titulo}</b>} onClick={n ? () => abrir(x.d.id) : undefined}
+                  s={n ? plural(n, "archivo", "archivos") : x.tipo ? "Requerido · sin archivo (se carga desde la web)" : "Sin archivo (se carga desde la web)"}
+                  est={<span className={"tag " + (n ? "ok" : x.tipo ? "vencido" : "")}>{n ? "Cargado" : "Falta"}</span>}>
+                  {n > 0 && <button className="btn peq" onClick={sinBurbuja(() => abrir(x.d.id))}>Abrir</button>}
+                </Fila>
+              );
+            })}
+          </ul>
+        ) : <Vacio i="carp" t="Aún no hay documentos" p="Se cargan desde la versión web." />}
+      </section>
+    ));
+    if (!cuerpo.length) cuerpo = <section className="panel"><Vacio i="search" t="Ninguno coincide" p="Prueba con otro nombre." /></section>;
   } else {
+    // Agrupados por criterio y ordenados como en la vista Documentos de la web.
+    const crit = dg.criterios && dg.criterios.length ? dg.criterios : D.CRITERIOS_DEFAULT;
+    const grupos = new Map(crit.concat(D.MISC_LABEL).map((c) => [c, []]));
+    docs.filter((d) => (!nq || D.normTxt(d.codigo + " " + d.nombre + " " + d.area).includes(nq)) && (filt === "todos" || D.edoc(d) === filt)).forEach((d) => {
+      const c = D.criterioDeDoc(d, crit);
+      if (!grupos.has(c)) grupos.set(c, []);
+      grupos.get(c).push(d);
+    });
+    grupos.forEach((l) => l.sort((x, y) => {
+      const nx = D.numeroEnNombre(x.codigo || x.nombre), ny = D.numeroEnNombre(y.codigo || y.nombre);
+      return nx !== ny ? nx - ny : (x.codigo || "").localeCompare(y.codigo || "");
+    }));
     const llenos = [...grupos].filter(([, l]) => l.length);
     cuerpo = llenos.length ? llenos.map(([c, l]) => (
-      <React.Fragment key={c}>
-        <h2 className="sec-t">{c} <span className="cuenta">· {l.length}</span></h2>
-        <section className="card dlist">
-          {l.map((d) => (
-            <button key={d.id} className="drow" onClick={() => abrir(d.id)}>
-              <span className="tx"><code>{d.codigo}</code><span className="nm">{d.nombre}</span></span>
-              <span className={"tag " + D.edoc(d)}>{D.EST_LABEL[D.edoc(d)]}</span>
-            </button>
-          ))}
-        </section>
-      </React.Fragment>
-    )) : <p className="vacio-txt">{docs.length ? "Ningún documento coincide con la búsqueda." : "Todavía no hay documentos en esta droguería."}</p>;
+      <section className="panel" key={c}>
+        <h2 className="grupo-t">{c} <small>· {l.length}</small></h2>
+        <ul className="lista sin-ico">
+          {l.map((d) => {
+            const e = D.edoc(d);
+            return (
+              <Fila key={d.id} onClick={() => abrir(d.id)} t={<><span className="mono">{d.codigo}</span><b>{d.nombre}</b></>}
+                s={"Versión " + String(d.version || 1).padStart(2, "0") + (d.rev ? " · revisar " + D.fLocal(d.rev) : " · sin fecha de revisión")}
+                est={<span className={"tag " + e}>{D.EST_LABEL[e]}</span>} />
+            );
+          })}
+        </ul>
+      </section>
+    )) : (
+      <section className="panel">
+        {docs.length ? <Vacio i="search" t="Ningún documento coincide" p="Prueba con otro código o quita el filtro de estado." />
+          : <Vacio i="doc" t="Sin documentos" p="Escanea la carpeta «BPA Plus» de Drive o agrega documentos desde la versión web." />}
+      </section>
+    );
   }
 
-  const d = ficha && (vista === "exp" ? ins : docs).find((x) => x.id === ficha);
+  const d = ficha && (exp ? ins : docs).find((x) => x.id === ficha);
+  const req = exp && D.SECCIONES_INSPECCION.flatMap((s) => D.docsSeccion(s, ins).filter((f) => f.tipo));
   return (
     <>
-      <header className="ptop">
-        <h1>Documentos</h1>
-        <label className="search"><Ico n="search" s={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={vista === "exp" ? "Buscar en el expediente…" : "Código o nombre…"} aria-label="Buscar" /></label>
-        <div className="seg" role="tablist">
-          <button role="tab" aria-selected={vista !== "exp"} className={vista !== "exp" ? "on" : ""} onClick={() => nav.replace("/documentos")}>Documentos · {docs.length}</button>
-          <button role="tab" aria-selected={vista === "exp"} className={vista === "exp" ? "on" : ""} onClick={() => nav.replace("/documentos/expediente")}>Expediente de inspección</button>
-        </div>
-      </header>
-      <main className="pad cuerpo">{cuerpo}</main>
-      {d && (vista === "exp" ? <FichaExpediente d={d} onClose={() => nav.back(base)} /> : <FichaDoc d={d} onClose={() => nav.back(base)} />)}
+      <main className="main">
+        {exp ? <Cab t="Documentos de inspección" sub={`${dg.nombre} · expediente para la visita de DIGEMID · ${req.filter((f) => archivos(f.d).length).length} de ${req.length} requeridos cargados`} />
+          : <Cab t="Documentos" sub={dg.nombre} />}
+        <label className="buscar"><Ico n="search" s={18} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={exp ? "Buscar en el expediente" : "Buscar por código o título"} aria-label="Buscar documentos" /></label>
+        {!exp && <Filtros opciones={FILT_DOC} valor={filt} cuenta={(v) => (v === "todos" ? docs.length : docs.filter((x) => D.edoc(x) === v).length)} onChange={setFilt} />}
+        <div className="pila">{cuerpo}</div>
+      </main>
+      {d && (exp ? <FichaExpediente d={d} onClose={() => nav.back(base)} /> : <FichaDoc d={d} onClose={() => nav.back(base)} />)}
     </>
   );
 }
@@ -669,10 +722,10 @@ function Documentos({ dg, byDg, vista, ficha }) {
 function FichaDoc({ d, onClose }) {
   const f = D.fDias(D.dias(d.rev));
   return (
-    <Hoja onClose={onClose} titulo={d.codigo}>
+    <Hoja completa onClose={onClose} titulo={d.codigo}>
       <div className="fhead"><code>{d.codigo}</code><span className={"tag " + DIAS_CLS[f.cls]}>{f.txt}</span></div>
-      <h4>{d.nombre}</h4>
-      <dl className="kv">
+      <h3>{d.nombre}</h3>
+      <dl className="dl">
         <dt>Tipo</dt><dd>{d.tipo || "—"}</dd>
         <dt>Área</dt><dd>{d.area || "—"}</dd>
         <dt>Versión</dt><dd className="mono">V{String(d.version || 1).padStart(2, "0")}</dd>
@@ -685,9 +738,9 @@ function FichaDoc({ d, onClose }) {
 
 function FichaExpediente({ d, onClose }) {
   return (
-    <Hoja onClose={onClose} titulo={d.nombre}>
+    <Hoja completa onClose={onClose} titulo={d.nombre}>
       <div className="fhead"><span className="tag ok">Expediente de inspección</span></div>
-      <h4>{d.nombre}</h4>
+      <h3>{d.nombre}</h3>
       <ArchivosDrive lista={archivos(d)} />
     </Hoja>
   );
@@ -734,14 +787,15 @@ function useForm(init) {
     </label>
   );
   const falla = (k, msg) => { setErr({ [k]: msg }); setTimeout(() => document.getElementById("f_" + k)?.focus(), 0); return false; };
-  return { f, set, setF, t, inp, sel, falla };
+  const reiniciar = (v) => { setF(v); setErr({}); };
+  return { f, set, setF, t, inp, sel, falla, reiniciar };
 }
 
 function Cabecera({ titulo, sub, volver, fallback }) {
   return (
-    <header className="ahead compacto">
-      <button className="back" onClick={() => nav.back(fallback)}>‹ {volver}</button>
-      <h3>{titulo}</h3>
+    <header className="ahead">
+      <button className="btn ter peq back" onClick={() => nav.back(fallback)}>← {volver}</button>
+      <h1>{titulo}</h1>
       {sub && <div className="meta">{sub}</div>}
     </header>
   );
@@ -757,7 +811,7 @@ const ArchivoLink = ({ a }) => {
 
 /* =============================== Retiro de mercado (js/retiro.js) =============================== */
 const esSim = (x) => x.simulacro !== false;
-const TagRetiro = ({ x }) => <span className={"tag " + (esSim(x) ? "pronto" : "urgente")}>{esSim(x) ? "Simulacro" : "Retiro real"}</span>;
+const TagRetiro = ({ x }) => (esSim(x) ? <span className="sim">SIMULACRO</span> : <span className="tag urgente">Retiro real</span>);
 
 function Retiros({ dg, byDg, guardar, r }) {
   const rs = byDg("retiros").slice().sort((a, b) => String(b.cartaFabFecha || "").localeCompare(String(a.cartaFabFecha || "")));
@@ -766,23 +820,21 @@ function Retiros({ dg, byDg, guardar, r }) {
   if (r.modo && r.modo !== "nueva" && !x) return <Aviso titulo="Ese retiro ya no está" texto="Quizá se eliminó desde la web." volver />;
   return (
     <>
-      <header className="ptop"><h1>Retiro de mercado</h1><p>{plural(rs.length, "simulacro", "simulacros")} · {dg.nombre}</p></header>
-      <main className="pad cuerpo">
-        <button className="btn pri" onClick={() => nav.push("/retiro/nueva")}><Ico n="plus" />Nuevo simulacro</button>
-        {rs.length ? (
-          <section className="card lista" style={{ marginTop: 14 }}>
-            {rs.map((y) => (
-              <button key={y.id} className="arow" onClick={() => nav.push("/retiro/ficha/" + y.id)}>
-                <span className="tx">
-                  <b>{y.producto}</b>
-                  <span className="sub">Lote <span className="mono">{y.lote}</span> · {D.fLocal(y.cartaFabFecha)}</span>
-                  <span className="sub">{y.manual ? "Expediente cargado" : `Recuperado ${R.recuperado(y)} de ${R.distribuida(y)} · ${plural((y.dests || []).length, "destinatario", "destinatarios")}`}</span>
-                </span>
-                <TagRetiro x={y} />
-              </button>
-            ))}
-          </section>
-        ) : <p className="vacio-txt">Sin simulacros de retiro. Carga el producto, el lote y a quién se le distribuyó: BPA Plus arma los documentos del expediente.</p>}
+      <main className="main">
+        <Cab t="Retiro de mercado" sub={dg.nombre}>
+          <button className="btn pri" onClick={() => nav.push("/retiro/nueva")}><Ico n="plus" s={18} />Simulacro de retiro</button>
+        </Cab>
+        <section className="panel">
+          {rs.length ? (
+            <ul className="lista">
+              {rs.map((y) => (
+                <Fila key={y.id} i="ret" onClick={() => nav.push("/retiro/ficha/" + y.id)} t={<b>{y.producto}</b>}
+                  s={<>Lote <span className="mono">{y.lote}</span> · {y.manual ? "expediente cargado" : `recuperado ${R.recuperado(y)} de ${R.distribuida(y)} · ${plural((y.dests || []).length, "destinatario", "destinatarios")}`}</>}
+                  f={"Carta del fabricante " + D.fLocal(y.cartaFabFecha)} est={<TagRetiro x={y} />} />
+              ))}
+            </ul>
+          ) : <Vacio i="ret" t="Sin simulacros ni retiros" p="Carga producto, lote y destinatarios: BPA Plus arma los diez documentos del expediente." />}
+        </section>
       </main>
       {x && r.modo === "ficha" && <FichaRetiro x={x} dg={dg} onClose={() => nav.back("/retiro")} />}
     </>
@@ -794,10 +846,10 @@ function FichaRetiro({ x, dg, onClose }) {
   const keys = docs.map((d) => d.key);
   const otros = arch.filter((a) => !keys.includes(a.doc));
   return (
-    <Hoja onClose={onClose} titulo={x.producto}>
+    <Hoja completa onClose={onClose} titulo={x.producto}>
       <div className="fhead"><code>Lote {x.lote}</code><TagRetiro x={x} /></div>
-      <h4>{x.producto}</h4>
-      <dl className="kv">
+      <h3>{x.producto}</h3>
+      <dl className="dl">
         {x.manual ? <><dt>Fecha del retiro</dt><dd>{D.fLocal(x.cartaFabFecha)}</dd></> : <>
           <dt>Fabricante</dt><dd>{x.fabricante || "—"}</dd>
           <dt>Carta</dt><dd><span className="mono">{x.cartaFabNum || "—"}</span> · {D.fLocal(x.cartaFabFecha)}</dd>
@@ -808,7 +860,7 @@ function FichaRetiro({ x, dg, onClose }) {
       </dl>
       {!x.manual && (
         <>
-          <h5 className="sub-t">Expediente · {docs.length} documentos</h5>
+          <h4>Expediente · {docs.length} documentos</h4>
           <ol className="docs-ret">
             {docs.map((d) => (
               <li key={d.key}>{d.label}{arch.filter((a) => a.doc === d.key).map((a, k) => <ArchivoLink key={k} a={a} />)}</li>
@@ -816,11 +868,11 @@ function FichaRetiro({ x, dg, onClose }) {
           </ol>
         </>
       )}
-      <h5 className="sub-t">{x.manual ? `Archivos del expediente (${arch.length})` : "Otros archivos"}</h5>
+      <h4>{x.manual ? `Archivos del expediente (${arch.length})` : "Otros archivos"}</h4>
       {otros.length ? otros.map((a, k) => <ArchivoLink key={k} a={a} />) : <p className="nota">Sin archivos. Se cargan desde la versión web.</p>}
-      <div className="dos acciones">
-        {!x.manual && <button className="btn ghost" onClick={() => nav.push("/retiro/editar/" + x.id)}><Ico n="edit" />Editar</button>}
-        <a className="btn ghost" href={WEB_URL + "#/retiros"} target="_blank" rel="noopener noreferrer"><Ico n="print" />Imprimir (web)</a>
+      <div className="acc">
+        {!x.manual && <button className="btn" onClick={() => nav.push("/retiro/editar/" + x.id)}><Ico n="edit" />Editar</button>}
+        <a className="btn" href={WEB_URL + "#/retiros"} target="_blank" rel="noopener noreferrer"><Ico n="print" />Imprimir (web)</a>
       </div>
     </Hoja>
   );
@@ -867,9 +919,9 @@ function FormRetiro({ dg, x, guardar }) {
   return (
     <div className="pantalla">
       <Cabecera titulo={x ? "Editar simulacro" : "Nuevo simulacro de retiro"} sub={dg.nombre} volver="Retiro" fallback="/retiro" />
-      <form className="form pad" onSubmit={enviar} noValidate>
+      <form className="form" onSubmit={enviar} noValidate>
         <label className="check"><input type="checkbox" checked={f.simulacro !== false} onChange={(e) => set("simulacro", e.target.checked)} />Es un simulacro (se marca en todos los documentos)</label>
-        <h2 className="sec-t">Producto</h2>
+        <h2>Producto</h2>
         {inp("producto", "Producto")}
         <div className="dos">{inp("lote", "Lote / serie", { mono: true })}{inp("rs", "Registro sanitario", { mono: true })}</div>
         {inp("distribuida", "Unidades del lote (importación)", n)}
@@ -880,14 +932,14 @@ function FormRetiro({ dg, x, guardar }) {
           {inp("factura", "Factura / invoice del ingreso")}
           {inp("facturaFecha", "Fecha de la factura", { type: "date" })}
         </details>
-        <h2 className="sec-t">Carta del fabricante</h2>
+        <h2>Carta del fabricante</h2>
         {inp("fabricante", "Fabricante")}
         <div className="dos">{inp("cartaFabNum", "N° de carta", { mono: true })}{inp("cartaFabFecha", "Fecha de la carta", { type: "date" })}</div>
         <div className="dos">{inp("fabFirmante", "Quien firma")}{inp("fabCargo", "Cargo")}</div>
         {inp("motivo", "Motivo del retiro")}
-        <h2 className="sec-t">Destinatarios · {f.dests.length}</h2>
+        <h2>Destinatarios · {f.dests.length}</h2>
         {f.dests.map((d, i) => (
-          <section className="card dest" key={i}>
+          <section className="panel dest" key={i}>
             <div className="dest-top">
               <b>Destinatario {i + 1}</b>
               <button type="button" className="link peligro" onClick={() => set("dests", f.dests.filter((_, j) => j !== i))}>Quitar</button>
@@ -905,7 +957,7 @@ function FormRetiro({ dg, x, guardar }) {
             <div className="dos">{di(i, "fechaCarta", "Fecha de la carta", { type: "date" })}{di(i, "fechaResp", "Fecha de la respuesta", { type: "date" })}</div>
           </section>
         ))}
-        <button type="button" className="btn ghost" onClick={() => set("dests", f.dests.concat(DEST_NUEVO()))}><Ico n="plus" />Agregar destinatario</button>
+        <button type="button" className="btn" onClick={() => set("dests", f.dests.concat(DEST_NUEVO()))}><Ico n="plus" />Agregar destinatario</button>
         <p className="nota">Recuperado: <b>{R.recuperado(f)}</b> de <b>{num(f.distribuida)}</b> unidad(es).</p>
         <details className="mas">
           <summary>Cierre y eficacia</summary>
@@ -919,35 +971,6 @@ function FormRetiro({ dg, x, guardar }) {
         <button className="btn pri" type="submit">Guardar</button>
       </form>
     </div>
-  );
-}
-
-/* =============================== Más =============================== */
-function Mas({ dg, byDg }) {
-  const caps = byDg("capacitaciones"), real = caps.filter((c) => D.ecap(c) === "realizada").length;
-  return (
-    <>
-      <header className="ptop"><h1>Más</h1><p>{dg.nombre}</p></header>
-      <main className="pad cuerpo">
-        <section className="card lista">
-          <button className="arow" onClick={() => nav.push("/calendario")}>
-            <Ico n="calendar" /><span className="tx"><b>Calendario</b><span className="sub">Lo que mandan los POE, con su fecha</span></span><span className="cnt">›</span>
-          </button>
-          <button className="arow" onClick={() => nav.push("/capacitaciones")}>
-            <Ico n="cap" /><span className="tx"><b>Capacitaciones</b><span className="sub">{real} de {caps.length} realizadas</span></span><span className="cnt">›</span>
-          </button>
-          <button className="arow" onClick={() => nav.push("/actas/programa")}>
-            <Ico n="calendar" /><span className="tx"><b>Programa de autoinspecciones</b><span className="sub">{plural(byDg("inspecciones").filter((i) => !i.real).length, "pendiente", "pendientes")}</span></span><span className="cnt">›</span>
-          </button>
-          <button className="arow" onClick={() => nav.push("/almacen")}>
-            <Ico n="building" /><span className="tx"><b>Información del almacén</b><span className="sub">{dg.ruc ? "RUC " + dg.ruc : "Sin RUC"}{dg.registroDigemid ? " · Reg. " + dg.registroDigemid : ""}</span></span><span className="cnt">›</span>
-          </button>
-          <a className="arow" href={WEB_URL} target="_blank" rel="noopener noreferrer">
-            <Ico n="dashboard" /><span className="tx"><b>Abrir la versión web</b><span className="sub">Imprimir, cargar archivos y formatos propios</span></span><span className="cnt">›</span>
-          </a>
-        </section>
-      </main>
-    </>
   );
 }
 
@@ -970,38 +993,45 @@ function Calendario({ data, dg, byDg, guardar, borrar }) {
   const hay = CAL_GRUPOS.some(([k]) => g[k].length);
   return (
     <>
-      <header className="ptop">
-        <button className="back" onClick={() => nav.back("/mas")}>‹ Más</button>
-        <h1>Calendario</h1><p>{dg.nombre}</p>
-      </header>
-      <main className="pad cuerpo">
-        {!acts.length && <p className="vacio-txt">Esta droguería no tiene calendario todavía. Se arma desde la versión web.</p>}
-        {rutinas.map(([xs, clave, t]) => (
-          <section key={t} className="card lista" style={{ marginBottom: 14 }}>
-            <h3 className="sheet-t" style={{ padding: "12px 16px 0" }}>{t}</h3>
-            {xs.map((a) => (
-              <label key={a.id} className="arow" style={{ cursor: "pointer" }}>
-                <input type="checkbox" checked={!!marcas[a.id + "@" + clave]} onChange={() => rut(a, clave)} style={{ width: 20, height: 20, flex: "none" }} />
-                <span className="tx"><b style={marcas[a.id + "@" + clave] ? { textDecoration: "line-through", opacity: 0.6 } : null}>{a.nombre}</b><span className="sub">{[a.registro, a.nota].filter(Boolean).join(" · ")}</span></span>
-              </label>
-            ))}
-          </section>
-        ))}
-        {CAL_GRUPOS.filter(([k]) => g[k].length).map(([k, t]) => (
-          <section key={k} className="card lista" style={{ marginBottom: 14 }}>
-            <h3 className="sheet-t" style={{ padding: "12px 16px 0", color: k === "venc" ? "var(--bad)" : undefined }}>{t}</h3>
-            {g[k].map((o) => (
-              <div key={o.id} className="arow">
-                <span className="tx"><b style={o.estado === "hecha" ? { textDecoration: "line-through", opacity: 0.6 } : null}>{o.act.nombre}</b>
-                  <span className="sub">{D.fLocal(o.fecha)}{o.estado === "reprog" ? " · reprogramada" : ""} · {Cal.frecTexto(o.act)}{o.act.registro ? " · " + o.act.registro : ""}</span></span>
-                {o.estado === "hecha"
-                  ? (o.marca ? <button className="act" onClick={() => borrar("calendarioMarcas", o.marca, "Vuelve a pendiente")}>Deshacer</button> : <span className="tag realizada">Hecha</span>)
-                  : <button className="act" onClick={() => hecha(o)}>Hecha</button>}
-              </div>
-            ))}
-          </section>
-        ))}
-        {acts.length > 0 && !hay && <p className="vacio-txt">Nada pendiente con fecha.</p>}
+      <main className="main">
+        <Cab t="Calendario" sub={dg.nombre + " · lo que mandan los POE, con su fecha"} />
+        <div className="pila">
+          {!acts.length && <section className="panel"><Vacio i="calendar" t="Sin calendario" p="Esta droguería no tiene calendario todavía. Se arma desde la versión web." /></section>}
+          {rutinas.map(([xs, clave, t]) => (
+            <section key={t} className="panel">
+              <h2>{t}</h2>
+              <ul className="lista sin-ico">
+                {xs.map((a) => {
+                  const ok = !!marcas[a.id + "@" + clave];
+                  return (
+                    <li key={a.id} className="check" onClick={(e) => e.target.tagName !== "INPUT" && rut(a, clave)}>
+                      <input type="checkbox" checked={ok} onChange={() => rut(a, clave)} aria-label={a.nombre} />
+                      <span className="t"><b className={ok ? "hecha" : ""}>{a.nombre}</b>{(a.registro || a.nota) && <small>{[a.registro, a.nota].filter(Boolean).join(" · ")}</small>}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+          {CAL_GRUPOS.filter(([k]) => g[k].length).map(([k, t]) => (
+            <section key={k} className="panel">
+              <h2>{t}</h2>
+              <ul className="lista sin-ico">
+                {g[k].map((o) => (
+                  <Fila key={o.id} t={<b className={o.estado === "hecha" ? "hecha" : ""}>{o.act.nombre}</b>}
+                    s={Cal.frecTexto(o.act) + (o.act.registro ? " · " + o.act.registro : "")}
+                    f={D.fLocal(o.fecha) + (o.estado === "reprog" ? " · reprogramada" : "")}
+                    est={k === "venc" && o.estado !== "hecha" ? <span className="tag vencido">Vencido</span> : o.estado === "hecha" ? <span className="tag realizada">Hecha</span> : null}>
+                    {o.estado === "hecha"
+                      ? (o.marca && <button className="btn peq" onClick={() => borrar("calendarioMarcas", o.marca, "Vuelve a pendiente")}>Deshacer</button>)
+                      : <button className="btn peq" onClick={() => hecha(o)}>Hecha</button>}
+                  </Fila>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {acts.length > 0 && !hay && <section className="panel"><Vacio i="check" t="Nada pendiente con fecha" /></section>}
+        </div>
       </main>
     </>
   );
@@ -1014,9 +1044,9 @@ const FILT_CAP = [["todos", "Todas"], ["pendiente", "Pendientes"], ["realizada",
 
 function Filtros({ opciones, valor, cuenta, onChange }) {
   return (
-    <div className={"seg n" + opciones.length} role="tablist">
+    <div className="seg" role="group" aria-label="Filtro">
       {opciones.map(([v, l]) => (
-        <button key={v} role="tab" aria-selected={valor === v} className={valor === v ? "on" : ""} onClick={() => onChange(v)}>{l}<small>{cuenta(v)}</small></button>
+        <button key={v} aria-pressed={valor === v} onClick={() => onChange(v)}>{l}<small>{cuenta(v)}</small></button>
       ))}
     </div>
   );
@@ -1030,28 +1060,40 @@ function Capacitaciones({ dg, byDg, guardar, borrar, r }) {
   if (r.modo && r.modo !== "nueva" && !c) return <Aviso titulo="Esa capacitación ya no está" texto="Quizá se eliminó desde la web." volver />;
   const cuenta = (v) => (v === "todos" ? all.length : all.filter((y) => D.ecap(y) === v).length);
   const caps = all.filter((y) => filt === "todos" || D.ecap(y) === filt).sort((a, b) => D.dias(a.fecha) - D.dias(b.fecha));
+  // Cronograma por mes, como en el boceto («Diciembre 2026»).
+  const meses = [...caps.reduce((m, y) => {
+    const k = y.fecha ? new Date(y.fecha.slice(0, 7) + "-15").toLocaleDateString("es-PE", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase()).replace(" de ", " ") : "Sin fecha";
+    return m.set(k, (m.get(k) || []).concat(y));
+  }, new Map())];
   return (
     <>
-      <header className="ptop">
-        <button className="back" onClick={() => nav.back("/mas")}>‹ Más</button>
-        <h1>Capacitaciones</h1><p>{cuenta("realizada")} de {all.length} realizadas · {dg.nombre}</p>
+      <main className="main">
+        <Cab t="Capacitaciones" sub={dg.nombre + " · " + cuenta("realizada") + " de " + all.length + " realizadas"}>
+          <button className="btn pri" onClick={() => nav.push("/capacitaciones/nueva")}><Ico n="plus" s={18} />Nueva capacitación</button>
+        </Cab>
         <Filtros opciones={FILT_CAP} valor={filt} cuenta={cuenta} onChange={setFilt} />
-      </header>
-      <main className="pad cuerpo">
-        <button className="btn pri" onClick={() => nav.push("/capacitaciones/nueva")}><Ico n="plus" />Programar capacitación</button>
-        {caps.length ? (
-          <section className="card lista" style={{ marginTop: 14 }}>
-            {caps.map((y) => {
-              const e = D.ecap(y), n = (y.capacitados || []).length;
-              return (
-                <button key={y.id} className="arow" onClick={() => nav.push("/capacitaciones/ficha/" + y.id)}>
-                  <span className="tx"><b>{y.tema}</b><span className="sub">{D.fLocal(y.fecha)} · {y.area}{n ? " · " + plural(n, "participante", "participantes") : ""}</span></span>
-                  <span className={"tag " + e}>{D.EST_LABEL[e]}</span>
-                </button>
-              );
-            })}
-          </section>
-        ) : <p className="vacio-txt">{all.length ? "Ninguna capacitación coincide con el filtro." : "Programa tu primera capacitación del año."}</p>}
+        <div className="pila">
+          {meses.length ? meses.map(([m, xs]) => (
+            <section className="panel" key={m}>
+              <h2>{m}</h2>
+              <ul className="lista">
+                {xs.map((y) => {
+                  const e = D.ecap(y), n = (y.capacitados || []).length;
+                  return (
+                    <Fila key={y.id} i="gente" onClick={() => nav.push("/capacitaciones/ficha/" + y.id)} t={<b>{y.tema}</b>}
+                      s={[y.area, n ? plural(n, "participante", "participantes") : ""].filter(Boolean).join(" · ")}
+                      f={D.fLocal(y.fecha)} est={<span className={"tag " + e}>{D.EST_LABEL[e]}</span>} />
+                  );
+                })}
+              </ul>
+            </section>
+          )) : (
+            <section className="panel">
+              {all.length ? <Vacio i="filter" t="Ninguna coincide" p="Prueba con otro filtro." />
+                : <Vacio i="gente" t="Sin cronograma" p="Agrega la primera capacitación del año, o importa el cronograma desde la versión web." />}
+            </section>
+          )}
+        </div>
       </main>
       {c && r.modo === "ficha" && <FichaCap c={c} guardar={guardar} borrar={borrar} onClose={() => nav.back("/capacitaciones")} />}
     </>
@@ -1067,23 +1109,23 @@ function FichaCap({ c, guardar, borrar, onClose }) {
     avisar(est === "realizada" ? "Capacitación marcada como realizada" : "Capacitación vuelta a pendiente", { label: "Deshacer", fn: () => guardar("capacitaciones", c) });
   };
   return (
-    <Hoja onClose={onClose} titulo={c.tema}>
+    <Hoja completa onClose={onClose} titulo={c.tema}>
       <div className="fhead"><span className={"tag " + e}>{D.EST_LABEL[e]}</span></div>
-      <h4>{c.tema}</h4>
-      <dl className="kv">
+      <h3>{c.tema}</h3>
+      <dl className="dl">
         <dt>Fecha</dt><dd>{D.fLocal(c.fecha)}</dd>
         <dt>Área</dt><dd>{c.area || "—"}</dd>
         <dt>Frecuencia</dt><dd>{c.frec || "—"}</dd>
       </dl>
-      <h5 className="sub-t">Participantes · {att.length}</h5>
+      <h4>Participantes · {att.length}</h4>
       {att.length ? (
         <ul className="att">{att.map((p, k) => <li key={k}><span>{p.nombre}{p.cargo ? <small>{p.cargo}</small> : null}</span><b className="mono">{p.nota === "" || p.nota == null ? "—" : p.nota + "/20"}</b></li>)}</ul>
       ) : <p className="nota">Sin participantes registrados.</p>}
-      {(c.materiales || []).length > 0 && <><h5 className="sub-t">Material</h5>{c.materiales.map((a, k) => <ArchivoLink key={k} a={a} />)}</>}
+      {(c.materiales || []).length > 0 && <><h4>Material</h4>{c.materiales.map((a, k) => <ArchivoLink key={k} a={a} />)}</>}
       <button className="btn pri" onClick={cambiar}><Ico n={e === "realizada" ? "undo" : "check"} />{e === "realizada" ? "Volver a pendiente" : "Marcar realizada"}</button>
-      <div className="dos acciones">
-        <button className="btn ghost" onClick={() => nav.push("/capacitaciones/editar/" + c.id)}><Ico n="edit" />Editar</button>
-        <button className="btn ghost peligro" onClick={() => { nav.back("/capacitaciones"); borrar("capacitaciones", c, "Capacitación eliminada"); }}><Ico n="trash" />Eliminar</button>
+      <div className="acc">
+        <button className="btn" onClick={() => nav.push("/capacitaciones/editar/" + c.id)}><Ico n="edit" />Editar</button>
+        <button className="btn peligro" onClick={() => { nav.back("/capacitaciones"); borrar("capacitaciones", c, "Capacitación eliminada"); }}><Ico n="trash" />Eliminar</button>
       </div>
       <p className="nota">El acta de asistencia y el material se imprimen y cargan desde la versión web.</p>
     </Hoja>
@@ -1122,11 +1164,11 @@ function FormCap({ dg, c, todas, guardar }) {
   return (
     <div className="pantalla">
       <Cabecera titulo={c ? "Editar capacitación" : "Nueva capacitación"} sub={dg.nombre} volver="Capacitaciones" fallback="/capacitaciones" />
-      <form className="form pad" onSubmit={enviar} noValidate>
+      <form className="form" onSubmit={enviar} noValidate>
         {inp("tema", "Tema", { ph: "Inducción en BPA" })}
         <div className="dos">{sel("area", "Área", AREAS)}{sel("frec", "Frecuencia", FRECS)}</div>
         {inp("fecha", "Fecha programada", { type: "date" })}
-        <h2 className="sec-t">Participantes · {f.capacitados.length}</h2>
+        <h2>Participantes · {f.capacitados.length}</h2>
         {conocidos.length > 0 && (
           <label>Agregar un participante guardado
             <select className="inp" value="" onChange={(e) => e.target.value !== "" && agregar(conocidos[+e.target.value])}>
@@ -1136,7 +1178,7 @@ function FormCap({ dg, c, todas, guardar }) {
           </label>
         )}
         {f.capacitados.map((p, i) => (
-          <section className="card dest" key={i}>
+          <section className="panel dest" key={i}>
             <div className="dest-top"><b>Participante {i + 1}</b><button type="button" className="link peligro" onClick={() => set("capacitados", f.capacitados.filter((_, j) => j !== i))}>Quitar</button></div>
             <label>Nombre y apellidos<input className="inp" value={p.nombre || ""} onChange={(e) => setP(i, "nombre", e.target.value)} /></label>
             <div className="dos">
@@ -1145,7 +1187,7 @@ function FormCap({ dg, c, todas, guardar }) {
             </div>
           </section>
         ))}
-        <button type="button" className="btn ghost" onClick={() => agregar({ nombre: "", cargo: "" })}><Ico n="plus" />Agregar participante nuevo</button>
+        <button type="button" className="btn" onClick={() => agregar({ nombre: "", cargo: "" })}><Ico n="plus" />Agregar participante nuevo</button>
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn pri" type="submit">Guardar</button>
         <p className="nota">El material y los datos del formato de asistencia se cargan desde la versión web.</p>
@@ -1156,12 +1198,8 @@ function FormCap({ dg, c, todas, guardar }) {
 
 /* =============================== Programa de autoinspecciones =============================== */
 function SegActa({ vista }) {
-  return (
-    <div className="seg" role="tablist">
-      <button role="tab" aria-selected={vista === "actas"} className={vista === "actas" ? "on" : ""} onClick={() => vista !== "actas" && nav.replace("/actas")}>Actas</button>
-      <button role="tab" aria-selected={vista === "programa"} className={vista === "programa" ? "on" : ""} onClick={() => vista !== "programa" && nav.replace("/actas/programa")}>Programa</button>
-    </div>
-  );
+  const b = (v, p, l) => <button aria-pressed={vista === v} onClick={() => vista !== v && nav.replace(p)}>{l}</button>;
+  return <div className="seg" role="group" aria-label="Autoinspecciones">{b("actas", "/actas", "Actas")}{b("programa", "/actas/programa", "Programa")}</div>;
 }
 
 const FILT_INSP = [["todos", "Todas"], ["pendientes", "Pendientes"], ["realizadas", "Realizadas"]];
@@ -1178,25 +1216,31 @@ function Programa({ dg, byDg, guardar, borrar, r }) {
   const insp = all.filter((y) => pasa(y, filt)).sort((a, b) => D.dias(a.prog) - D.dias(b.prog));
   return (
     <>
-      <header className="ptop"><h1>Autoinspecciones</h1><p>Programa · {dg.nombre}</p><SegActa vista="programa" /></header>
-      <main className="pad cuerpo">
+      <main className="main">
+        <Cab t="Autoinspecciones" sub={"Programa · " + dg.nombre}>
+          <button className="btn pri" onClick={() => nav.push("/actas/programa/nueva")}><Ico n="plus" s={18} />Programar autoinspección</button>
+        </Cab>
+        <SegActa vista="programa" />
         <Filtros opciones={FILT_INSP} valor={filt} cuenta={(v) => all.filter((y) => pasa(y, v)).length} onChange={setFilt} />
-        <button className="btn pri" style={{ marginTop: 12 }} onClick={() => nav.push("/actas/programa/nueva")}><Ico n="plus" />Programar autoinspección</button>
         {insp.length ? (
-          <section className="card lista" style={{ marginTop: 14 }}>
-            {insp.map((y) => {
-              const [cls, l] = estadoInsp(y);
-              return (
-                <button key={y.id} className="arow" onClick={() => nav.push("/actas/programa/ficha/" + y.id)}>
-                  <span className="tx"><b>{y.area}</b>
-                    <span className="sub">{y.real ? `Realizada el ${D.fLocal(y.real)} · ${plural(y.hall || 0, "hallazgo", "hallazgos")}` : `${D.fLocal(y.prog)} · ${D.fDias(D.dias(y.prog)).txt}`}</span>
-                  </span>
-                  <span className={"tag " + cls}>{l}</span>
-                </button>
-              );
-            })}
+          <section className="panel">
+            <ul className="lista">
+              {insp.map((y) => {
+                const [cls, l] = estadoInsp(y);
+                return (
+                  <Fila key={y.id} i="ins" onClick={() => nav.push("/actas/programa/ficha/" + y.id)} t={<b>{y.area}</b>}
+                    s={y.real ? `Realizada · ${plural(y.hall || 0, "hallazgo abierto", "hallazgos abiertos")}` : D.fDias(D.dias(y.prog)).txt}
+                    f={D.fLocal(y.real || y.prog)} est={<span className={"tag " + cls}>{l}</span>} />
+                );
+              })}
+            </ul>
           </section>
-        ) : <p className="vacio-txt">{all.length ? "Ninguna coincide con el filtro." : "Programa tu primera autoinspección."}</p>}
+        ) : (
+          <section className="panel">
+            {all.length ? <Vacio i="filter" t="Ninguna coincide" p="Prueba con otro filtro." />
+              : <Vacio i="ins" t="Ninguna autoinspección programada" p="Programa la primera para tener el acta REGISTRO_004 lista el día de la visita." />}
+          </section>
+        )}
       </main>
       {i && r.modo === "ficha" && <FichaInsp i={i} actas={byDg("actas").filter((a) => a.inspeccionId === i.id).map(normalizar).sort(porFecha)} borrar={borrar} onClose={() => nav.back("/actas/programa")} />}
     </>
@@ -1207,15 +1251,15 @@ function FichaInsp({ i, actas, borrar, onClose }) {
   const [cls, l] = estadoInsp(i);
   const abierta = actas.find((a) => !a.completada);
   return (
-    <Hoja onClose={onClose} titulo={i.area}>
+    <Hoja completa onClose={onClose} titulo={i.area}>
       <div className="fhead"><span className={"tag " + cls}>{l}</span></div>
-      <h4>{i.area}</h4>
-      <dl className="kv">
+      <h3>{i.area}</h3>
+      <dl className="dl">
         <dt>Programada</dt><dd>{D.fLocal(i.prog)}</dd>
         {i.real && <><dt>Realizada</dt><dd>{D.fLocal(i.real)}</dd><dt>Hallazgos abiertos</dt><dd>{i.hall || 0}</dd></>}
       </dl>
-      {i.real && i.result && <><h5 className="sub-t">Resultado</h5><p className="texto">{i.result}</p></>}
-      <h5 className="sub-t">Actas vinculadas · {actas.length}</h5>
+      {i.real && i.result && <><h4>Resultado</h4><p className="texto">{i.result}</p></>}
+      <h4>Actas vinculadas · {actas.length}</h4>
       {actas.length ? actas.map((a) => (
         <button key={a.id} className="file" onClick={() => nav.replace("/acta/" + a.id)}>
           <Ico n="clipboard" s={18} /><span>Acta N.° {a.numActa || "—"} · {D.fLocal(a.fecha)}</span><small>{a.completada ? "completa" : pct(D.hallazgos(a).evaluados, D.hallazgos(a).total)}</small>
@@ -1226,12 +1270,12 @@ function FichaInsp({ i, actas, borrar, onClose }) {
           <button className="btn pri" onClick={() => (abierta ? (nav.replace("/acta/" + abierta.id), nav.push(urlItem(abierta.id, dondeQuedo(abierta)))) : nav.replace("/actas/nueva/" + i.id))}>
             <Ico n="clipboard" />{abierta ? "Seguir acta" : "Iniciar acta"}
           </button>
-          <button className="btn ghost" onClick={() => nav.push("/actas/programa/resultado/" + i.id)}><Ico n="check" />Registrar resultado</button>
+          <button className="btn" onClick={() => nav.push("/actas/programa/resultado/" + i.id)}><Ico n="check" />Registrar resultado</button>
         </>
       )}
-      <div className="dos acciones">
-        <button className="btn ghost" onClick={() => nav.push("/actas/programa/editar/" + i.id)}><Ico n="edit" />Editar</button>
-        <button className="btn ghost peligro" onClick={() => { nav.back("/actas/programa"); borrar("inspecciones", i, "Autoinspección eliminada"); }}><Ico n="trash" />Eliminar</button>
+      <div className="acc">
+        <button className="btn" onClick={() => nav.push("/actas/programa/editar/" + i.id)}><Ico n="edit" />Editar</button>
+        <button className="btn peligro" onClick={() => { nav.back("/actas/programa"); borrar("inspecciones", i, "Autoinspección eliminada"); }}><Ico n="trash" />Eliminar</button>
       </div>
     </Hoja>
   );
@@ -1251,7 +1295,7 @@ function FormInsp({ dg, i, guardar }) {
   return (
     <div className="pantalla">
       <Cabecera titulo={i ? "Editar autoinspección" : "Programar autoinspección"} sub={dg.nombre} volver="Programa" fallback="/actas/programa" />
-      <form className="form pad" onSubmit={enviar} noValidate>
+      <form className="form" onSubmit={enviar} noValidate>
         {inp("area", "Área a inspeccionar")}
         {inp("prog", "Fecha programada", { type: "date" })}
         <button className="btn pri" type="submit">Guardar</button>
@@ -1271,7 +1315,7 @@ function FormResultado({ dg, i, guardar }) {
   return (
     <div className="pantalla">
       <Cabecera titulo="Registrar resultado" sub={i.area + " · programada el " + D.fLocal(i.prog)} volver="Programa" fallback="/actas/programa" />
-      <form className="form pad" onSubmit={enviar} noValidate>
+      <form className="form" onSubmit={enviar} noValidate>
         {inp("real", "Fecha de realización", { type: "date" })}
         {inp("hall", "Hallazgos abiertos", { type: "number", mono: true, attrs: { min: 0, inputMode: "numeric" } })}
         {inp("result", "Resultado / observaciones", { area: true, ph: "Resumen de la inspección…" })}
@@ -1287,7 +1331,8 @@ const CAMPOS_DG = ["nombre", "nombreComercial", "ruc", "dt", "registroDigemid", 
   "direccion", "direccionAlmacen", "areaAlmacen", "tipoCuarentena", "tipoAlmacenamiento"];
 
 function InfoAlmacen({ dg, guardar }) {
-  const { f, t, inp, sel, falla } = useForm(() => Object.fromEntries(CAMPOS_DG.map((k) => [k, k === "tipoAlmacenamiento" ? (dg[k] === "Tercerizado" ? "Tercerizado" : "Propio") : dg[k] ?? ""])));
+  const inicial = () => Object.fromEntries(CAMPOS_DG.map((k) => [k, k === "tipoAlmacenamiento" ? (dg[k] === "Tercerizado" ? "Tercerizado" : "Propio") : dg[k] ?? ""]));
+  const { f, t, inp, sel, falla, reiniciar } = useForm(inicial);
   const enviar = (e) => {
     e.preventDefault();
     const razon = t("nombre"), ruc = t("ruc");
@@ -1297,76 +1342,94 @@ function InfoAlmacen({ dg, guardar }) {
     o.areaAlmacen = f.areaAlmacen;
     guardar("droguerias", { ...dg, ...o, init: razon.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() });
     avisar("Información del almacén guardada");
-    nav.back("/mas");
   };
+  const descartar = () => { reiniciar(inicial()); avisar("Cambios descartados"); };
   return (
-    <div className="pantalla">
-      <Cabecera titulo="Información del almacén" sub="Ficha de la droguería · se usa en actas y formatos" volver="Más" fallback="/mas" />
-      <form className="form pad" onSubmit={enviar} noValidate>
-        <h2 className="sec-t">Empresa</h2>
-        {inp("nombre", "Razón social")}
-        {inp("nombreComercial", "Nombre comercial")}
-        <div className="dos">{inp("ruc", "RUC", { mono: true, attrs: { inputMode: "numeric", maxLength: 11 } })}{inp("dt", "Director técnico")}</div>
-        <h2 className="sec-t">Registro DIGEMID</h2>
-        <div className="dos">{inp("registroDigemid", "N° de registro", { mono: true })}{inp("fechaInicio", "Fecha de inicio", { type: "date" })}</div>
-        {inp("actividad", "Actividad")}
-        {inp("horario", "Horario de funcionamiento")}
-        {inp("representantes", "Representantes legales (uno por línea)", { area: true })}
-        {inp("gruposProducto", "Grupos de producto (uno por línea)", { area: true })}
-        <h2 className="sec-t">Almacén</h2>
-        {inp("direccion", "Dirección")}
-        {inp("direccionAlmacen", "Dirección del almacén")}
-        <div className="dos">{inp("areaAlmacen", "Área declarada (m²)", { type: "number", mono: true, attrs: { min: 0, step: "0.01", inputMode: "decimal" } })}{sel("tipoAlmacenamiento", "Almacenamiento", ["Propio", "Tercerizado"])}</div>
-        {inp("tipoCuarentena", "Tipo de cuarentena")}
-        <button className="btn pri" type="submit"><Ico n="check" />Guardar información</button>
+    <main className="main">
+      <Cab t="Información del almacén" sub="Los datos que llenan actas, cartas y formatos" />
+      <form className="pila" onSubmit={enviar} noValidate>
+        <section className="panel"><h2>Empresa</h2><div className="campos">
+          {inp("nombre", "Razón social")}
+          {inp("nombreComercial", "Nombre comercial")}
+          <div className="dos">{inp("ruc", "RUC", { mono: true, attrs: { inputMode: "numeric", maxLength: 11 } })}{inp("dt", "Director técnico")}</div>
+        </div></section>
+        <section className="panel"><h2>Registro DIGEMID</h2><div className="campos">
+          <div className="dos">{inp("registroDigemid", "N° de registro", { mono: true })}{inp("fechaInicio", "Fecha de inicio", { type: "date" })}</div>
+          {inp("actividad", "Actividad")}
+          {inp("horario", "Horario de funcionamiento")}
+          {inp("representantes", "Representantes legales (uno por línea)", { area: true })}
+          {inp("gruposProducto", "Grupos de producto (uno por línea)", { area: true })}
+        </div></section>
+        <section className="panel"><h2>Almacén</h2><div className="campos">
+          {inp("direccion", "Dirección")}
+          {inp("direccionAlmacen", "Dirección del almacén")}
+          <div className="dos">{inp("areaAlmacen", "Área declarada (m²)", { type: "number", mono: true, attrs: { min: 0, step: "0.01", inputMode: "decimal" } })}{sel("tipoAlmacenamiento", "Almacenamiento", ["Propio", "Tercerizado"])}</div>
+          {inp("tipoCuarentena", "Tipo de cuarentena")}
+        </div>
+        <div className="pie-form"><button type="button" className="btn" onClick={descartar}>Descartar</button><button type="submit" className="btn pri">Guardar</button></div></section>
       </form>
-    </div>
+    </main>
   );
 }
 
 /* =============================== Hojas =============================== */
-function Hoja({ onClose, titulo, children }) {
+// Abajo (Más, droguerías, alertas) o a pantalla completa (fichas, como el panel derecho del boceto a 375 px).
+function Hoja({ onClose, titulo, completa, children }) {
   useEffect(() => {
     const k = (e) => e.key === "Escape" && onClose();
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   }, [onClose]);
+  if (completa) return (
+    <div className="hoja completa" role="dialog" aria-modal="true" aria-label={titulo}>
+      <header className="ficha-cab"><h2>{titulo}</h2><button className="btn ter peq" onClick={onClose}>Cerrar</button></header>
+      <div className="ficha">{children}</div>
+    </div>
+  );
   return (
     <div className="hoja">
       <div className="scrim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={titulo}>
-        <div className="grab" />
-        {children}
-      </div>
+      <div className="caja" role="dialog" aria-modal="true" aria-label={titulo}>{children}</div>
     </div>
   );
 }
 
-function HojaDroguerias({ data, dg, setDg, alertas }) {
+function HojaMas({ byDg, dg, r, alertas, cerrar, abrirHoja }) {
   const [oscuro, setOscuro] = useState(esOscuro);
   const salir = () => Promise.resolve().then(() => Cloud && Cloud.api().signOut(Cloud.getAuth())).finally(() => location.reload());
+  const ir = (p) => nav.replace(p);
+  const sec = (p, ic, t, actual) => (
+    <button aria-current={actual ? "page" : undefined} onClick={() => ir(p)}><Ico n={ic} />{t}</button>
+  );
   return (
-    <Hoja onClose={() => nav.back("/")} titulo="Droguerías">
-      <h3 className="sheet-t">Droguerías</h3>
-      <div className="dglist">
-        {data.droguerias.map((e) => {
-          const n = alertas.filter((x) => x.dg.id === e.id).length;
-          return (
-            <button key={e.id} className={"dgrow" + (e.id === dg.id ? " on" : "")} onClick={() => { setDg(e.id); nav.back("/"); }}>
-              <span className="ini">{(e.init || e.nombre || "?").slice(0, 3)}</span>
-              <span className="tx"><b>{e.nombre}</b><small className="mono">{e.ruc ? "RUC " + e.ruc : "Sin RUC"}</small></span>
-              {n > 0 && <span className="tag pronto" title="Alertas en 30 días">{n}</span>}
-              {e.id === dg.id && <Ico n="check" />}
-            </button>
-          );
-        })}
-      </div>
-      <div className="sheet-acc">
-        <AvisosFila />
-        <button onClick={() => { cambiarTema(); setOscuro(esOscuro()); }}><Ico n={oscuro ? "sun" : "moon"} />{oscuro ? "Tema claro" : "Tema oscuro"}</button>
-        <a href={WEB_URL} target="_blank" rel="noopener noreferrer"><Ico n="dashboard" />Abrir la versión web</a>
-        <button className="peligro" onClick={salir}><Ico n="logout" />Cerrar sesión</button>
-      </div>
+    <Hoja onClose={cerrar} titulo="Más">
+      {sec("/documentos/expediente", "carp", "Documentos de inspección", r.tab === "documentos" && r.vista === "exp")}
+      {sec("/almacen", "alm", "Información del almacén", r.tab === "almacen")}
+      {sec("/retiro", "ret", "Retiro de mercado", r.tab === "retiro")}
+      {sec("/actas", "ins", "Autoinspecciones", r.tab === "actas")}
+      <hr />
+      <button onClick={() => abrirHoja("alertas", true)}><Ico n="bell" />Alertas{alertas.length > 0 && <span className="cuenta">{alertas.length}</span>}</button>
+      <AvisosFila />
+      <button onClick={() => { cambiarTema(); setOscuro(esOscuro()); }}><Ico n={oscuro ? "sun" : "moon"} />{oscuro ? "Tema claro" : "Tema oscuro"}</button>
+      <a href={WEB_URL} target="_blank" rel="noopener noreferrer"><Ico n="dashboard" />Abrir la versión web</a>
+      <button className="peligro" onClick={salir}><Ico n="sal" />Cerrar sesión</button>
+    </Hoja>
+  );
+}
+
+function HojaDroguerias({ data, dg, setDg, alertas, cerrar }) {
+  return (
+    <Hoja onClose={cerrar} titulo="Droguerías">
+      <h2 className="grupo-t">Droguerías</h2>
+      {data.droguerias.map((e) => {
+        const n = alertas.filter((x) => x.dg.id === e.id).length;
+        return (
+          <button key={e.id} aria-current={e.id === dg.id ? "page" : undefined} onClick={() => { setDg(e.id); cerrar(); }}>
+            <span className="tx"><b>{e.nombre}</b><small className="mono">{e.ruc ? "RUC " + e.ruc : "Sin RUC"}{n ? " · " + plural(n, "alerta", "alertas") + " en 30 días" : ""}</small></span>
+            {e.id === dg.id && <Ico n="check" />}
+          </button>
+        );
+      })}
     </Hoja>
   );
 }
@@ -1391,29 +1454,31 @@ function AvisosFila() {
   );
 }
 
-function HojaAlertas({ dg, setDg, alertas }) {
+function HojaAlertas({ dg, setDg, alertas, cerrar }) {
   const abrir = (it) => {
     if (it.dg.id !== dg.id) setDg(it.dg.id);
-    if (it.kind === "doc") nav.replace("/documentos/ficha/" + it.obj.id);
+    // La hoja se cambia por la lista de la sección y encima va la ficha: «Cerrar» deja en la lista.
+    const ficha = (lista) => { nav.replace(lista); nav.push(lista + "/ficha/" + it.obj.id); };
+    if (it.kind === "doc") ficha("/documentos");
+    else if (it.kind === "cap") ficha("/capacitaciones");
+    else if (it.kind === "insp") ficha("/actas/programa");
     else if (it.kind === "cal" || it.kind === "sem") nav.replace("/calendario");
-    else nav.back("/");
+    else nav.replace("/");
   };
   return (
-    <Hoja onClose={() => nav.back("/")} titulo="Alertas">
-      <h3 className="sheet-t">Alertas · todas las droguerías</h3>
+    <Hoja onClose={cerrar} titulo="Alertas">
+      <h2 className="grupo-t">Alertas <small>· todas las droguerías, 30 días</small></h2>
       {alertas.length ? (
-        <div className="alist">
+        <ul className="lista sin-ico alertas">
           {alertas.map((it, k) => {
             const f = D.fDias(it.dias);
             return (
-              <button key={k} className="alrow" onClick={() => abrir(it)}>
-                <span className="tx"><small className="mono">{it.dg.nombre}</small><b>{it.titulo}</b><small>{KIND_LABEL[it.kind]}</small></span>
-                <span className={"tag " + DIAS_CLS[f.cls]}>{f.txt}</span>
-              </button>
+              <Fila key={k} onClick={() => abrir(it)} t={<b>{it.titulo}</b>} s={KIND_LABEL[it.kind] + " · " + it.dg.nombre}
+                est={<span className={"tag " + DIAS_CLS[f.cls]}>{f.txt}</span>} />
             );
           })}
-        </div>
-      ) : <p className="vacio-txt">Nada vence en los próximos 30 días en ninguna droguería.</p>}
+        </ul>
+      ) : <Vacio i="check" t="Sin alertas" p="Nada vence en los próximos 30 días en ninguna droguería." />}
     </Hoja>
   );
 }
@@ -1438,7 +1503,7 @@ function Login() {
   return (
     <div className="acceso">
       <form className="acceso-card" onSubmit={entrar}>
-        <span className="logo grande"><Logo s={40} /></span>
+        <Logo grande />
         <h1>BPA Plus</h1>
         <p className="lead">El acta y los documentos BPA de tus droguerías, en el teléfono.</p>
         <label>Correo electrónico<input className="inp" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -1454,18 +1519,18 @@ function Login() {
 
 /* =============================== Estados =============================== */
 const Cargando = () => (
-  <div className="splash"><span className="logo grande"><Logo s={40} /></span><p>Cargando…</p></div>
+  <div className="splash"><Logo grande /><div className="cargando" role="status"><span className="giro" />Cargando tus droguerías…</div></div>
 );
 
 function Aviso({ titulo, texto, web, volver }) {
   return (
     <div className="splash">
-      <span className="logo grande"><Logo s={40} /></span>
+      <Logo grande />
       <h2>{titulo}</h2>
       <p>{texto}</p>
       {web && <a className="btn pri" href={WEB_URL} target="_blank" rel="noopener noreferrer">Abrir la versión web</a>}
-      {volver ? <button className="btn ghost" onClick={() => nav.replace("/")}>Ir al panorama</button>
-        : <button className="btn ghost" onClick={() => location.reload()}>Reintentar</button>}
+      {volver ? <button className="btn" onClick={() => nav.replace("/")}>Ir al panorama</button>
+        : <button className="btn" onClick={() => location.reload()}>Reintentar</button>}
     </div>
   );
 }

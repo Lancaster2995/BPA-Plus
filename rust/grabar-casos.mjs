@@ -25,6 +25,10 @@ ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(RAIZ, 'js', 'domain.js'), 'utf8'), ctx);
 const D = ctx.BPAPLUS.domain;
+// retiro.js necesita `ui` al cargar; sus cifras no lo usan.
+ctx.BPAPLUS.ui = { esc: String, icon: () => '', tag: () => '' };
+vm.runInContext(fs.readFileSync(path.join(RAIZ, 'js', 'retiro.js'), 'utf8'), ctx);
+const R = ctx.BPAPLUS.retiro;
 if (D.isoHoy() !== HOY) throw new Error('el reloj fijo no funcionó: ' + D.isoHoy());
 
 /* ---------- datos ---------- */
@@ -114,6 +118,90 @@ for (const [docs, caps, insp] of juegos) {
     return { kind: f.kind, i: lista.indexOf(f.obj), titulo: f.titulo, sub: f.sub, nivel: f.nivel };
   });
   add('queHacer', [docs, caps, insp], filas);
+}
+
+/* ---------- retiro (data-model.md Retiro) ---------- */
+const destsEj = [
+  [{ tipo: 'almacen', entregada: 30, stock: 30 }, { tipo: 'cliente', entregada: 50, stock: 70 }, { tipo: 'cliente', entregada: 40, stock: 15 }],
+  [{ tipo: 'cliente', entregada: '12', stock: '5' }, { tipo: 'almacen', entregada: '', stock: null }, { tipo: 'Almacen', stock: 3 }],
+  [{ entregada: 1.5, stock: 0.25 }, { entregada: -4, stock: -2 }, { entregada: 'abc', stock: 'x' }, {}],
+  [{ entregada: 'Infinity', stock: 'Infinity' }, { tipo: 'almacen', stock: '-0' }],
+  [{ entregada: 0.1, stock: 0.2 }, { entregada: 0.7, stock: 0.1 }, { tipo: 'almacen', stock: 0.1 }],
+  ['texto', 7, true, []], [],
+];
+const retiros = [R.ejemplo('ejemplo'), {}, { dests: null }, { dests: [] }];
+for (const ds of destsEj) for (const distribuida of [undefined, null, '', 0, 120, '120', 'x', '-3', 2.5]) retiros.push({ dests: ds, distribuida });
+for (const f of [undefined, null, '', 0, 2025, '2025-11-20', '2026-12-04T10:00:00Z', 'ab', 'Año 2024', ['2023-01-01'], { a: 1 }, true, 'ÁÉÍÓÚ-x'])
+  retiros.push({ cartaFabFecha: f, dests: destsEj[0] });
+for (const r of retiros.concat(deRespaldo('retiros'))) {
+  for (const fn of ['recuperado', 'distribuida', 'enAlmacen', 'anio']) add(fn, [r], R[fn](r));
+  for (const i of [0, 1, 9, 98, 99, 999, 1000, -1, -5, 1.5]) add('nroDoc', [r, i], R.nroDoc(r, i));
+  for (const d of r.dests || []) add('consumida', [d], R.consumida(d));
+}
+for (const ds of destsEj) for (const d of ds) add('consumida', [d], R.consumida(d));
+
+/* ---------- acta (data-model.md Acta) ---------- */
+const CHK = D.checklistOficial();
+const k = (sev) => { for (const s of CHK) { const i = s.items.findIndex((it) => it.severidad === sev); if (i >= 0) return D.clave(s, i); } };
+const [kc, km, kn] = [k('critico'), k('mayor'), k('menor')];
+const s0 = CHK[0].seccion;
+for (const sec of [CHK[0], { seccion: 'X' }, {}, { seccion: 3 }, { seccion: '' }, { seccion: null }])
+  for (const i of [0, 1, 11, -1, 2.5]) add('clave', [{ seccion: sec.seccion }, i], D.clave(sec, i));
+const todasSi = {}; CHK.forEach((s) => s.items.forEach((it, i) => (todasSi[D.clave(s, i)] = { v: 'si', obs: '' })));
+const chicoChk = [{ seccion: 'A', items: [{ severidad: 'critico' }, { severidad: 'mayor' }, { severidad: 'menor' }, null, 0, 'x'] }, { seccion: 'A', items: [{ severidad: 'menor' }] }];
+const actas = [
+  {}, { respuestas: {} }, { respuestas: null }, { checklist: CHK, respuestas: {} },
+  { respuestas: { [kc]: { v: 'no', obs: 'Falta' } } },
+  { respuestas: { [kc]: { v: 'no', obs: 'a' }, [km]: { v: 'no', obs: 'b' }, [kn]: { v: 'no' }, [s0 + '::0']: { v: 'si', obs: '' }, [s0 + '::1']: { v: 'na' } } },
+  { respuestas: todasSi }, { respuestas: Object.assign({}, todasSi, { [kc]: { v: 'no', obs: 'x' } }) },
+  { checklist: [], respuestas: { [kc]: { v: 'no' } } },
+  { checklist: chicoChk, respuestas: { 'A::0': { v: 'no' }, 'A::1': { v: 'no' }, 'A::2': { v: 'no' }, 'A::3': { v: 'no' }, 'A::4': { v: 'no' }, 'A::5': { v: 'no' }, 'A::6': { v: 'no' }, 'B::0': { v: 'no' } } },
+  { checklist: chicoChk, respuestas: { 'A::00': { v: 'no' }, 'A::1.0': { v: 'no' }, 'A::': { v: 'no' }, A: { v: 'no' }, 'A::1e0': { v: 'no' }, 'A::-0': { v: 'no' }, 'A::0::9': { v: 'no' }, 'A:: 2': { v: 'si' } } },
+  { checklist: chicoChk, respuestas: { 'A::0': 'no', 'A::1': { v: 'NO' }, 'A::2': { v: 'si' }, 'A::3': { obs: 'x' } } },
+  { checklist: [{ seccion: 'A', items: [{ severidad: 'mayor' }, { severidad: 'mayor' }, { severidad: 'mayor' }] }], respuestas: { 'A::0': { v: 'si' }, 'A::1': { v: 'si' }, 'A::2': { v: 'no' } } },
+];
+for (const a of actas.concat(deRespaldo('actas'))) add('hallazgos', [a.checklist || CHK, a.respuestas], D.hallazgos(a));
+
+/* ---------- checklist oficial, acta en blanco y formato de intercambio ----------
+   El id del acta (nextId) es al azar: lo manda el JS como argumento y aquí se fija. */
+const ID = 'mk0test_0_abcde';
+const conId = (a) => { a.id = ID; return a; };
+const copia = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
+add('checklistOficial', [], D.checklistOficial());
+const dgEj = { id: 'ejemplo', nombre: 'INTELLIGENCE TECHNOLOGY COMPANY S.A.C.', ruc: '20608966405', init: 'ITC',
+  direccion: 'Av. Manuel Olguín 501 — Santiago de Surco, Lima', dt: 'EDUARDO F. CORDOVA ZORRILLA', formatos: [{ id: 'f1', nombre: 'Acta propia' }] };
+const DGA = [undefined, null, {}, dgEj, { id: 5, dt: 0, nombre: '', ruc: null, direccion: 7, formatos: null },
+  { id: 'x', dt: { a: 1 }, nombre: ['A', 'B'], formatos: 'no' }, 'texto', 7, true, [], 0, ''];
+for (const g of DGA.concat(deRespaldo('droguerias'))) add('actaNueva', [g, ID], conId(D.actaNueva(g)));
+
+const llena = conId(D.actaNueva(dgEj));
+Object.assign(llena, { numActa: '012-2026', auditor: 'QF Ana', observAdicionales: 'Ninguna', paso: 3 });
+CHK.forEach((s, si) => s.items.forEach((it, i) => { if ((si + i) % 3) llena.respuestas[D.clave(s, i)] = { v: (si + i) % 7 ? 'si' : 'no', obs: i % 5 ? '' : 'obs ' + i }; }));
+const actasFormato = [undefined, null, '', 0, llena, 'x', {}, [],
+  { numActa: '7', extra: 1, respuestas: { [kc]: { v: 'no' } }, hall: null, id: 'otro', e: 'otra' }];
+for (const g of DGA) for (const a of actasFormato) add('formatoActa', [g, a], D.formatoActa(g, copia(a)));
+
+const CAMPOS_HALL = ['hallCritico', 'hallMayor', 'hallMenor', 'hall', 'completada'];
+const aplicar = (a) => { const c = copia(a), h = D.aplicarHallazgos(c); return { h, campos: Object.fromEntries(CAMPOS_HALL.map((k) => [k, c[k]])) }; };
+for (const a of actas.concat([llena, [], D.actaNueva(dgEj)], deRespaldo('actas'))) add('aplicarHallazgos', [a], aplicar(a));
+
+const prod = JSON.parse(fs.readFileSync(path.join(RAIZ, 'rust', 'ra', 'fase7', 'formato-produccion-2026-12-09.json'), 'utf8'));
+const blanco = D.formatoActa(dgEj, null), lleno = D.formatoActa(dgEj, llena);
+const conActa = (acta, extra) => Object.assign({ app: 'bpa-plus', tipo: 'acta-inspeccion', v: 1, drogueria: dgEj, acta }, extra);
+const sobres = [prod, blanco, lleno, undefined, null, {}, 'texto', 5, [], { app: 'bpa-plus' }, { app: 'bpa-plus', tipo: 'acta-inspeccion' },
+  { app: 'otra', tipo: 'acta-inspeccion', acta: llena }, { app: 'bpa-plus', tipo: 'otro', acta: llena },
+  conActa({ checklist: [] }), conActa({ checklist: 'x' }), conActa([]), conActa('acta'), conActa(null),
+  conActa({ checklist: CHK }, { drogueria: null }), conActa({ checklist: CHK }, { drogueria: 'texto' }), conActa({ checklist: CHK }, { drogueria: undefined }),
+  conActa({ checklist: CHK, 1: 'uno', zeta: 'z', 0: 'cero', id: 'otro', e: 'otra', hall: 9, completada: true, fecha: '2020-01-01' }),
+  conActa({ checklist: chicoChk, respuestas: { 'A::0': { v: 'no', obs: 5 }, 'A::1': { v: 'no', obs: { a: 1 } }, 'A::2': { v: 'no', obs: [1, null, 2] },
+    'A::3': { v: 'si', obs: 0 }, 'A::4': { v: 'x' }, 'A::5': null, 'A::6': 'si', 'B::0': { v: 'si', obs: 'ok', extra: 1 }, 7: { v: 'no' } } }),
+  conActa({ checklist: chicoChk, respuestas: [{ v: 'si' }, null, { v: 'no', obs: true }] }),
+  conActa({ checklist: chicoChk, respuestas: 'sino' }), conActa({ checklist: chicoChk, respuestas: 7 }), conActa({ checklist: chicoChk, respuestas: null }),
+];
+for (const s of sobres) {
+  let out;
+  try { out = D.leerActa(copia(s)); out.acta.id = ID; } catch (e) { out = { error: e.message }; }
+  add('leerActa', [s, ID], out);
 }
 
 /* ---------- escribir: undefined, Infinity y NaN no existen en JSON ---------- */

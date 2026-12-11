@@ -45,7 +45,7 @@ fn sin_marcas(s: &str) -> String {
 
 /// Espacio en blanco de JS (`\s`, `trim`).
 fn es_blanco(c: char) -> bool {
-    c.is_whitespace() || c == '\u{feff}'
+    crate::js::blanco(c)
 }
 
 pub fn norm_txt_str(s: &str) -> String {

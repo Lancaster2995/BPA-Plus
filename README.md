@@ -215,8 +215,31 @@ BPA-Plus/
    ├─ retiro.js           Simulacro de retiro de mercado: los diez documentos del expediente
    ├─ drive.js            Google Drive: escaneo, importación y guardado de archivos
    ├─ views.js             Vistas y formularios
-   └─ app.js               Estado, enrutado, chrome, arranque
+   ├─ app.js               Estado, enrutado, chrome, arranque
+   ├─ nucleo.js            Puente con el núcleo en Rust (si no carga, se usa el JS)
+   └─ rust/bpa_nucleo.wasm Núcleo compilado (no editar: sale de rust/)
+rust/                     Núcleo en Rust: fechas, estados, códigos, cronograma, retiro y actas
+movil-app/ → movil/       App móvil (Svelte + Vite) y su compilado
 ```
+
+### Núcleo en Rust
+
+Las cuentas de `domain.js`, `retiro.js`, `actas` y `drive.js` (códigos y cronograma) corren en
+`js/rust/bpa_nucleo.wasm`, en la web y en el móvil. Cada función conserva su versión JS: si el
+wasm no carga o un valor no se puede pasar, responde el JS con el mismo resultado. El wasm se pide
+después del primer pintado (`load`), así que no frena el arranque.
+
+Para cambiar una función del núcleo:
+
+```powershell
+node rust\grabar-casos.mjs
+cargo test --manifest-path rust\Cargo.toml
+& rust\compilar.cmd
+node rust\probar-puente.mjs
+```
+
+`compilar.cmd` deja el wasm en `js/rust/`. Al publicar hay que subir el `CACHE` de `sw.js`
+y compilar `movil/` (`npm --prefix movil-app run build`).
 
 Los scripts se cargan con `<script>` clásicos (sin módulos ES), así que
 funciona igual abriendo el archivo local o servida como PWA.

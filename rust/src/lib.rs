@@ -2,9 +2,14 @@
 //! (contracts/nucleo.md). Sin wasm-bindgen: el .wasm exporta `alloc`, `llamar` y el resultado,
 //! y js/nucleo.js hace de puente. Entra y sale texto JSON. «Hoy» siempre llega desde el JS.
 
+pub mod actas;
+mod checklist_oficial;
 pub mod clasificar;
+pub mod codigos;
+pub mod cronograma;
 pub mod fechas;
 pub mod js;
+pub mod retiro;
 mod nfd_tabla;
 
 use serde_json::{json, Value};
@@ -69,6 +74,44 @@ pub fn despachar(pedido: &str) -> Result<String, String> {
         "criterioDeDoc" => json!(criterio_de_doc(arg(0)?, arg(1)?)),
         "scoreCumplimiento" => return Ok(score_cumplimiento(arg(0)?, arg(1)?, arg(2)?, hoy)),
         "queHacer" => texto(que_hacer(arg(0)?, arg(1)?, arg(2)?, hoy))?,
+        "recuperado" => num(retiro::recuperado(&v(arg(0)?))?),
+        "distribuida" => num(retiro::distribuida(&v(arg(0)?))?),
+        "enAlmacen" => num(retiro::en_almacen(&v(arg(0)?))?),
+        "consumida" => num(retiro::consumida(&v(arg(0)?))?),
+        "anio" => json!(retiro::anio(&v(arg(0)?), hoy)?),
+        "nroDoc" => json!(retiro::nro_doc(&v(arg(0)?), v(arg(1)?).as_f64().ok_or("nroDoc: i no es número")?, hoy)?),
+        "clave" => json!(actas::clave(&v(arg(0)?), &v(arg(1)?))?),
+        "hallazgos" => actas::hallazgos(&v(arg(0)?), opt(arg(1)?).as_ref())?,
+        "checklistOficial" => actas::checklist_oficial(),
+        // el id (nextId, al azar) lo manda el JS
+        "actaNueva" => actas::acta_nueva(opt(arg(0)?).as_ref(), &v(arg(1)?), hoy),
+        "aplicarHallazgos" => actas::aplicar_hallazgos(opt(arg(0)?).as_ref())?,
+        "formatoActa" => actas::formato_acta(opt(arg(0)?).as_ref(), opt(arg(1)?).as_ref(), hoy),
+        "leerActa" => actas::leer_acta(opt(arg(0)?).as_ref(), &v(arg(1)?), hoy)?,
+        "normalizeCode" => json!(codigos::normalize_code(opt(arg(0)?).as_ref())),
+        "isStandardCode" => json!(codigos::is_standard_code(opt(arg(0)?).as_ref())),
+        "codigoFromName" => json!(codigos::codigo_from_name(opt(arg(0)?).as_ref())),
+        "codigoFlexible" => json!(codigos::codigo_flexible(opt(arg(0)?).as_ref(), opt(arg(1)?).as_ref())?),
+        "leerCodigo" => codigos::leer_codigo(opt(arg(0)?).as_ref(), opt(arg(1)?).as_ref())?,
+        "versionFromName" => num(codigos::version_from_name(opt(arg(0)?).as_ref())),
+        "versionEnTexto" => num(codigos::version_en_texto(opt(arg(0)?).as_ref(), opt(arg(1)?).as_ref())),
+        "finVigencia" => json!(codigos::fin_vigencia(opt(arg(0)?).as_ref())),
+        "parseFechaTexto" => json!(cronograma::parse_fecha_texto(opt(arg(0)?).as_ref())),
+        "tipoFromName" => codigos::tipo_from_name(opt(arg(0)?).as_ref(), opt(arg(1)?).as_ref(), opt(arg(2)?).as_ref())?,
+        "areaFromName" => codigos::area_from_name(opt(arg(0)?).as_ref(), opt(arg(1)?).as_ref())?,
+        // (doc, nombre del archivo, role, version, Date.now())
+        "standardName" => {
+            let ahora = v(arg(4)?).as_f64().ok_or("standardName: ahora no es número")?;
+            json!(codigos::standard_name(opt(arg(0)?).as_ref(), opt(arg(1)?).as_ref(), opt(arg(2)?).as_ref(), opt(arg(3)?).as_ref(), ahora, hoy)?)
+        }
+        "asignarCodigos" => {
+            let lista = |i| v(arg(i)?).as_array().cloned().ok_or_else(|| format!("asignarCodigos: el argumento {i} no es una lista"));
+            codigos::asignar_codigos(&lista(0)?, &lista(1)?, opt(arg(2)?).as_ref())?
+        }
+        "analizarFilasCronograma" => {
+            let filas = v(arg(0)?).as_array().cloned().ok_or("analizarFilasCronograma: las filas no son una lista")?;
+            cronograma::analizar_filas_cronograma(&filas, opt(arg(1)?).as_ref(), opt(arg(2)?).as_ref(), hoy)?
+        }
         otro => return Err(format!("función desconocida: {otro}")),
     };
     Ok(v.to_string())

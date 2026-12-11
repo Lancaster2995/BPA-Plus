@@ -5,6 +5,51 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **11/12 (en local, sin commit):** fases 6, 7 y 8 de `specs/003-reescritura-rust`.
+  Fase 6 (códigos y cronograma en Rust) hecha salvo **T058** (escanear la carpeta con clics).
+  Fase 7 (actas en Rust, T059–T063) terminada. Fase 8 (móvil con la apariencia del boceto,
+  T064–T067) terminada: web y móvil comparados lado a lado a 375 px con los mismos datos.
+  Detalle en las secciones «Núcleo en Rust…», «Fase 7» y «Fase 8» más abajo. Al publicar: subir
+  `CACHE` de `sw.js` y desplegar también `movil/`.
+- **11/12 (en local, sin commit): T070, prueba sin conexión** (Playwright con la red cortada de verdad).
+  - **Web:** el wasm está en la caché del SW. Dos fallos corregidos en `sw.js`: (1) el SDK de Firebase
+    (`www.gstatic.com/firebasejs/`) no estaba en la caché del SW; al vaciar el navegador su caché HTTP,
+    la web sin red no arrancaba («Failed to fetch dynamically imported module»). (2) La hoja de Google
+    Fonts llega opaca (status 0) y el SW solo guardaba status 200: sin red no había letra Inter. Probado:
+    sin red y con la caché HTTP vacía abre, Firebase listo e Inter cargada. Va con el `CACHE` nuevo al publicar.
+    **Falta (necesita sesión):** recorrer las 7 secciones sin red y comprobar que lo cambiado se envía a
+    Firestore al volver la red. Sin cuenta solo se ve la pantalla de inicio de sesión.
+  - **Móvil (demo compilado y servido con `vite preview`, 375 px):** wasm en la precaché de workbox; sin
+    red abre y responden con clics Panorama, Documentos, Calendario, Capacitaciones, Documentos de
+    inspección, Información del almacén, Retiro, Autoinspecciones y Alertas. Un cambio sin red
+    («Nombre comercial» + Guardar) sigue tras recargar sin red y al volver la red (se dejó como estaba).
+    La letra se guarda desde la segunda carga con red. El demo no sincroniza: el envío a Firestore al
+    volver la red también **falta con sesión**. `movil-demo` (Vite dev) no tiene SW: para probar sin red
+    hay que compilar el demo (`npx vite build --mode demo --outDir <otra carpeta>`, nunca en `../movil`).
+- **09/12 (en producción, datos):** SGC-001 de OPEN MEDIC reemplazado por el corregido (le quedaba
+  «PROGRAMACION SEGÚN FIFO» en rojo), misma versión 05; el archivo en Drive es idéntico al de
+  `Corregidos para BPA Plus 04-12-2026`. Las 63 fichas de OPEN MEDIC apuntan a archivos sin rojo.
+  Las 60 copias de OPEN MEDIC sin ficha (52 con rojo, de las cargas del 03/12) están en la
+  papelera de Drive (se recuperan hasta el 08/01/2027).
+- **09/12 (en local, sin publicar):** reemplazar el archivo vigente ya no deja copias sueltas en
+  Drive. Todo pasa por `ponerVigente` (`drive.js`): versión mayor → «Versiones anteriores»; misma
+  versión → el que subió BPA Plus (`uploadedAt`) va a la papelera de Drive; uno vinculado del cliente
+  no se toca. Lo usan «Reemplazar archivo» (`storeFile`), el reescaneo y la carpeta de Sentinel
+  (`driveImport` en `app.js`, que además comparaba contra la versión del escaneo y nunca archivaba).
+  Aviso nuevo en el diálogo. Pruebas: `node test_drive_reemplazo.js`; `regression.js` OK (su
+  simulación de Drive ahora da un id por subida). Diálogo probado con clics a 1536 px; a 375 px solo
+  medido. **Falta:** probarlo en producción con Drive real (en local Google no da permiso).
+- **06/12 (en local, sin publicar):** fase 4 de `specs/003-reescritura-rust` (T025–T032): las cifras del
+  retiro (`recuperado`, `distribuida`, `enAlmacen`, `consumida`, `anio`, `nroDoc`) y del acta (`clave`,
+  `hallazgos`, con `sevOf` adentro) salen de Rust (`rust/src/retiro.rs`, `actas.rs`); el JS queda de respaldo.
+  1756 casos iguales (`cargo test`) y por el puente (`node rust/probar-puente.mjs`, que ahora sí prueba los
+  objetos: antes la guardia los mandaba todos al JS en Node y solo se probaban los de texto; además avisa si
+  una función nunca respondió desde Rust). Impreso con clics en local con tu sesión, antes (04/12) y después
+  (06/12): simulacro de 13 hojas, acta REGISTRO_004 y acta de asistencia, iguales página por página salvo
+  la fecha del día en «Lima, …» (`../bpa-plus-test/pdf-antes/` y `pdf-despues/`). `regression.js` imprime OK
+  (luego no termina solo y lo corta el `timeout`). Al publicar: subir `CACHE` de `sw.js` para que llegue el
+  `.wasm` nuevo. **Borra tú** los registros de prueba: simulacro «PRUEBA RUST (borrar)» en ITC y
+  capacitación «PRUEBA RUST (borrar)» en ALMA BONITA.
 - **06/12 (publicado, `CACHE` v98):** subidos el 04/12 a OPEN MEDIC los 30 corregidos + REG-001 (escaneo en
   producción). El escáner leía v1 en los REG sin «Revisión N°» (la versión va en el pie pegada al
   código: «…2028REG-030-04»); ahora la saca de ahí (`versionEnTexto` en `drive.js`, casos en
@@ -96,6 +141,32 @@ Firebase, sin errores.
    llegar «Avisos activados». Es la primera prueba real contra Apple/Google.
 3. **Al cambiar `movil-app/`:** `npm --prefix movil-app run build` antes de `firebase deploy`.
 
+## Núcleo en Rust: fases 3, 4 y 6 con rust-anything (2026-12-09, sin commit)
+
+- Las fases 3, 4 y 6 se rehicieron con rust-anything en `rust/ra/`. Cada fase tiene un shim
+  (`fase3/`, `fase4/`, `fase6/`) que carga el JS original y un crate `*-rs` cuyo `port.rs`
+  llama a `bpa_nucleo::despachar`, el mismo código que va en el wasm. Las tres gates pasan:
+  2241, 3248 y 15032 casos. La fase 6 usa los nombres reales de `Downloads/2026-12-02`
+  (341 archivos), los de `test_drive_codigos.js` y `regression.js`, pies tipo «REG-030-04» y
+  cronogramas con meses fusionados y filas duplicadas.
+- Fase 6: se agregaron `rust/src/codigos.rs` y `rust/src/cronograma.rs`. `js/drive.js` delega
+  14 funciones en el núcleo y conserva la versión JS (`…Js`) como respaldo.
+  `rust/probar-puente.mjs` también reproduce los casos de la fase 6 a través de
+  drive.js → nucleo.js → wasm: 13491 casos, OK.
+- Dependencias: `fancy-regex` 0.21 (MIT, sin features por defecto) y `preserve_order` en
+  serde_json. El wasm pesa 927 KB (unos 336 KB con gzip).
+- Corrección: `es_blanco` contaba U+0085 como espacio; JS no lo hace.
+- Ya pasan: `cargo test`, `node rust/probar-puente.mjs`, `node test_drive_codigos.js` y
+  `regression.js`. Esta última imprime OK y termina con código 124 por el `timeout`, como antes.
+- **Falta T058**: escanear la carpeta con clics. La web local carga el núcleo nuevo y
+  `BPAPLUS.domain.rust('codigoFromName', …)` responde, pero no se pudieron subir los archivos
+  de `Downloads/…/POE Y FORMATOS OPEN MEDIC 2026 - UNIFORMIZADO` desde Chrome: esta sesión no
+  tiene permiso para leer esa carpeta. Hay que agregarla a la sesión o hacerlo a mano.
+  Después, repetir con el runner encendido y comparar con producción.
+- Nota de rust-anything: el código que genera tapa un parámetro que se llame `r` (en fase 4
+  se renombró a `retiro`). Las huellas de grabación cubren solo los shims: si cambian
+  domain.js, retiro.js o drive.js, hay que volver a grabar.
+
 ## Pendiente
 
 1. **Generar una evaluación real** con sesión iniciada: comprobar las 5 preguntas, el contador
@@ -120,3 +191,66 @@ Firebase, sin errores.
   los archivos van al **Drive del usuario** (`js/drive.js`).
 - El harness (`cd ../bpa-plus-test && timeout 240 node regression.js`, imprime `OK`) **vive fuera del repo**: sus
   aserciones no viajan con el código. Cada cambio no trivial debe dejar una aserción ahí.
+
+## Fase 7 (actas en Rust) — 10/12, terminada en local (sin commit)
+- T059–T063 hechas y marcadas. `rust/src/actas.rs`: checklistOficial (copia exacta en `rust/src/checklist_oficial.rs`, 291 ítems y **16** secciones, no 15; igual a producción), actaNueva, aplicarHallazgos, formatoActa, leerActa; despacho en lib.rs. El id del acta (nextId, al azar) lo sigue poniendo el JS.
+- El checklist va como texto dentro de un .rs y no con `include_str!` de un .json: el gate de rust-anything rechaza incluir archivos de fuera del crate.
+- rust-anything `rust/ra/fase7` + `fase7-rs`: 1332/1332 y gate en verde. Gates fase3/4/6 en verde de nuevo. `cargo test`, `probar-puente.mjs` (13 655 casos, ya con la fase 7) y `test_drive_codigos.js` OK.
+- Formato de producción: `rust/ra/fase7/formato-produccion-2026-12-09.json`, generado en Node con el domain.js de bpa-db.web.app (sin cuenta, no con clics en la web en vivo).
+- T063 con Playwright en `?demo` (local, sin nube): formato descargado de la web → llenado en autoinspecciones/ → descargado → cargado en la web → acta abierta, a 1920 px; y lo mismo a 375 px con el formato de producción. Todas las llamadas del acta las respondió Rust; sin avisos en consola.
+- Al publicar: subir CACHE de sw.js (domain.js, autoinspecciones/index.html y el wasm cambiaron).
+- Visto de paso (no es de esta fase): a 1920 px la lista de secciones del acta en la web tiene scroll horizontal (la sección 7 se corta).
+- Un archivo de acta inválido deja en consola «Núcleo Rust: No es un formato… — se usa el JS» (el aviso sale una sola vez por sesión y después calla otros errores de Rust).
+
+## Fase 8 · móvil con la apariencia del boceto (2026-12-10/11, sin commitear)
+Hecho y probado con toques a 375 px en el modo demo (`movil-app`):
+- T064: tokens, Inter y componentes del boceto (claro y oscuro) en `src/app.css`; `index.html` carga Inter.
+- T065: barra superior con la droguería; barra inferior Panorama · Documentos · Calendario · Capacit. · Más, igual que la web (spec 004); Autoinspecciones va en «Más». Las hojas (Más, droguerías, alertas) se abren sobre la sección actual (`#/…?h=mas`); `#/mas` y `#/alertas` viejos siguen abriendo su hoja.
+- T066: Panorama (Vencido / Este mes / Próximo, misma agrupación que `views.js`; sin puntaje), Documentos (buscar + filtro de estado), Documentos de inspección, Capacitaciones por mes, Autoinspecciones (Actas / Programa, ficha, resultado, eliminar con Deshacer), acta (mapa, ítem Sí/No con observación, anterior, datos generales, cierre y resultado), Retiro (lista, ficha, editar), Información del almacén (paneles, error de RUC junto al campo, Descartar), Calendario (rutinas y Hecha/Deshacer), cambio de droguería, tema oscuro, alertas que abren su ficha. Fichas a pantalla completa. Sin desborde horizontal en ninguna de las 23 rutas.
+- `npm run check` y `npm run build` en verde.
+
+- T067 (11/12): web (`localhost:8080/?demo`) y móvil (`localhost:5174`) a 375 px con los mismos datos (copiados del móvil a la web con `importAll`). Con toques: Panorama (mismas filas, fechas y estados), retiro (1 de 1, 2 destinatarios, 10 documentos), Documentos (8; 4/2/2; filtro «Vencidos» = POE-ALM-003 e INS-ALM-021) y acta 009-2026 (2/291, 0 críticos, 1 mayor, 0 menores, 16 secciones). Diferencias corregidas: la barra inferior (el móvil llevaba Autoinsp. en lugar de Calendario) y el estado del acta («En curso» → «En progreso (1%)»). `check` y `build` en verde.
+- Diferencias que quedan a propósito: el móvil tiene la tarjeta «Acta en curso» en el Panorama y atajos por fila («Realizada», «Iniciar acta»); la web abre la ficha con «Abrir». Autoinspecciones abre en Actas en el móvil y en Programa en la web.
+
+Falta:
+- No probado: inicio de sesión real y avisos push (necesitan la cuenta; el demo no los tiene).
+- El demo local quedó con datos de prueba (segunda droguería, calendario, un documento de inspección, un acta 009-2026) en el IndexedDB de localhost:5174 y, copiados, en el de localhost:8080. No toca la cuenta real.
+- Visto en la web (no es de esta fase): la ficha del retiro dice «Imprimí cada hoja y, con , cargá…»: voseo y un ícono que no se ve.
+
+## T069 · peso del wasm y tiempo hasta Panorama (11/12, sin marcar)
+Peso de `js/rust/bpa_nucleo.wasm` (núcleo con las fases 3–7):
+- Crudo 996 817 B (973 KB); gzip -9 351 KB; brotli -11 273 KB. Lo publicado hoy (más chico, sin fase 7) pesa 237 KB crudo y Firebase lo manda en 82 KB con brotli.
+- Firebase Hosting comprime solo (`Content-Encoding: br`, `Vary: accept-encoding`) cuando el cliente lo pide: con curl (MSYS y el de Windows, también con `no-cache`) llegan 81 856 B. La cifra que cuenta para la meta es la que viaja: **273 KB con brotli → cumple los 400 KB**.
+- Pero en el Chrome del usuario la Resource Timing de bpa-db.web.app da `encodedBodySize = decodedBodySize` en todos los archivos (wasm 237 687, views.js 108 053…): **Chrome los recibe sin comprimir**, sin explicación aún (no hay proxy en Windows; curl sí recibe br). Si es así de verdad, el wasm nuevo bajaría 973 KB en frío → **no cumple** para este usuario. Falta averiguar si es una extensión de Chrome o un antivirus que pide los archivos sin `br`.
+- `opt-level = "z"` (probado aparte en el scratchpad, sin tocar Cargo.toml): 963 866 B crudo, 264 KB br (−1 %, −3 %). No vale volver a correr los gates por eso; queda en `"s"`. `wasm-opt` no está instalado. Lo grande es regex-automata/regex-syntax con sus tablas Unicode (vía fancy-regex): quitarlas cambiaría lo que reconocen las expresiones, así que no se tocó.
+
+Tiempo hasta pintar Panorama (Chrome, ventana 1920 px, sesión iniciada en OPEN MEDIC; LCP = el texto del Panorama; FCP = LCP en todas las corridas):
+| | en caliente (F5) | en frío (Ctrl+Shift+R) |
+|---|---|---|
+| local `localhost:5180` (este árbol, wasm 973 KB sin comprimir) | 644 / 696 ms | 760 / 832 / 760 ms |
+| producción bpa-db.web.app (versión publicada) | 632 / 748 ms | 2392 / 2252 / 1924 ms (y 1040 con el wasm desde el sw) |
+- Local cumple de sobra (< 1 s). En producción en caliente cumple; **en frío no** (1,9–2,4 s) ya con la versión publicada: el DOMContentLoaded llega a 1,25–1,47 s porque ~20 scripts sin comprimir compiten por la red (alerts.js, 6 KB, terminó a los 1252 ms detrás del wasm), y después el Panorama espera los SDK de Firebase y `accounts:lookup` (~0,3 s).
+- El núcleo no frena el primer pintado por sí mismo (nadie espera `nucleo.cargando`; si no está listo se usa el JS), pero sí le quita ancho de banda a los scripts en frío.
+
+**Resuelto el 11/12:** Chrome no recibe sin comprimir. Esas cifras salían de la caché del service worker
+(`transferSize 0`, `workerStart > 0`): el SW guarda el cuerpo ya descomprimido. Sin SW, la misma página
+da wasm 81 856 B por la red de 237 687 B (brotli). El wasm nuevo viaja en ~273 KB → **cumple los 400 KB**.
+Además, el wasm ahora se pide en el evento `load` (`index.html`): ya no compite con los scripts en frío.
+
+Para cerrar T069 falta:
+- Medir producción en frío ya con el wasm nuevo (al publicar la ronda).
+- Si sigue > 2 s en frío: el wasm ya no es la causa; quedan ~20 scripts sin agrupar y los SDK de Firebase.
+
+## T071 — Modo oscuro (11/12)
+
+Hecho y probado con clics en `localhost:5180/BPA-Plus/?demo` (datos del demo, nada en la cuenta real), con «Tema oscuro» activado desde la barra lateral:
+- A 1920 px: las siete secciones (Panorama, Documentos, Calendario —vacío en el demo—, Documentos de inspección, Información del almacén, Capacitaciones, Autoinspecciones con sus pestañas Programa/Actas/Sub-programa, Retiro de mercado), las fichas laterales (documento, retiro, autoinspección, capacitación) y los diálogos «Nuevo documento», «Nueva actividad» y «Otro documento». A 375 px: las mismas secciones desde la barra inferior y el menú «Más», y la ficha del retiro.
+- Revisado con un escáner de contraste (getComputedStyle, WCAG 4,5:1 texto / 3:1 iconos y texto grande) y capturas a media resolución. Sin fondos blancos sueltos y sin desborde horizontal a 375 px. Las reglas `:root.dark` solo cambian colores, así que la composición es la del tema claro. El boceto no tiene modo oscuro.
+- Corregido en `styles.css`:
+  - Botón primario: blanco sobre `#3A8FC4` daba 3,6:1 → relleno `#2370A1` en oscuro (hover `#2C7AAE`); `--primary` sigue igual para textos y enlaces.
+  - Contador rojo de «Alertas» (barra lateral y campana): blanco sobre `#F4978E` daba 2,2:1 → número en el color del fondo.
+  - Placeholder de los campos: el gris por defecto (`#757575`) → `--ink-3`.
+  - Acción del aviso (toast claro en oscuro): `--primary-hover` sobre `#F1F4F8` daba ~2,9:1 → `#1C6290` (calculado, no visto: no se disparó un aviso).
+  - Bordes de «Simulacro» y de severidad mayor/crítico: tonos claros que brillaban sobre oscuro → tonos apagados.
+- Falta / no probado: «Escanear carpeta BPA», «Subir» y «Cargar archivo» (abren el selector de archivos); «Acta» de capacitación abre la impresión (papel, siempre claro); el panel de Alertas no abrió con el clic en el demo; Calendario con tareas (el demo no tiene). El móvil (`movil-app`) también tiene modo oscuro y no se revisó aquí.
+- Ojo al probar en local: el sw sirve «stale-while-revalidate» y el caché HTTP del navegador puede devolverle la hoja vieja a python http.server; tras editar `styles.css` puede hacer falta `fetch('styles.css',{cache:'reload'})` y recargar.

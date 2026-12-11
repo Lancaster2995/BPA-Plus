@@ -1,0 +1,1629 @@
+{
+ "hoy": "2026-12-03",
+ "casos": [
+  {
+   "args": [
+    {
+     "id": "mx7oleo0_0_d34hk",
+     "e": "ejemplo",
+     "simulacro": true,
+     "producto": "MONITOR MÉDICO LG 32HR734S",
+     "codigo": "ALM-0005",
+     "lote": "409NTHMB2561",
+     "presentacion": "Unidad — monitor médico para uso clínico, modelo 32HR734S",
+     "venc": "N/A",
+     "rs": "CRS_DB9783E",
+     "distribuida": 1,
+     "factura": "462079 — AMPRONIX, importación IMP-0004",
+     "facturaFecha": "2026-08-26",
+     "fabricante": "LG Electronics Inc",
+     "cartaFabNum": "01-2026",
+     "cartaFabFecha": "2026-09-01",
+     "fabFirmante": "",
+     "fabCargo": "Representante autorizado",
+     "motivo": "una no conformidad de calidad detectada en la revisión organoléptica, que devolvió el lote a cuarentena",
+     "dests": [
+      {
+       "tipo": "almacen",
+       "nombre": "INTELLIGENCE TECHNOLOGY COMPANY S.A.C. — Almacén",
+       "ruc": "20608966405",
+       "direccion": "Av. Manuel Olguín 501, Int. 1105 — Santiago de Surco, Lima",
+       "firmante": "",
+       "cargo": "Jefe de Almacén",
+       "guia": "GRE T001-27673",
+       "entregada": 1,
+       "stock": 0,
+       "fechaCarta": "2026-09-02",
+       "fechaResp": "2026-09-03"
+      },
+      {
+       "tipo": "cliente",
+       "nombre": "INTELLIGENCE TECHNOLOGY COMPANY S.A.C.",
+       "ruc": "20608966405",
+       "direccion": "Av. Manuel Olguín 501, Int. 1105 — Santiago de Surco, Lima",
+       "firmante": "",
+       "cargo": "Gerente General",
+       "guia": "GRE EG07-00000285",
+       "entregada": 1,
+       "stock": 1,
+       "fechaCarta": "2026-09-02",
+       "fechaResp": "2026-09-03"
+      }
+     ],
+     "repLegal": "ALVAREZ URIBE ORLANDO ENRIQUE",
+     "comunicacion": "Carta",
+     "fSolicitud": "2026-09-02",
+     "fIngreso": "2026-09-03",
+     "fIngresoUlt": "2026-09-03",
+     "fDestruccion": "",
+     "digemidFecha": "2026-09-04",
+     "costoComercial": 0,
+     "costoProceso": 0,
+     "vencidas": 0,
+     "conclusiones": "Se procede con el retiro de la unidad del monitor médico LG 32HR734S, serie 409NTHMB2561, ingresada con la importación IMP-0004 y despachada el 27/08/2026, por la no conformidad detectada en la revisión organoléptica del 01/09/2026. El almacén ya no tenía stock y se recuperó la única unidad distribuida: 100 % de eficacia.",
+     "fCierre": "2026-09-04",
+     "createdAt": 1796310000000
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {}
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": []
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": null
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": ""
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": 0
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": 120
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": "120"
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": "x"
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": "-3"
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ],
+     "distribuida": 2.5
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ]
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": ""
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": 0
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": 120
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": "120"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": "-3"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "cliente",
+       "entregada": "12",
+       "stock": "5"
+      },
+      {
+       "tipo": "almacen",
+       "entregada": "",
+       "stock": null
+      },
+      {
+       "tipo": "Almacen",
+       "stock": 3
+      }
+     ],
+     "distribuida": 2.5
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ]
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": ""
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": 0
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": 120
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": "120"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": "-3"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 1.5,
+       "stock": 0.25
+      },
+      {
+       "entregada": -4,
+       "stock": -2
+      },
+      {
+       "entregada": "abc",
+       "stock": "x"
+      },
+      {}
+     ],
+     "distribuida": 2.5
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ]
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": ""
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": 0
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": 120
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": "120"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": "-3"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": "Infinity",
+       "stock": "Infinity"
+      },
+      {
+       "tipo": "almacen",
+       "stock": "-0"
+      }
+     ],
+     "distribuida": 2.5
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ]
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": null
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": ""
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": 0
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": 120
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": "120"
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": "x"
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": "-3"
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "entregada": 0.1,
+       "stock": 0.2
+      },
+      {
+       "entregada": 0.7,
+       "stock": 0.1
+      },
+      {
+       "tipo": "almacen",
+       "stock": 0.1
+      }
+     ],
+     "distribuida": 2.5
+    }
+   ],
+   "out": 0.1
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ]
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": ""
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": 0
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": 120
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": "120"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": "-3"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      "texto",
+      7,
+      true,
+      []
+     ],
+     "distribuida": 2.5
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": []
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": null
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": ""
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": 0
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": 120
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": "120"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": "x"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": "-3"
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [],
+     "distribuida": 2.5
+    }
+   ],
+   "out": 0
+  },
+  {
+   "args": [
+    {
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": null,
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": "",
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": 0,
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": 2025,
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": "2025-11-20",
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": "2026-12-04T10:00:00Z",
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": "ab",
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": "Año 2024",
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": [
+      "2023-01-01"
+     ],
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": {
+      "a": 1
+     },
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": true,
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  },
+  {
+   "args": [
+    {
+     "cartaFabFecha": "ÁÉÍÓÚ-x",
+     "dests": [
+      {
+       "tipo": "almacen",
+       "entregada": 30,
+       "stock": 30
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 50,
+       "stock": 70
+      },
+      {
+       "tipo": "cliente",
+       "entregada": 40,
+       "stock": 15
+      }
+     ]
+    }
+   ],
+   "out": 30
+  }
+ ]
+}

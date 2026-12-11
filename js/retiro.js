@@ -21,19 +21,28 @@
      orden de retiro y la conciliación no pueden contradecirse (en los formatos
      llenados a mano sí se contradicen). */
   function dests(r) { return r.dests || []; }
-  function anio(r) { return String(r.cartaFabFecha || D.isoHoy()).slice(0, 4); }
-  function nroDoc(r, i) { return ('00' + (i + 1)).slice(-3) + '-' + anio(r); }
+  function anioJs(r) { return String(r.cartaFabFecha || D.isoHoy()).slice(0, 4); }
+  function nroDocJs(r, i) { return ('00' + (i + 1)).slice(-3) + '-' + anioJs(r); }
   function num(v) { return +v || 0; }
-  function consumida(d) { return Math.max(0, num(d.entregada) - num(d.stock)); }
-  function recuperado(r) { return dests(r).reduce(function (a, d) { return a + num(d.stock); }, 0); }
-  function distribuida(r) {
+  function consumidaJs(d) { return Math.max(0, num(d.entregada) - num(d.stock)); }
+  function recuperadoJs(r) { return dests(r).reduce(function (a, d) { return a + num(d.stock); }, 0); }
+  function distribuidaJs(r) {
     return r.distribuida != null && r.distribuida !== ''
       ? num(r.distribuida)
       : dests(r).reduce(function (a, d) { return Math.max(a, num(d.entregada)); }, 0);
   }
-  function enAlmacen(r) {
+  function enAlmacenJs(r) {
     return dests(r).reduce(function (a, d) { return a + (d.tipo === 'almacen' ? num(d.stock) : 0); }, 0);
   }
+  /* Las cifras salen del núcleo en Rust (js/nucleo.js) si cargó; si no, del JS de arriba.
+     Dan lo mismo: rust/casos, `cargo test`. */
+  function o(r, js) { return r === undefined ? js() : r; }
+  function anio(r) { return o(D.rust('anio', [r]), function () { return anioJs(r); }); }
+  function nroDoc(r, i) { return o(typeof i === 'number' ? D.rust('nroDoc', [r, i]) : undefined, function () { return nroDocJs(r, i); }); }
+  function consumida(d) { return o(D.rust('consumida', [d]), function () { return consumidaJs(d); }); }
+  function recuperado(r) { return o(D.rust('recuperado', [r]), function () { return recuperadoJs(r); }); }
+  function distribuida(r) { return o(D.rust('distribuida', [r]), function () { return distribuidaJs(r); }); }
+  function enAlmacen(r) { return o(D.rust('enAlmacen', [r]), function () { return enAlmacenJs(r); }); }
   function money(v) { return num(v).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function sim(r) { return r.simulacro !== false; }
 
@@ -761,6 +770,6 @@
     view: view, form: form, panel: panel, documentos: documentos,
     imprimir: imprimir, imprimirTodo: imprimirTodo, ejemplo: ejemplo, nuevo: nuevo,
     desdeLogistics: desdeLogistics, adjuntar: adjuntar, cargarForm: cargarForm,
-    recuperado: recuperado, distribuida: distribuida
+    recuperado: recuperado, distribuida: distribuida, consumida: consumida, enAlmacen: enAlmacen, nroDoc: nroDoc, anio: anio
   };
 })(window);

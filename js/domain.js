@@ -180,7 +180,7 @@
   /* ----- Checklist oficial: Acta de Inspección al Almacén (REGISTRO_004, DIGEMID) -----
      Transcrito del formato oficial. 15 secciones, cada ítem con severidad
      (crítico / mayor / menor / informativo) y respuesta sí/no + observación. */
-  function checklistOficial() {
+  function checklistOficialJs() {
     return [
       { seccion: 'SISTEMA DE ASEGURAMIENTO DE LA CALIDAD', items: [
         { ref: 'a', texto: '¿Las operaciones que realiza el Establecimiento están claramente especificadas por escrito u otro medio autorizado y validado, cuando corresponda?', severidad: 'mayor' },
@@ -519,7 +519,7 @@
     'checklist', 'respuestas', 'observAdicionales', 'conclusiones', 'medidas', 'completada', 'paso',
     'hall', 'hallCritico', 'hallMayor', 'hallMenor'];
 
-  function actaNueva(dg) {
+  function actaNuevaJs(dg) {
     dg = dg || {};
     return {
       id: nextId(), e: dg.id || '', numActa: '', fecha: isoHoy(), auditor: dg.dt || '',
@@ -532,9 +532,9 @@
 
   /* Clave de una respuesta del acta. Una sola para la app, el sub-programa y el móvil: un acta
      llenada en uno tiene que encajar al cargarla en otro. */
-  function clave(sec, i) { return sec.seccion + '::' + i; }
+  function claveJs(sec, i) { return sec.seccion + '::' + i; }
 
-  function hallazgos(acta) {
+  function hallazgosJs(acta) {
     var checklist = acta.checklist || checklistOficial(), resp = acta.respuestas || {};
     var total = checklist.reduce(function (n, s) { return n + s.items.length; }, 0);
     function sevOf(key) {
@@ -556,14 +556,14 @@
   }
 
   /* Escribe el recuento en el acta: es lo que la lista, el tablero y el acta impresa leen. */
-  function aplicarHallazgos(acta) {
+  function aplicarHallazgosJs(acta) {
     var h = hallazgos(acta);
     acta.hallCritico = h.critico; acta.hallMayor = h.mayor; acta.hallMenor = h.menor;
     acta.hall = h.abiertos; acta.completada = h.completada;
     return h;
   }
 
-  function formatoActa(dg, acta) {
+  function formatoActaJs(dg, acta) {
     dg = dg || {};
     var a = acta || actaNueva(dg), out = {};
     ACTA_CAMPOS.forEach(function (k) { if (a[k] !== undefined) out[k] = a[k]; });
@@ -576,7 +576,7 @@
 
   /* Viene de un archivo: se valida y se limpia antes de tocar nada. Tira Error con
      el motivo para que quien llame lo muestre tal cual. */
-  function leerActa(obj) {
+  function leerActaJs(obj) {
     if (!obj || obj.app !== FORMATO_APP || obj.tipo !== FORMATO_TIPO) throw new Error('No es un formato de acta de BPA Plus.');
     if (!obj.acta || !Array.isArray(obj.acta.checklist) || !obj.acta.checklist.length) throw new Error('El archivo no trae el checklist del acta.');
     var dg = obj.drogueria || {};
@@ -681,6 +681,28 @@
     var listas = { doc: docs, cap: caps, insp: insp };
     return r.map(function (f) { return { kind: f.kind, obj: listas[f.kind][f.i], titulo: f.titulo, sub: f.sub, nivel: f.nivel }; });
   }
+  /* La clave solo lee `seccion`: se manda eso y no la sección con todos sus ítems. */
+  function clave(sec, i) {
+    var r = typeof i === 'number' ? rust('clave', [{ seccion: sec.seccion }, i]) : undefined;
+    return o(r, function () { return claveJs(sec, i); });
+  }
+  /* Sin checklist propio el acta usa el oficial, como en hallazgosJs. */
+  function hallazgos(acta) {
+    return o(rust('hallazgos', [acta.checklist || checklistOficial(), acta.respuestas]), function () { return hallazgosJs(acta); });
+  }
+
+  /* Acta (fase 7): el id del acta (nextId, al azar) lo pone el JS. */
+  function checklistOficial() { return o(rust('checklistOficial', []), checklistOficialJs); }
+  function actaNueva(dg) { return o(rust('actaNueva', [dg, nextId()]), function () { return actaNuevaJs(dg); }); }
+  function aplicarHallazgos(acta) {
+    var r = rust('aplicarHallazgos', [acta]);
+    if (r === undefined) return aplicarHallazgosJs(acta);
+    Object.keys(r.campos).forEach(function (k) { acta[k] = r.campos[k]; });
+    return r.h;
+  }
+  function formatoActa(dg, acta) { return o(rust('formatoActa', [dg, acta]), function () { return formatoActaJs(dg, acta); }); }
+  /* Si Rust no lo acepta (también un archivo inválido), decide el JS y tira el Error con el motivo. */
+  function leerActa(obj) { return o(rust('leerActa', [obj, nextId()]), function () { return leerActaJs(obj); }); }
 
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.domain = {
@@ -691,7 +713,7 @@
     criterioDeDoc: criterioDeDoc, numeroEnNombre: numeroEnNombre,
     scoreCumplimiento: scoreCumplimiento, nextId: nextId, checklistOficial: checklistOficial, SEV_LABEL: SEV_LABEL,
     actaNueva: actaNueva, clave: clave, hallazgos: hallazgos, aplicarHallazgos: aplicarHallazgos,
-    formatoActa: formatoActa, leerActa: leerActa, queHacer: queHacer,
+    formatoActa: formatoActa, leerActa: leerActa, queHacer: queHacer, rust: rust,
     SECCIONES_INSPECCION: SECCIONES_INSPECCION, existenteInspeccion: existenteInspeccion, docsSeccion: docsSeccion
   };
 })(window);

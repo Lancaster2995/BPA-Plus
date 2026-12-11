@@ -1,0 +1,27 @@
+{
+  "unit": "rust/ra/fase7/",
+  "files": 2,
+  "fingerprint": "a0eab3f3b6856fcf",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 1332,
+  "cases_hash": "1c35494d3841b29e",
+  "coverage": {
+    "lines": 52,
+    "reached": 52,
+    "files": [
+      {
+        "file": "rust/ra/fase7/fase7.mjs",
+        "lines": 52,
+        "reached": 52,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 1332,
+  "dropped": 0,
+  "inapplicable": 0
+}

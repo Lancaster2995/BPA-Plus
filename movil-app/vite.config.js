@@ -32,7 +32,7 @@ export default defineConfig({
         description: "El acta de autoinspección y los documentos BPA de cada droguería, en el teléfono.",
         lang: "es",
         theme_color: "#173B58",
-        background_color: "#EAF1F7",
+        background_color: "#F3F6FA",
         display: "standalone",
         orientation: "portrait-primary",
         start_url: "./",

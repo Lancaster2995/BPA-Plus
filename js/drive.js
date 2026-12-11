@@ -288,7 +288,7 @@
   function binary(file) { return file.localFile ? file.localFile.arrayBuffer() : downloadBinary(file.id); }
 
   var MESES_IDX = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, set: 9, sep: 9, oct: 10, nov: 11, dic: 12 };
-  function parseFechaTexto(s) {
+  function parseFechaTextoJs(s) {
     if (!s) return null;
     s = String(s).trim();
     var m = s.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
@@ -307,7 +307,7 @@
 
   /* kindHint: qué es el cronograma cuando ni el nombre ni el contenido lo dicen.
      Lo manda la vista desde la que se importa (Autoinspecciones → 'inspecciones'). */
-  function analizarFilasCronograma(rows, file, kindHint) {
+  function analizarFilasCronogramaJs(rows, file, kindHint) {
     var allText = rows.slice(0, 20).map(function (row) { return (row || []).join(' '); }).join(' ');
     var year = +(String(file.name || '').match(/\b(20\d{2})\b/) || allText.match(/\b(20\d{2})\b/) || [])[1] || new Date().getFullYear();
     var headers = [], months = {}, kind = /auto\s*inspe/i.test(file.name || '') ? 'inspecciones' : (kindHint || 'capacitaciones');
@@ -471,7 +471,7 @@
   function palabra(n, w) { w = D.normTxt(w).replace(/[^a-z0-9]+/g, ' ').trim(); return !!w && (' ' + n + ' ').indexOf(' ' + w + ' ') >= 0; }
   /* Primero los sinónimos de la app; después lo que solo nombra la droguería (un criterio
      «Kardex», la sigla PG = «Programa»). */
-  function tipoFromName(name, siglas, criterios) {
+  function tipoFromNameJs(name, siglas, criterios) {
     var n = D.normTxt(name).replace(/[^a-z0-9]+/g, ' ');
     for (var i = 0; i < TIPO_SINONIMOS.length; i++) if (TIPO_SINONIMOS[i][1].test(n)) return TIPO_SINONIMOS[i][0];
     return (criterios || []).filter(function (c) { return palabra(n, c) || palabra(n, singular(c)); }).map(singular)[0] ||
@@ -479,7 +479,7 @@
       'Otro';
   }
   /* Área nombrada en el nombre o la carpeta, por su sigla o su significado («alm», «Calidad»). */
-  function areaFromName(name, siglas) {
+  function areaFromNameJs(name, siglas) {
     var n = D.normTxt(name).replace(/[^a-z0-9]+/g, ' ');
     return Object.keys(siglas).map(function (sg) {
       return siglas[sg].k === 'area' && (palabra(n, sg) || palabra(n, siglas[sg].s)) ? siglas[sg].s : '';
@@ -492,7 +492,7 @@
      «COVID-19» o «DS-014-2011» no pasan por códigos. Una sola letra vale si le sigue otra
      sigla, como en isStandardCode: «F-ALM-002» es F-ALM-002, no ALM-002. */
   var CODIGO_LIBRE = /(?<![A-Za-z0-9])((?:[A-Z]{2,12}|[A-Z](?=[-_][A-Z]{2}))((?:[-_][A-Z]{2,12}){0,3}))[-_](\d{1,4})(?![A-Za-z0-9]|-\d)/g;
-  function codigoFromName(name) {
+  function codigoFromNameJs(name) {
     var s = String(name || ''), k = s.match(CODIGO_CONOCIDO);
     var libre = Array.from(s.matchAll(CODIGO_LIBRE)).filter(function (m) {
       return m[2] || /^0\d{2,3}$|^\d{3}$/.test(m[3]);   // sin área, el número tiene que parecer de código
@@ -505,7 +505,7 @@
   /* El nombre de un archivo se lee con más soltura que su texto: «poe 12 recepcion» o «pg alm 02»
      son códigos si las siglas son conocidas (de la app o de la droguería) y el número parece de
      código (hasta 3 cifras, o con ceros: no un año). En el texto no: «el formato 3» es prosa. */
-  function codigoFlexible(name, siglas) {
+  function codigoFlexibleJs(name, siglas) {
     var w = D.normTxt(String(name || '').replace(/\.[^.]+$/, '')).toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
     for (var i = 0; i < w.length; i++) {
       var partes = [], j = i;
@@ -522,14 +522,14 @@
     }
     return '';
   }
-  function normalizeCode(value) {
+  function normalizeCodeJs(value) {
     var parts = String(value || '').toUpperCase().trim().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').split('-');
     if (parts.length && /^\d+$/.test(parts[parts.length - 1])) parts[parts.length - 1] = parts[parts.length - 1].padStart(3, '0');
     return parts.join('-');
   }
   /* Siglas y número. Qué siglas valen no lo decide la app: lo dice la droguería.
      Una sola letra vale solo si le sigue otra sigla (F-ALM-002), no sola (A-001). */
-  function isStandardCode(value) {
+  function isStandardCodeJs(value) {
     return /^([A-Z]{2,12}|[A-Z](?=-[A-Z]))(-[A-Z]{1,12}){0,4}-\d{3,4}$/.test(normalizeCode(value));
   }
 
@@ -550,7 +550,7 @@
     if (dg === undefined) dg = dgActual();
     return Object.assign({}, SIGLAS_BASE, dg && dg.siglas);
   }
-  function leerCodigo(codigo, siglas) {
+  function leerCodigoJs(codigo, siglas) {
     siglas = siglas || siglasDe();
     var out = { tipo: '', area: '', nuevas: [] };
     if (!isStandardCode(codigo)) return out;
@@ -587,21 +587,21 @@
     return out;
   }
   function safePart(value) { return D.normTxt(value || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'documento'; }
-  function standardName(doc, file, role, version) {
+  function standardNameJs(doc, file, role, version) {
     var ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
     var code = normalizeCode(doc.codigo), date = (doc.fecha || D.isoHoy()).replace(/-/g, '');
     if (role === 'registro') return code + '_' + date + '_' + Date.now() + '.' + ext;
     return code + '_' + safePart(doc.nombre) + '_V' + String(version || doc.version || 1).padStart(2, '0') + '.' + ext;
   }
   /* Versión escrita en el nombre: «REVISION 07», «REV 3», «REG-002-05» o «_V05» (standardName). */
-  function versionFromName(name) {
+  function versionFromNameJs(name) {
     var s = String(name || ''), m = s.match(/(?:^|[^A-Za-z])(?:REVI[SC]I[OÓ]N|VERSI[OÓ]N|REV\.?)\s*N?[°º]?\s*0*(\d{1,3})(?!\d)/i) ||
       s.match(/(?<![A-Za-z0-9])[A-Z]{2,12}(?:[-_][A-Z]{2,12}){0,3}[-_]\d{3}[-.](\d{1,2})(?!\d)/) ||
       s.match(/_V(\d{1,3})(?=\.[a-z0-9]+$|$)/i);
     return m ? parseInt(m[1], 10) || 0 : 0;
   }
   /* Versión pegada al propio código en el texto, como en el pie de los REG: «…05-06-2028REG-030-04». */
-  function versionEnTexto(text, codigo) {
+  function versionEnTextoJs(text, codigo) {
     if (!codigo) return 0;
     var partes = String(codigo).split(/[-_ ]+/).map(function (p) { return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
     var re = new RegExp(partes.join('[-_ ]?') + '[-.](\\d{1,2})(?!\\d)', 'i');
@@ -610,7 +610,7 @@
   }
   /* Fin de la vigencia: «Periodo de vigencia: 05-06-2026 – 05-06-2028» vence el 05-06-2028.
      Es la próxima revisión; la fecha de inicio daría el documento por vencido. */
-  function finVigencia(text) {
+  function finVigenciaJs(text) {
     var m = String(text || '').match(/(?:Fecha|Periodo|Período) de vigencia\s*:?\s*([\s\S]{0,60})/i);
     var fechas = m ? (m[1].match(/\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}|20\d{2}-\d{1,2}-\d{1,2}/g) || []).slice(0, 2) : [];
     return fechas.length ? parseFechaTexto(fechas[fechas.length - 1]) : null;
@@ -830,7 +830,7 @@
     return letras.slice(0, 6);
   }
   function prefijo(codigo) { return normalizeCode(codigo).replace(/-\d+$/, ''); }
-  function asignarCodigos(drafts, existentes, siglas) {
+  function asignarCodigosJs(drafts, existentes, siglas) {
     var max = {}, porFuente = {}, usadas = {};
     function anotar(c) { if (isStandardCode(c)) { var n = normalizeCode(c), p = prefijo(n); max[p] = Math.max(max[p] || 0, +n.match(/\d+$/)[0]); } }
     existentes.forEach(function (e) { anotar(e.codigo); if (e.sourceId) porFuente[e.sourceId] = e; });
@@ -2051,10 +2051,51 @@
     });
   }
 
+  /* ----- Núcleo en Rust (js/nucleo.js) -----
+     Códigos del escaneo y lector del cronograma: Rust si ya cargó; si no, o si un valor no
+     viaja, la versión JS de arriba (…Js). Dan lo mismo: rust/ra/fase6-rs (rust-anything gate).
+     A Rust van solo los campos que lee cada función, nunca el archivo (File) ni el borrador entero. */
+  function rust(f, args) { return D.rust ? D.rust(f, args) : undefined; }
+  function o(r, js) { return r === undefined ? js() : r; }
+  function campos(x, ks) { var c = {}; ks.forEach(function (k) { if (x[k] !== undefined) c[k] = x[k]; }); return c; }
+  function normalizeCode(v) { return o(rust('normalizeCode', [v]), function () { return normalizeCodeJs(v); }); }
+  function isStandardCode(v) { return o(rust('isStandardCode', [v]), function () { return isStandardCodeJs(v); }); }
+  function codigoFromName(n) { return o(rust('codigoFromName', [n]), function () { return codigoFromNameJs(n); }); }
+  function codigoFlexible(n, sg) { return o(rust('codigoFlexible', [n, sg]), function () { return codigoFlexibleJs(n, sg); }); }
+  function leerCodigo(c, sg) { sg = sg || siglasDe(); return o(rust('leerCodigo', [c, sg]), function () { return leerCodigoJs(c, sg); }); }
+  function versionFromName(n) { return o(rust('versionFromName', [n]), function () { return versionFromNameJs(n); }); }
+  function versionEnTexto(t, c) { return o(rust('versionEnTexto', [t, c]), function () { return versionEnTextoJs(t, c); }); }
+  function finVigencia(t) { return o(rust('finVigencia', [t]), function () { return finVigenciaJs(t); }); }
+  function parseFechaTexto(s) { return o(rust('parseFechaTexto', [s]), function () { return parseFechaTextoJs(s); }); }
+  function tipoFromName(n, sg, cr) { return o(rust('tipoFromName', [n, sg, cr]), function () { return tipoFromNameJs(n, sg, cr); }); }
+  function areaFromName(n, sg) { return o(rust('areaFromName', [n, sg]), function () { return areaFromNameJs(n, sg); }); }
+  function standardName(doc, file, role, version) {
+    var r = rust('standardName', [campos(doc, ['codigo', 'fecha', 'nombre', 'version']), file.name, role, version, Date.now()]);
+    return o(r, function () { return standardNameJs(doc, file, role, version); });
+  }
+  /* Rust devuelve los borradores con su código; aquí se copian a los originales (el escaneo los
+     sigue usando). Un borrador que ya tenía código vuelve sin `role`: no se toca. */
+  function asignarCodigos(drafts, existentes, siglas) {
+    var r = Array.isArray(drafts) && Array.isArray(existentes) && siglas ? rust('asignarCodigos', [
+      drafts.map(function (d) { return campos(d, ['codigo', 'sourceId', 'tipo', 'area', '_sigla', '_lleno']); }),
+      existentes.map(function (e) { return campos(e, ['codigo', 'sourceId', 'tipo']); }), siglas]) : undefined;
+    if (r === undefined) return asignarCodigosJs(drafts, existentes, siglas);
+    r.forEach(function (n, i) {
+      if (!('role' in n)) return;
+      ['codigo', '_asignado', 'tipo', 'area', 'role', '_nuevas'].forEach(function (k) { if (k in n) drafts[i][k] = n[k]; else if (k === '_nuevas') delete drafts[i][k]; });
+    });
+    return drafts;
+  }
+  function analizarFilasCronograma(rows, file, kindHint) {
+    var ok = Array.isArray(rows) && rows.every(function (r) { return !r || Array.isArray(r); }) && typeof file.id === 'string';
+    var r = ok ? rust('analizarFilasCronograma', [rows, campos(file, ['id', 'name', 'webViewLink']), kindHint]) : undefined;
+    return o(r, function () { return analizarFilasCronogramaJs(rows, file, kindHint); });
+  }
+
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.drive = {
     importPanel: importPanel, reviewPanel: reviewPanel, cronogramaPanel: cronogramaPanel,
-    analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma,
+    analizarCronograma: analizarCronograma, analizarFilasCronograma: analizarFilasCronograma, parseFechaTexto: parseFechaTexto,
     codigoFromName: codigoFromName, normalizeCode: normalizeCode, isStandardCode: isStandardCode,
     nombreFromFile: nombreFromFile, versionFromName: versionFromName, versionEnTexto: versionEnTexto, finVigencia: finVigencia, textoDeXml: textoDeXml,
     SIGLAS_BASE: SIGLAS_BASE, siglasDe: siglasDe, leerCodigo: leerCodigo, significado: significado, opciones: opciones, siglasPanel: siglasPanel,
