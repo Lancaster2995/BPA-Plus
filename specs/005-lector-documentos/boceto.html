@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BPA Plus · Boceto del lector de documentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F6FA;--sup:#FFFFFF;--sup2:#EAF0F6;--txt:#182230;--txt2:#657386;--borde:#DCE3EB;
+  --navy:#173B58;--navy-txt:#DCE6EE;--navy-dim:#A9BDD0;
+  --acento:#2370A1;--acento-h:#1C6290;--acento-s:#E2EEF7;
+  --ok:#1E7A54;--ok-s:#D8EEE6;--bad:#B9392A;--bad-s:#FBE9E6;
+  --r-s:6px;--r:10px;--r-l:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,system-ui,'Segoe UI',sans-serif;font-size:14px;line-height:1.5;color:var(--txt);background:var(--bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- fondo: Documentos ---------- */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.lateral{background:var(--navy);color:var(--navy-txt);padding:16px 12px;position:sticky;top:0;height:100vh}
+.marca{display:flex;align-items:center;gap:8px;padding:4px 8px 20px;font-size:17px;color:#fff}
+.marca .logo{width:28px;height:28px;border-radius:7px;background:var(--acento);display:grid;place-items:center;font-weight:600;font-size:13px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav span{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-s)}
+.nav span[aria-current]{background:#fff;color:var(--navy);font-weight:500}
+main{min-width:0;padding:32px 40px 120px}
+.cab h1{font-size:26px;font-weight:600;letter-spacing:-.01em}
+.cab p{color:var(--txt2);margin:2px 0 24px}
+.tabla{background:var(--sup);border:1px solid var(--borde);border-radius:var(--r-l);overflow:hidden}
+.fila{display:grid;grid-template-columns:130px 1fr 90px 130px 150px;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--borde);width:100%;border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;transition:background .15s}
+.fila:hover{background:var(--sup2)}
+.fila.cabeza{border-top:0;background:var(--sup2);color:var(--txt2);font-size:12px;font-weight:500;cursor:default}
+.fila .cod{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:13px}
+.fila .nom{font-weight:500;min-width:0}
+.fila .nom small{display:block;font-weight:400;color:var(--txt2);font-size:12px}
+.etq{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.etq.ok{color:var(--ok)}
+.ext{font-size:12px;font-weight:500;color:var(--txt2);text-transform:uppercase}
+
+/* ---------- lector ---------- */
+.lector{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;
+  --l-bg:#FFFFFF;--l-txt:#182230;--l-txt2:#657386;--l-bar:#F3F6FA;--l-borde:#DCE3EB;--l-sup2:#EAF0F6;--l-ac:#2370A1;--l-ac-s:#E2EEF7;--l-mark:#FCE7A6;
+  background:var(--l-bg);color:var(--l-txt)}
+.lector.abierto{display:flex}
+.lector[data-tema="sepia"]{--l-bg:#F6EFE0;--l-txt:#433422;--l-txt2:#7A6A55;--l-bar:#EFE6D2;--l-borde:#E0D4BB;--l-sup2:#E8DDC6;--l-ac:#2370A1;--l-ac-s:#E2E9EE;--l-mark:#F2D88A}
+.lector[data-tema="oscuro"]{--l-bg:#11151C;--l-txt:#DCE3EB;--l-txt2:#A5B0BF;--l-bar:#191F29;--l-borde:#303A49;--l-sup2:#222B38;--l-ac:#6AA8DA;--l-ac-s:#1E3346;--l-mark:#6B5A1E}
+.barra{display:flex;align-items:center;gap:4px;padding:8px 12px;background:var(--l-bar);border-bottom:1px solid var(--l-borde);min-height:56px;flex:none}
+.barra .tit{flex:1;min-width:0;padding:0 8px}
+.barra .tit b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra .tit small{display:flex;align-items:center;gap:6px;color:var(--l-txt2);font-size:12px;white-space:nowrap;overflow:hidden}
+.ib{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;border-radius:var(--r-s);color:var(--l-txt);transition:background .15s;flex:none}
+@media (hover:hover){.ib:hover{background:var(--l-sup2)}}
+.ib[aria-pressed="true"],.ib[aria-expanded="true"]{background:var(--l-ac-s);color:var(--l-ac)}
+.ib.marcado svg{fill:currentColor}
+.ib .t{font-weight:600;font-size:15px;letter-spacing:-.02em}
+.sep{width:1px;height:24px;background:var(--l-borde);margin:0 4px}
+
+.area{flex:1;position:relative;overflow:hidden;display:flex;justify-content:center;touch-action:pan-y}
+.vista{overflow:hidden;position:relative;margin:28px 0}
+.flujo{column-fill:auto;transition:transform .18s ease;will-change:transform}
+.flujo.sin-anim{transition:none}
+.borde-pag{position:absolute;top:0;bottom:0;width:22%;border:0;background:none;display:flex;align-items:center;color:var(--l-txt2);opacity:0;transition:opacity .15s;z-index:2}
+.borde-pag:hover{opacity:1}
+.borde-pag.izq{left:0;justify-content:flex-start;padding-left:16px}
+.borde-pag.der{right:0;justify-content:flex-end;padding-right:16px}
+.borde-pag svg{width:28px;height:28px}
+
+/* texto reacomodable (.docx) */
+.flujo.texto{font-family:var(--fuente);font-size:var(--tam);line-height:var(--interl);hyphens:auto;text-align:justify}
+.flujo.texto h2{font-size:1.3em;font-weight:600;line-height:1.3;margin:0 0 .6em;break-after:avoid;text-align:left}
+.flujo.texto h3{font-size:1.08em;font-weight:600;line-height:1.35;margin:1.2em 0 .4em;break-after:avoid;text-align:left}
+.flujo.texto p{margin:0 0 .8em}
+.flujo.texto .portada{text-align:left;margin-bottom:2em}
+.flujo.texto .portada small{display:block;font-family:Inter,sans-serif;font-size:.8em;color:var(--l-txt2);letter-spacing:.02em;margin-bottom:.4em}
+.flujo.texto .portada b{display:block;font-size:1.55em;line-height:1.2;font-weight:600}
+.tabla-ancha{overflow-x:auto;break-inside:avoid;margin:0 0 1em;border:1px solid var(--l-borde);border-radius:var(--r-s);font-family:Inter,sans-serif;font-size:13px;line-height:1.4;text-align:left}
+.tabla-ancha table{border-collapse:collapse;min-width:640px;width:100%}
+.tabla-ancha th,.tabla-ancha td{padding:6px 10px;border-bottom:1px solid var(--l-borde);white-space:nowrap}
+.tabla-ancha th{background:var(--l-sup2);font-weight:500}
+.nota-tabla{font-family:Inter,sans-serif;font-size:12px;color:var(--l-txt2);margin-top:-.6em;margin-bottom:1em}
+
+/* páginas fijas (.pdf, .pptx, .xlsx) */
+.hoja{height:var(--alto);break-before:column;display:flex;align-items:center;justify-content:center}
+.hoja:first-child{break-before:auto}
+.pdf{background:#fff;color:#1d2530;box-shadow:0 1px 3px #18223030;border:1px solid #d7dee6;padding:7% 8%;font-family:'Times New Roman',serif;display:flex;flex-direction:column;gap:.6em;overflow:hidden}
+.pdf h4{font-size:1.25em;text-align:center;margin-bottom:.3em}
+.pdf .enc{display:flex;justify-content:space-between;font-size:.75em;border-bottom:1px solid #999;padding-bottom:.4em;font-family:Arial,sans-serif}
+.pdf table{border-collapse:collapse;width:100%;font-size:.78em;font-family:Arial,sans-serif}
+.pdf td,.pdf th{border:1px solid #888;padding:.25em .4em;text-align:center}
+.pdf .pie{margin-top:auto;font-size:.7em;color:#555;text-align:center;font-family:Arial,sans-serif}
+.pdf.escaneado{background:#ECEAE4;filter:contrast(.95)}
+.pdf.escaneado .ruido{flex:1;background:repeating-linear-gradient(#0000 0 1.1em,#00000026 1.1em 1.25em);border-radius:2px;transform:rotate(-.6deg)}
+.lamina{background:#fff;color:#182230;border:1px solid #d7dee6;box-shadow:0 1px 3px #18223030;display:flex;flex-direction:column;overflow:hidden;font-family:Inter,sans-serif}
+.lamina .franja{height:6%;background:#173B58}
+.lamina .cuerpo{flex:1;padding:6% 7%;display:flex;flex-direction:column;gap:4%}
+.lamina h4{font-size:2.6em;font-weight:600;color:#173B58;line-height:1.15}
+.lamina ul{font-size:1.6em;padding-left:1.1em;display:flex;flex-direction:column;gap:.45em}
+.lamina .num{margin-top:auto;font-size:1.1em;color:#657386;align-self:flex-end}
+.hoja.planilla{align-items:stretch;justify-content:flex-start;flex-direction:column;gap:8px}
+.planilla .tit-hoja{font-family:Inter,sans-serif;font-size:13px;color:var(--l-txt2);display:flex;gap:8px;align-items:center}
+.planilla .tit-hoja b{color:var(--l-txt);font-weight:600;font-size:15px}
+.planilla .marco{overflow-x:auto;border:1px solid var(--l-borde);border-radius:var(--r-s);font-family:Inter,sans-serif;font-size:13px}
+.planilla table{border-collapse:collapse;min-width:760px;width:100%}
+.planilla th,.planilla td{padding:0 10px;height:34px;border-bottom:1px solid var(--l-borde);white-space:nowrap;text-align:left}
+.planilla th{background:var(--l-sup2);font-weight:500;position:sticky;top:0}
+.planilla td.n{font-variant-numeric:tabular-nums;text-align:right}
+
+/* barra inferior */
+.pie-lector{flex:none;display:flex;align-items:center;gap:16px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--l-bar);border-top:1px solid var(--l-borde);font-size:13px;color:var(--l-txt2)}
+.pie-lector .pos{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:150px}
+.pie-lector .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;text-align:right}
+input[type=range]{flex:1;accent-color:var(--l-ac);height:24px;min-width:0}
+
+/* menú Aa */
+.aa{position:absolute;top:60px;right:12px;z-index:30;width:320px;background:var(--l-bar);border:1px solid var(--l-borde);border-radius:var(--r-l);box-shadow:0 12px 32px #18223030;padding:16px;display:none;flex-direction:column;gap:16px}
+.aa.abierto{display:flex}
+.aa .grupo{display:flex;flex-direction:column;gap:8px}
+.aa .grupo>span{font-size:12px;font-weight:500;color:var(--l-txt2)}
+.seg{display:flex;border:1px solid var(--l-borde);border-radius:var(--r-s);overflow:hidden}
+.seg button{flex:1;height:38px;border:0;background:none;border-left:1px solid var(--l-borde);display:grid;place-items:center;transition:background .15s}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--l-ac-s);color:var(--l-ac);font-weight:600}
+.tam{display:flex;align-items:center;gap:8px}
+.tam button{width:44px;height:38px;border:1px solid var(--l-borde);border-radius:var(--r-s);background:none}
+.tam button:disabled{opacity:.4;cursor:default}
+.puntos{flex:1;display:flex;justify-content:center;gap:8px}
+.puntos i{width:8px;height:8px;border-radius:50%;background:var(--l-borde)}
+.puntos i.on{background:var(--l-ac)}
+.temas{display:flex;gap:8px}
+.temas button{flex:1;height:44px;border-radius:var(--r-s);border:1px solid var(--l-borde);font-weight:500;font-size:13px}
+.temas button[aria-pressed="true"]{outline:2px solid var(--l-ac);outline-offset:1px}
+.aa .nota{font-size:12px;color:var(--l-txt2)}
+
+/* panel índice / buscar / marcadores */
+.panel{position:absolute;top:0;bottom:0;left:0;z-index:25;width:360px;background:var(--l-bar);border-right:1px solid var(--l-borde);display:none;flex-direction:column;box-shadow:8px 0 24px #18223018}
+.panel.abierto{display:flex}
+.asa{display:none}
+.pestanas{display:flex;gap:4px;padding:12px 12px 0;border-bottom:1px solid var(--l-borde)}
+.pestanas button{flex:1;border:0;background:none;padding:10px 4px;border-bottom:2px solid transparent;color:var(--l-txt2);font-weight:500}
+.pestanas button[aria-selected="true"]{color:var(--l-ac);border-bottom-color:var(--l-ac)}
+.cuerpo-panel{flex:1;overflow:auto;padding:8px}
+.item{width:100%;display:flex;gap:12px;align-items:baseline;border:0;background:none;text-align:left;padding:10px;border-radius:var(--r-s);transition:background .15s}
+.item:hover{background:var(--l-sup2)}
+.item.actual{background:var(--l-ac-s)}
+.item .txt{flex:1;min-width:0}
+.item .pg{font-size:12px;color:var(--l-txt2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.item.sub{padding-left:28px;color:var(--l-txt2)}
+.item mark{background:var(--l-mark);color:inherit;border-radius:2px}
+.item small{display:block;font-size:12px;color:var(--l-txt2)}
+.buscador{display:flex;gap:8px;padding:4px 2px 8px}
+.campo{flex:1;height:38px;border:1px solid var(--l-borde);border-radius:var(--r-s);background:var(--l-bg);padding:0 12px;display:flex;align-items:center;gap:8px}
+.campo input{flex:1;min-width:0;border:0;background:none;outline:0}
+.campo:focus-within{border-color:var(--l-ac);box-shadow:0 0 0 3px var(--l-ac-s)}
+.vacio{padding:24px 12px;text-align:center;color:var(--l-txt2);font-size:13px}
+.cuenta{font-size:12px;color:var(--l-txt2);padding:0 10px 6px}
+.marcador{border-bottom:1px solid var(--l-borde);padding:6px 0}
+.marcador .fila-m{display:flex;align-items:center}
+.marcador .fila-m .item{flex:1}
+.marcador input{margin:0 10px 6px;width:calc(100% - 20px);height:34px;border:1px solid var(--l-borde);border-radius:var(--r-s);background:var(--l-bg);padding:0 10px;font-size:13px}
+.ib.peq{width:36px;height:36px;color:var(--l-txt2)}
+::highlight(busqueda){background-color:var(--l-mark)}
+
+/* estados */
+.estado{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:var(--l-bg);padding:24px}
+.estado.abierto{display:grid}
+.estado .caja{max-width:400px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.estado .caja svg.i{width:32px;height:32px;color:var(--l-txt2)}
+.estado .caja b{font-size:17px;font-weight:600}
+.estado .caja p{color:var(--l-txt2)}
+.carga{width:240px;height:6px;border-radius:3px;background:var(--l-sup2);overflow:hidden}
+.carga i{display:block;height:100%;width:0;background:var(--l-ac);transition:width .12s}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:var(--r-s);border:1px solid var(--l-borde,var(--borde));background:none;font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--acento);border-color:var(--acento);color:#fff}
+
+.aviso{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;background:#182230;color:#fff;padding:10px 16px;border-radius:var(--r);font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s}
+.aviso.ver{opacity:1}
+
+/* chip del boceto */
+details.boceto{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:50;background:var(--sup);color:var(--txt);border:1px solid var(--borde);border-radius:var(--r-l);box-shadow:0 8px 24px #18223022;max-width:440px;font-size:13px}
+details.boceto summary{cursor:pointer;padding:10px 14px;font-weight:500;list-style:none}
+details.boceto summary::-webkit-details-marker{display:none}
+details.boceto ul{padding:0 16px 10px 32px;display:flex;flex-direction:column;gap:6px;color:var(--txt2)}
+details.boceto label{display:flex;gap:8px;align-items:center;padding:0 16px 14px;color:var(--txt)}
+body:has(.lector.abierto) details.boceto{display:none}
+
+/* ---------- móvil ---------- */
+.top-movil{display:none}
+@media (max-width:760px){
+  .app{display:block}
+  .lateral{display:none}
+  .top-movil{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:12px 16px;font-size:16px;position:sticky;top:0;z-index:5}
+  .top-movil .logo{width:26px;height:26px;border-radius:7px;background:var(--acento);display:grid;place-items:center;font-weight:600;font-size:12px}
+  main{padding:20px 16px 120px}
+  .cab h1{font-size:24px}
+  .tabla{background:none;border:0;display:flex;flex-direction:column;gap:8px}
+  .fila.cabeza{display:none}
+  .fila{grid-template-columns:1fr auto;grid-template-areas:"nom ext" "cod lec";gap:4px 12px;background:var(--sup);border:1px solid var(--borde);border-radius:var(--r);padding:12px 14px}
+  .fila .nom{grid-area:nom}.fila .ext{grid-area:ext}.fila .cod{grid-area:cod;color:var(--txt2);font-size:12px}.fila .vig{display:none}.fila .lec{grid-area:lec;justify-self:end}
+  .barra{padding:6px 4px;gap:0;min-height:52px}
+  .barra .tit{padding:0 4px}
+  .barra .sep{display:none}
+  .sin-red-txt{display:none}
+  .vista{margin:16px 0}
+  .flujo.texto{text-align:left}
+  .borde-pag{width:28%}
+  .borde-pag svg{display:none}
+  .pie-lector{gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));flex-wrap:wrap}
+  .pie-lector .pos{min-width:0}
+  .pie-lector .cap{flex:1;max-width:none}
+  .pie-lector input[type=range]{flex-basis:100%;order:3}
+  .aa,.panel{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;border-radius:var(--r-l) var(--r-l) 0 0;border:0;border-top:1px solid var(--l-borde);box-shadow:0 -12px 32px #18223030;padding-bottom:env(safe-area-inset-bottom)}
+  .aa{padding:12px 16px 20px}
+  .panel{height:78vh}
+  .asa{display:block;width:40px;height:4px;border-radius:2px;background:var(--l-borde);margin:8px auto 0}
+  .aa .asa{margin:0 auto}
+  .velo{position:fixed;inset:0;background:#0006;z-index:24;display:none}
+  .velo.abierto{display:block}
+  details.boceto{left:16px;right:16px;max-width:none;transform:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-marca" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-guardado" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M9.5 13.5l2 2 3.5-3.5"/></symbol>
+  <symbol id="i-sinred" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2.2-1.6M2 9.5a15 15 0 0 1 4.3-2.7M22 9.5A15 15 0 0 0 11 5.1M12 20h.01"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="lateral" aria-label="Navegación">
+    <div class="marca"><span class="logo">b</span><b>BPA Plus</b></div>
+    <nav class="nav"><span>Panorama</span><span aria-current="page">Documentos</span><span>Documentos de inspección</span><span>Información del almacén</span><span>Capacitaciones</span><span>Autoinspecciones</span><span>Retiro de mercado</span></nav>
+  </aside>
+  <div>
+    <div class="top-movil"><span class="logo">b</span>BPA Plus · Documentos</div>
+    <main>
+      <div class="cab"><h1>Documentos</h1><p>Toca un archivo para leerlo.</p></div>
+      <div class="tabla" id="lista">
+        <div class="fila cabeza"><span>Código</span><span>Documento</span><span>Archivo</span><span>Vigencia</span><span>Lectura</span></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<section class="lector" id="lector" role="dialog" aria-modal="true" aria-labelledby="lTit">
+  <header class="barra">
+    <button class="ib" id="bCerrar" aria-label="Cerrar lector (Esc)" title="Cerrar (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="tit"><b id="lTit"></b><small id="lSub"></small></div>
+    <button class="ib" id="bPanel" aria-expanded="false" aria-label="Índice, búsqueda y marcadores" title="Índice, buscar y marcadores"><svg class="i"><use href="#i-lista"/></svg></button>
+    <button class="ib" id="bAa" aria-expanded="false" aria-label="Letra y fondo" title="Letra y fondo"><span class="t">Aa</span></button>
+    <button class="ib" id="bMarca" aria-pressed="false" aria-label="Poner marcador en esta página" title="Marcador"><svg class="i"><use href="#i-marca"/></svg></button>
+    <span class="sep"></span>
+    <button class="ib" id="bBajar" aria-label="Descargar archivo" title="Descargar"><svg class="i"><use href="#i-bajar"/></svg></button>
+  </header>
+
+  <div class="area" id="area">
+    <button class="borde-pag izq" id="bAnt" aria-label="Página anterior"><svg class="i"><use href="#i-izq"/></svg></button>
+    <div class="vista" id="vista"><div class="flujo" id="flujo"></div></div>
+    <button class="borde-pag der" id="bSig" aria-label="Página siguiente"><svg class="i"><use href="#i-der"/></svg></button>
+
+    <div class="velo" id="velo"></div>
+    <aside class="panel" id="panel" aria-label="Índice, buscar y marcadores">
+      <div class="asa"></div>
+      <div class="pestanas" role="tablist">
+        <button role="tab" data-tab="indice" aria-selected="true">Índice</button>
+        <button role="tab" data-tab="buscar" aria-selected="false">Buscar</button>
+        <button role="tab" data-tab="marcas" aria-selected="false">Marcadores</button>
+      </div>
+      <div class="cuerpo-panel" id="cuerpoPanel"></div>
+    </aside>
+
+    <div class="aa" id="aa" role="dialog" aria-label="Letra y fondo">
+      <div class="asa"></div>
+      <div class="grupo"><span>Tamaño de letra</span>
+        <div class="tam"><button id="tMenos" aria-label="Letra más pequeña" style="font-size:13px">A</button><div class="puntos" id="puntos"></div><button id="tMas" aria-label="Letra más grande" style="font-size:19px">A</button></div></div>
+      <div class="grupo"><span>Tipo de letra</span>
+        <div class="seg" id="sFuente"><button data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Con serifa</button><button data-v="sans">Sin serifa</button></div></div>
+      <div class="grupo"><span>Interlineado</span>
+        <div class="seg" id="sInterl"><button data-v="1.4">Junto</button><button data-v="1.6">Normal</button><button data-v="1.85">Amplio</button></div></div>
+      <div class="grupo"><span>Fondo</span>
+        <div class="temas" id="sTema"><button data-v="claro" style="background:#fff;color:#182230">Claro</button><button data-v="sepia" style="background:#F6EFE0;color:#433422">Sepia</button><button data-v="oscuro" style="background:#11151C;color:#DCE3EB">Oscuro</button></div></div>
+      <p class="nota" id="notaAa"></p>
+    </div>
+
+    <div class="estado" id="estado"><div class="caja" id="estadoCaja"></div></div>
+  </div>
+
+  <footer class="pie-lector">
+    <span class="pos" id="pos"></span>
+    <input type="range" id="rango" min="1" max="1" value="1" aria-label="Ir a la página">
+    <span class="cap" id="cap"></span>
+  </footer>
+</section>
+
+<div class="aviso" id="aviso" role="status"></div>
+
+<details class="boceto"><summary>Boceto · qué muestra</summary>
+  <ul>
+    <li>Toca cualquier fila: el lector reemplaza la vista de Drive. Un ejemplo por formato: .docx reacomodable, PDF, PDF escaneado, Excel, PowerPoint y un archivo dañado.</li>
+    <li>Pasar página: ← →, AvPág/RePág, espacio, clic en los bordes o deslizar en el celular. Abajo, página, % y barra para saltar.</li>
+    <li>«Aa»: 5 tamaños, con/sin serifa, interlineado y fondo claro/sepia/oscuro. Al cambiar sigue en el mismo párrafo; se guarda para todos.</li>
+    <li>Índice, Buscar (sin tildes) y Marcadores con nota. En el celular suben como hoja desde abajo.</li>
+    <li>Al cerrar se guarda dónde quedaste («Leído n %» en la lista). PDF y diapositivas conservan su hoja blanca en sepia y oscuro.</li>
+    <li>Nube con visto: ya se puede leer sin conexión. Marca la casilla para probar un archivo nunca abierto sin red.</li>
+    <li>Crítico previo: la línea de código de la portada pasó de 0,7 a 0,8 em (no bajaba de 12 px).</li>
+  </ul>
+  <label><input type="checkbox" id="sinRed"> Probar sin conexión</label>
+</details>
+
+<script>
+/* ===== datos de muestra ===== */
+const POE = [
+ ['portada','POE-ALM-003 · Versión 04 · Vigente desde 02/09/2026','Recepción de productos farmacéuticos, dispositivos médicos y productos sanitarios'],
+ ['h2','1. Objetivo'],
+ ['p','Establecer el procedimiento para la recepción de productos farmacéuticos, dispositivos médicos y productos sanitarios en el almacén, de modo que solo ingresen al área de almacenamiento los productos que cumplen las especificaciones técnicas y la documentación exigida.'],
+ ['h2','2. Alcance'],
+ ['p','Se aplica a todo producto que llega al almacén por compra, devolución de clientes, transferencia entre locales o canje. Comprende desde la llegada del vehículo de transporte hasta la ubicación del producto en el área de almacenamiento o en el área de cuarentena.'],
+ ['h2','3. Responsabilidades'],
+ ['p','El Director Técnico es responsable de aprobar este procedimiento, capacitar al personal y decidir el destino de los productos observados. El jefe de almacén verifica que la recepción se haga según este procedimiento y firma el registro de recepción.'],
+ ['p','El auxiliar de almacén descarga los bultos, realiza la inspección física, anota los datos en el registro y traslada los productos al área que corresponda. Ningún auxiliar puede aceptar productos con observaciones sin la conformidad del Director Técnico.'],
+ ['h2','4. Definiciones'],
+ ['p','Área de recepción: zona señalizada, separada del área de almacenamiento, donde se reciben y revisan los productos antes de su ingreso.'],
+ ['p','Cuarentena: estado de los productos aislados físicamente o por otros medios eficaces, mientras se espera una decisión sobre su aprobación o rechazo.'],
+ ['p','Cadena de frío: conjunto de actividades que garantizan que los productos que requieren refrigeración se mantengan entre 2 °C y 8 °C desde su fabricación hasta su dispensación.'],
+ ['h2','5. Procedimiento'],
+ ['h3','5.1 Llegada del transporte'],
+ ['p','El auxiliar verifica que el vehículo esté limpio, sin olores extraños ni presencia de plagas, y que los bultos lleguen protegidos de la luz, la humedad y la temperatura excesiva. Si el vehículo no cumple, se anota la observación en el registro antes de descargar.'],
+ ['p','Se compara la guía de remisión y la factura con la orden de compra: nombre del producto, concentración, forma farmacéutica, presentación, cantidad, número de lote y fecha de vencimiento. Cualquier diferencia se comunica al jefe de almacén antes de continuar.'],
+ ['h3','5.2 Inspección física'],
+ ['p','Se revisa cada bulto por fuera: que no esté roto, mojado, aplastado ni con signos de haber sido abierto. Luego se toma una muestra de cada lote y se revisa el envase inmediato y el mediato: rotulado legible, número de registro sanitario, lote y vencimiento coincidentes con la documentación.'],
+ ['p','Los productos con vencimiento menor a seis meses solo se reciben con autorización escrita del Director Técnico. Los productos con rotulado ilegible, envase dañado o sin registro sanitario vigente pasan a cuarentena con su etiqueta de «Observado».'],
+ ['h3','5.3 Productos refrigerados'],
+ ['p','Los productos que requieren cadena de frío se reciben primero. Se mide la temperatura dentro del contenedor con el termómetro calibrado del almacén y se descarga el registro del indicador de temperatura del transporte, si lo trae.'],
+ ['tabla'],
+ ['nota','La tabla se desplaza a lo ancho dentro de la página; no se parte en columnas.'],
+ ['p','Si la temperatura está fuera del rango de 2 °C a 8 °C, el producto se coloca en la refrigeradora de cuarentena, se anota la lectura en el registro y se avisa de inmediato al Director Técnico, quien consulta con el proveedor antes de decidir su destino.'],
+ ['h3','5.4 Ubicación'],
+ ['p','Los productos conformes se trasladan al área de almacenamiento según sus condiciones: temperatura ambiente controlada (15 °C a 25 °C), refrigeración (2 °C a 8 °C) o área de controlados bajo llave. Se ubican respetando el orden de vencimiento, para que salga primero lo que vence primero.'],
+ ['p','El auxiliar actualiza el sistema de inventario con el lote, el vencimiento y la ubicación de cada producto el mismo día de la recepción. El jefe de almacén revisa la actualización al final de la jornada.'],
+ ['h2','6. Registros'],
+ ['p','REG-ALM-003 Registro de recepción de productos. REG-ALM-005 Registro de temperatura de productos refrigerados. REG-ALM-009 Registro de productos en cuarentena. Los registros se conservan por un año después del vencimiento del lote recibido.'],
+ ['h2','7. Historial de cambios'],
+ ['p','Versión 04: se agrega la descarga del indicador de temperatura del transporte y se precisa el rango de temperatura ambiente. Versión 03: se incorpora la autorización para productos con vencimiento corto.'],
+];
+const DOCS = [
+ {id:'poe',cod:'POE-ALM-003',nombre:'Recepción de productos farmacéuticos',det:'Procedimiento · versión 04',ext:'docx',vig:'02/09/2026',cache:true},
+ {id:'reg',cod:'REG-ALM-005',nombre:'Registro de temperatura · noviembre',det:'Registro llenado',ext:'pdf',vig:'—',cache:true},
+ {id:'esc',cod:'REG-ALM-003',nombre:'Registro de recepción · octubre',det:'PDF escaneado, sin texto',ext:'pdf',vig:'—',cache:false,escaneado:true},
+ {id:'inv',cod:'REG-ALM-011',nombre:'Inventario de equipos de medición',det:'Dos hojas',ext:'xlsx',vig:'—',cache:false},
+ {id:'cap',cod:'CAP-2026-07',nombre:'Capacitación: cadena de frío',det:'Material de capacitación',ext:'pptx',vig:'—',cache:false},
+ {id:'mal',cod:'POE-ALM-010',nombre:'Limpieza del almacén',det:'Archivo dañado',ext:'docx',vig:'15/03/2026',cache:false,danado:true},
+];
+const SLIDES = [
+ ['Cadena de frío en el almacén',['Capacitación al personal de almacén','Duración: 45 minutos']],
+ ['¿Qué productos la requieren?',['Vacunas e insulinas','Algunos antibióticos y biológicos','Todo producto rotulado «2 °C a 8 °C»']],
+ ['Al recibir',['Recibir primero lo refrigerado','Medir la temperatura en el contenedor','Descargar el indicador del transporte']],
+ ['Fuera de rango',['Refrigeradora de cuarentena','Anotar la lectura en REG-ALM-005','Avisar al Director Técnico']],
+ ['En la refrigeradora',['No llenar más del 70 %','Nada en la puerta ni pegado al fondo','Lectura del termómetro dos veces al día']],
+ ['Si se corta la luz',['No abrir la refrigeradora','Anotar hora de inicio y fin','Evaluar con el Director Técnico']],
+ ['Evaluación',['Cinco preguntas de opción múltiple','Nota aprobatoria: 14']],
+];
+const EQUIPOS = Array.from({length:46},(_,i)=>{
+  const zonas=['Almacén ambiente','Refrigeradora 1','Refrigeradora 2','Controlados','Cuarentena','Recepción'];
+  return ['TH-'+String(i+1).padStart(3,'0'),'Termohigrómetro digital',zonas[i%6],'SN'+(48210+i*37),(i%12+1).toString().padStart(2,'0')+'/2026','INACAL · '+(1200+i),(i%5===3?'Por calibrar':'Calibrado')];
+});
+const OTROS = Array.from({length:9},(_,i)=>[ 'EQ-'+String(i+1).padStart(3,'0'), ['Refrigeradora','Data logger','Aire acondicionado'][i%3], ['Almacén ambiente','Refrigeradora 1','Recepción'][i%3], 'SN'+(9100+i*11), ((i%12)+1).toString().padStart(2,'0')+'/2026','Mantenimiento','Operativo']);
+
+/* ===== estado (en la app va a la cuenta; aquí localStorage) ===== */
+const LS = k => JSON.parse(localStorage.getItem('lector5.'+k)||'null');
+const SS = (k,v) => localStorage.setItem('lector5.'+k, JSON.stringify(v));
+const TAMS=[15,17,19,22,25];
+let pref = Object.assign({tam:1,fuente:'serif',interl:'1.6',tema:'claro'}, LS('pref')||{});
+let prog = LS('prog')||{};   // id -> {ancla, pct}
+let marcas = LS('marcas')||{}; // id -> [{ancla, texto, nota}]
+let cache = LS('cache')||{};
+DOCS.forEach(d=>{ if(d.cache) cache[d.id]=true; });
+
+const $ = id => document.getElementById(id);
+const lector=$('lector'), flujo=$('flujo'), vista=$('vista'), area=$('area');
+let doc=null, pag=0, total=1, W=0, H=0, G=48, bloques=[], tab='indice', ultimaBusqueda='';
+
+/* ===== lista de fondo ===== */
+function pintarLista(){
+  const l=$('lista'); l.querySelectorAll('.fila:not(.cabeza)').forEach(e=>e.remove());
+  DOCS.forEach(d=>{
+    const b=document.createElement('button'); b.className='fila'; b.dataset.id=d.id;
+    const p=prog[d.id];
+    b.innerHTML=`<span class="cod">${d.cod}</span><span class="nom">${d.nombre}<small>${d.det}</small></span><span class="ext">.${d.ext}</span><span class="vig">${d.vig}</span>
+      <span class="lec etq ${cache[d.id]?'ok':''}">${cache[d.id]?'<svg class="i" style="width:16px;height:16px"><use href="#i-guardado"/></svg>':''}${p?'Leído '+p.pct+' %':(cache[d.id]?'Sin conexión':'Sin abrir')}</span>`;
+    b.onclick=()=>abrir(d.id);
+    l.appendChild(b);
+  });
+}
+
+/* ===== abrir / cerrar ===== */
+function abrir(id){
+  doc=DOCS.find(d=>d.id===id);
+  lector.classList.add('abierto'); document.body.style.overflow='hidden';
+  $('lTit').textContent=doc.nombre;
+  pintarSub();
+  cerrarMenus(); flujo.innerHTML=''; aplicarPref();
+  if($('sinRed').checked && !cache[doc.id]) return estado('sinred');
+  estado('carga');
+  let n=0; const t=setInterval(()=>{ n+=20; document.querySelector('.carga i').style.width=n+'%';
+    if(n>=100){ clearInterval(t);
+      if(doc.danado) return estado('error');
+      construir(); cache[doc.id]=true; SS('cache',cache);
+      pintarSub();
+      estado(null); paginar(prog[doc.id]?prog[doc.id].ancla:0);
+      $('bCerrar').focus();
+    }},90);
+}
+function pintarSub(){ $('lSub').innerHTML=`${doc.cod} · .${doc.ext}`+(cache[doc.id]?' · <svg class="i" style="width:14px;height:14px" aria-label="Disponible sin conexión"><title>Disponible sin conexión</title><use href="#i-guardado"/></svg><span class="sin-red-txt">Disponible sin conexión</span>':''); }
+function cerrar(){
+  guardarProgreso(); lector.classList.remove('abierto'); document.body.style.overflow=''; cerrarMenus(); doc=null; bloques=[]; flujo.innerHTML=''; delete flujo.dataset.planilla; pintarLista();
+}
+function estado(tipo){
+  const e=$('estado'), c=$('estadoCaja');
+  ['bPanel','bAa','bMarca'].forEach(b=>$(b).disabled=!!tipo && tipo!=='carga');
+  if(!tipo){ e.classList.remove('abierto'); return; }
+  e.classList.add('abierto');
+  if(tipo==='carga') c.innerHTML=`<b>Preparando páginas…</b><div class="carga"><i></i></div><p>${doc.cod}.${doc.ext}</p>`;
+  if(tipo==='error') c.innerHTML=`<svg class="i"><use href="#i-alerta"/></svg><b>No se pudo abrir el archivo</b><p>El archivo está dañado o su formato no se puede leer. Descárgalo para abrirlo con otro programa.</p><div style="display:flex;gap:8px"><button class="btn" data-cerrar>Cerrar</button><button class="btn pri" data-bajar><svg class="i"><use href="#i-bajar"/></svg>Descargar</button></div>`;
+  if(tipo==='sinred') c.innerHTML=`<svg class="i"><use href="#i-sinred"/></svg><b>Necesitas conexión para abrirlo la primera vez</b><p>Después de abrirlo una vez con internet, queda guardado en este dispositivo para leerlo sin conexión.</p><button class="btn" data-cerrar>Cerrar</button>`;
+  c.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=cerrar);
+  c.querySelectorAll('[data-bajar]').forEach(b=>b.onclick=bajar);
+  $('pos').textContent=''; $('cap').textContent=''; $('rango').max=1;
+}
+
+/* ===== construir contenido por formato ===== */
+function construir(){
+  bloques=[]; flujo.className='flujo'; flujo.innerHTML=''; delete flujo.dataset.planilla;
+  const add=(el,texto,cap)=>{ el.dataset.b=bloques.length; bloques.push({el,texto:texto??el.textContent,cap}); flujo.appendChild(el); return el; };
+  if(doc.ext==='docx'){
+    flujo.classList.add('texto'); let cap='';
+    POE.forEach(([t,a,b])=>{
+      let el;
+      if(t==='portada'){ el=document.createElement('div'); el.className='portada'; el.innerHTML=`<small>${a}</small><b>${b}</b>`; cap=b; add(el,b,cap); return; }
+      if(t==='tabla'){ el=document.createElement('div'); el.className='tabla-ancha';
+        el.innerHTML='<table><tr><th>Fecha</th><th>Hora</th><th>Producto</th><th>Lote</th><th>Temp. contenedor</th><th>Indicador</th><th>Conforme</th><th>Firma</th></tr>'+
+        [['04/11','08:40','Insulina glargina 100 UI/mL','B2611','5,1 °C','Sí','Sí','J. Ramos'],['04/11','08:52','Vacuna antiinfluenza','VX903','4,4 °C','Sí','Sí','J. Ramos'],['11/11','09:15','Omeprazol 40 mg inyectable','OM118','6,8 °C','No trae','Sí','L. Paz'],['18/11','10:02','Insulina humana NPH','N4420','9,2 °C','Sí','No','L. Paz']].map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table>';
+        add(el,null,cap); return; }
+      el=document.createElement(t==='nota'?'p':t); if(t==='nota') el.className='nota-tabla'; el.textContent=a;
+      if(t==='h2'||t==='h3') cap=a;
+      add(el,a,cap);
+    });
+  } else if(doc.ext==='pdf'){
+    for(let i=0;i<6;i++){
+      const h=document.createElement('div'); h.className='hoja'; const s=document.createElement('div'); s.className='pdf'+(doc.escaneado?' escaneado':''); s.dataset.fijo='a4';
+      if(doc.escaneado){ s.innerHTML='<div class="ruido"></div>'; h.appendChild(s); add(h,'',`Página ${i+1}`); bloques[bloques.length-1].sinTexto=true; continue; }
+      const dias=Array.from({length:5},(_,k)=>i*5+k+1).filter(x=>x<=30);
+      s.innerHTML=`<div class="enc"><span>Droguería San Gabriel S.A.C.</span><span>REG-ALM-005 · v02</span></div><h4>Registro de temperatura — Refrigeradora 1</h4><p style="font-size:.8em">Mes: noviembre 2026. Rango aceptable: 2 °C a 8 °C. Lectura a las 08:00 y a las 16:00.</p>
+      <table><tr><th>Día</th><th>08:00</th><th>16:00</th><th>Observación</th><th>Firma</th></tr>${dias.map(d=>`<tr><td>${d}</td><td>${(4+((d*7)%30)/10).toFixed(1)}</td><td>${(4.5+((d*3)%25)/10).toFixed(1)}</td><td>${d===18?'Corte de luz 40 min':'—'}</td><td>J. R.</td></tr>`).join('')}</table>
+      <p style="font-size:.75em">Termómetro TH-002, calibrado por INACAL el 12/03/2026.</p><div class="pie">Página ${i+1} de 6</div>`;
+      h.appendChild(s); add(h,s.textContent,`Página ${i+1}`);
+    }
+  } else if(doc.ext==='pptx'){
+    SLIDES.forEach(([t,l],i)=>{
+      const h=document.createElement('div'); h.className='hoja'; const s=document.createElement('div'); s.className='lamina'; s.dataset.fijo='169';
+      s.innerHTML=`<div class="franja"></div><div class="cuerpo"><h4>${t}</h4><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><span class="num">${i+1} / ${SLIDES.length}</span></div>`;
+      h.appendChild(s); add(h,s.textContent,t);
+    });
+  } else if(doc.ext==='xlsx'){
+    flujo.dataset.planilla='1'; // las páginas se arman en paginar() según el alto
+  }
+}
+function armarPlanilla(){
+  flujo.innerHTML=''; bloques=[];
+  const porPag=Math.max(4,Math.floor((H-30-36-12)/35)); // título + encabezado
+  [['Termohigrómetros',EQUIPOS],['Otros equipos',OTROS]].forEach(([nom,filas])=>{
+    for(let i=0;i<filas.length;i+=porPag){
+      const h=document.createElement('div'); h.className='hoja planilla';
+      const trozo=filas.slice(i,i+porPag);
+      h.innerHTML=`<div class="tit-hoja"><b>${nom}</b><span>filas ${i+1}–${i+trozo.length} de ${filas.length}</span></div><div class="marco"><table><tr><th>Código</th><th>Equipo</th><th>Ubicación</th><th>N.º de serie</th><th>Próxima calibración</th><th>Certificado</th><th>Estado</th></tr></table></div>`;
+      const tb=h.querySelector('table'); flujo.appendChild(h);
+      trozo.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML=r.map((c,k)=>`<td${k===3?' class="n"':''}>${c}</td>`).join(''); tb.appendChild(tr);
+        tr.dataset.b=bloques.length; bloques.push({el:tr,texto:tr.textContent,cap:nom,hoja:nom,ini:i===0&&r===trozo[0]}); });
+    }
+  });
+}
+
+/* ===== paginación (en la app: núcleo de Rust; aquí columnas CSS) ===== */
+function medir(){
+  const r=area.getBoundingClientRect(), movil=innerWidth<=760;
+  const fijo=doc&&doc.ext!=='docx';
+  const maxW = fijo ? (doc.ext==='xlsx'?1100:980) : 680;
+  W=Math.floor(Math.min(r.width-(movil?32:96), maxW)); H=Math.floor(r.height-(movil?32:56));
+  G=movil?32:48;
+  vista.style.width=W+'px'; vista.style.height=H+'px';
+  Object.assign(flujo.style,{width:W+'px',height:H+'px',columnWidth:W+'px',columnGap:G+'px'});
+  flujo.style.setProperty('--alto',H+'px');
+  flujo.querySelectorAll('[data-fijo]').forEach(s=>{
+    const ar = s.dataset.fijo==='a4' ? 1/1.414 : 16/9;
+    let w=Math.min(W,H*ar), h=w/ar; s.style.width=w+'px'; s.style.height=h+'px'; s.style.fontSize=(w/(ar<1?36:58))+'px';
+  });
+}
+function paginaDe(el){ const a=flujo.getBoundingClientRect().left, b=el.getBoundingClientRect().left; return Math.max(0,Math.floor((b-a+4)/(W+G))); }
+function paginar(ancla){
+  flujo.classList.add('sin-anim'); flujo.style.transform='none';
+  medir(); if(flujo.dataset.planilla) armarPlanilla();
+  total=Math.max(1,Math.round((flujo.scrollWidth+G)/(W+G)));
+  bloques.forEach(b=>b.pag=paginaDe(b.el));
+  const bq=bloques[Math.min(ancla||0,bloques.length-1)];
+  ir(bq?bq.pag:0,true);
+  requestAnimationFrame(()=>flujo.classList.remove('sin-anim'));
+}
+function anclaActual(){ const b=bloques.find(b=>b.pag>=pag); return b?+b.el.dataset.b:0; }
+function ir(p,sinGuardar){
+  pag=Math.max(0,Math.min(total-1,p));
+  flujo.style.transform=`translateX(${-pag*(W+G)}px)`;
+  const pct=total>1?Math.round(pag/(total-1)*100):100;
+  $('pos').textContent=`Página ${pag+1} de ${total} · ${pct} %`;
+  $('rango').max=total; $('rango').value=pag+1;
+  const bq=bloques.find(b=>b.pag===pag)||bloques.filter(b=>b.pag<pag).pop(); $('cap').textContent=bq?bq.cap:'';
+  $('bAnt').style.visibility=pag>0?'visible':'hidden'; $('bSig').style.visibility=pag<total-1?'visible':'hidden';
+  const m=(marcas[doc.id]||[]).some(x=>bloques[x.ancla]&&bloques[x.ancla].pag===pag);
+  $('bMarca').classList.toggle('marcado',m); $('bMarca').setAttribute('aria-pressed',m); $('bMarca').setAttribute('aria-label',m?'Quitar marcador de esta página':'Poner marcador en esta página');
+  if(!sinGuardar) guardarProgreso();
+  if($('panel').classList.contains('abierto')&&tab==='indice') pintarPanel();
+}
+function guardarProgreso(){
+  if(!doc||!bloques.length) return;
+  prog[doc.id]={ancla:anclaActual(),pct:total>1?Math.round(pag/(total-1)*100):100}; SS('prog',prog);
+}
+
+/* ===== preferencias ===== */
+function aplicarPref(){
+  lector.dataset.tema=pref.tema;
+  flujo.style.setProperty('--tam',TAMS[pref.tam]+'px');
+  flujo.style.setProperty('--interl',pref.interl);
+  flujo.style.setProperty('--fuente',pref.fuente==='serif'?"'Source Serif 4',Georgia,serif":'Inter,system-ui,sans-serif');
+  $('puntos').innerHTML=TAMS.map((_,i)=>`<i class="${i<=pref.tam?'on':''}"></i>`).join('');
+  $('tMenos').disabled=pref.tam===0; $('tMas').disabled=pref.tam===TAMS.length-1;
+  [['sFuente','fuente'],['sInterl','interl'],['sTema','tema']].forEach(([g,k])=>$(g).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pref[k])));
+  $('notaAa').textContent = doc&&doc.ext!=='docx' ? 'Este archivo tiene páginas fijas: la letra no cambia, el fondo sí.' : 'Se aplica a todos los documentos.';
+}
+function cambiarPref(k,v){
+  const a=anclaActual(); pref[k]=v; SS('pref',pref); aplicarPref();
+  if(doc && doc.ext==='docx' && k!=='tema') paginar(a);
+}
+$('tMenos').onclick=()=>cambiarPref('tam',Math.max(0,pref.tam-1));
+$('tMas').onclick=()=>cambiarPref('tam',Math.min(TAMS.length-1,pref.tam+1));
+['sFuente','fuente','sInterl','interl','sTema','tema'].reduce((a,x,i,arr)=>{ if(i%2===0) $(x).onclick=e=>{ const b=e.target.closest('button'); if(b) cambiarPref(arr[i+1],b.dataset.v); }; },0);
+
+/* ===== panel ===== */
+const norm = s => Array.from(s,c=>c.normalize('NFD')[0].toLowerCase()).join('');
+function pintarPanel(){
+  const c=$('cuerpoPanel');
+  document.querySelectorAll('.pestanas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  if(tab==='indice'){
+    let items;
+    if(doc.ext==='docx') items=bloques.filter(b=>/^H[23]$/.test(b.el.tagName)).map(b=>({b,t:b.texto,sub:b.el.tagName==='H3'}));
+    else if(doc.ext==='xlsx') items=bloques.filter(b=>b.ini).map(b=>({b,t:b.hoja}));
+    else items=bloques.map(b=>({b,t:b.cap}));
+    const nota = doc.ext==='pdf' ? '<p class="cuenta">Este PDF no trae índice; se listan sus páginas.</p>' : '';
+    const actual = items.filter(x=>x.b.pag<=pag).pop();
+    c.innerHTML=nota+items.map(x=>`<button class="item${x.sub?' sub':''}${x===actual?' actual':''}" data-ir="${x.b.pag}"><span class="txt">${x.t}</span><span class="pg">${x.b.pag+1}</span></button>`).join('');
+  } else if(tab==='buscar'){
+    c.innerHTML=`<div class="buscador"><label class="campo"><svg class="i" style="width:16px;height:16px;color:var(--l-txt2)"><use href="#i-buscar"/></svg><input id="q" type="search" placeholder="Buscar en el documento" aria-label="Buscar en el documento" value="${ultimaBusqueda.replace(/"/g,'&quot;')}"></label></div><div id="res"></div>`;
+    const q=$('q'); q.oninput=()=>{ ultimaBusqueda=q.value; buscar(); }; buscar(); q.focus();
+  } else {
+    const ms=(marcas[doc.id]||[]);
+    c.innerHTML = ms.length ? ms.map((m,i)=>{ const b=bloques[m.ancla]; return `<div class="marcador"><div class="fila-m"><button class="item" data-ir="${b?b.pag:0}"><span class="txt">${esc(m.texto)}<small>${b?b.cap:''}</small></span><span class="pg">${b?b.pag+1:''}</span></button><button class="ib peq" data-quitar="${i}" aria-label="Quitar marcador"><svg class="i"><use href="#i-borrar"/></svg></button></div><input data-nota="${i}" placeholder="Agregar nota" aria-label="Nota del marcador" value="${esc(m.nota||'')}"></div>`; }).join('')
+      : '<p class="vacio">Sin marcadores. Usa el botón de marcador de la barra superior para guardar la página que estás leyendo.</p>';
+    c.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{ marcas[doc.id].splice(+b.dataset.quitar,1); SS('marcas',marcas); ir(pag,true); pintarPanel(); });
+    c.querySelectorAll('[data-nota]').forEach(inp=>inp.onchange=()=>{ marcas[doc.id][+inp.dataset.nota].nota=inp.value; SS('marcas',marcas); });
+  }
+  c.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{ ir(+b.dataset.ir); if(innerWidth<=760) cerrarMenus(); });
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function buscar(){
+  const r=$('res'); const q=norm(ultimaBusqueda.trim());
+  if(CSS.highlights) CSS.highlights.delete('busqueda');
+  if(bloques.length && bloques.every(b=>b.sinTexto)){ r.innerHTML='<p class="vacio">Este PDF no tiene texto para buscar: es una imagen escaneada.</p>'; return; }
+  if(q.length<2){ r.innerHTML='<p class="vacio">Escribe al menos 2 letras. No importan mayúsculas ni tildes.</p>'; return; }
+  const hall=[];
+  bloques.forEach(b=>{ const t=b.texto, n=norm(t); let i=n.indexOf(q); while(i>=0){ hall.push({b,i}); i=n.indexOf(q,i+q.length); } });
+  if(!hall.length){ r.innerHTML=`<p class="vacio">No hay coincidencias con «${esc(ultimaBusqueda)}».</p>`; return; }
+  r.innerHTML=`<p class="cuenta">${hall.length} coincidencia${hall.length>1?'s':''}</p>`+hall.map((h,k)=>{
+    const t=h.b.texto, a=Math.max(0,h.i-40), z=Math.min(t.length,h.i+q.length+50);
+    return `<button class="item" data-h="${k}"><span class="txt">${a>0?'…':''}${esc(t.slice(a,h.i))}<mark>${esc(t.slice(h.i,h.i+q.length))}</mark>${esc(t.slice(h.i+q.length,z))}${z<t.length?'…':''}</span><span class="pg">${h.b.pag+1}</span></button>`;
+  }).join('');
+  r.querySelectorAll('[data-h]').forEach(btn=>btn.onclick=()=>{ const h=hall[+btn.dataset.h]; resaltar(h.b.el,h.i,q.length); ir(h.b.pag); if(innerWidth<=760) cerrarMenus(); });
+}
+function resaltar(el,ini,len){
+  if(!CSS.highlights) return;
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n, pos=0; const rg=new Range(); let puesto=false;
+  while((n=w.nextNode())){ const L=n.length;
+    if(!puesto && ini<pos+L){ rg.setStart(n,ini-pos); puesto=true; }
+    if(puesto && ini+len<=pos+L){ rg.setEnd(n,ini+len-pos); break; }
+    pos+=L; }
+  CSS.highlights.set('busqueda',new Highlight(rg));
+}
+
+/* ===== menús ===== */
+function cerrarMenus(){ ['panel','aa','velo'].forEach(i=>$(i).classList.remove('abierto')); $('bPanel').setAttribute('aria-expanded',false); $('bAa').setAttribute('aria-expanded',false); }
+$('bPanel').onclick=()=>{ const ab=!$('panel').classList.contains('abierto'); cerrarMenus(); if(ab){ $('panel').classList.add('abierto'); $('velo').classList.add('abierto'); $('bPanel').setAttribute('aria-expanded',true); pintarPanel(); } };
+$('bAa').onclick=()=>{ const ab=!$('aa').classList.contains('abierto'); cerrarMenus(); if(ab){ aplicarPref(); $('aa').classList.add('abierto'); $('velo').classList.add('abierto'); $('bAa').setAttribute('aria-expanded',true); } };
+$('velo').onclick=cerrarMenus;
+document.querySelectorAll('.pestanas button').forEach(b=>b.onclick=()=>{ tab=b.dataset.tab; pintarPanel(); });
+$('bMarca').onclick=()=>{
+  const ms=marcas[doc.id]=marcas[doc.id]||[];
+  const i=ms.findIndex(x=>bloques[x.ancla]&&bloques[x.ancla].pag===pag);
+  if(i>=0){ ms.splice(i,1); aviso('Marcador quitado'); }
+  else { const a=anclaActual(); ms.push({ancla:a,texto:bloques[a].texto.slice(0,90)||('Página '+(pag+1)),nota:''}); ms.sort((x,y)=>x.ancla-y.ancla); aviso('Marcador puesto en la página '+(pag+1)); }
+  SS('marcas',marcas); ir(pag,true); if($('panel').classList.contains('abierto')&&tab==='marcas') pintarPanel();
+};
+function bajar(){ aviso('Descargando '+doc.cod+'.'+doc.ext+'…'); }
+$('bBajar').onclick=bajar;
+$('bCerrar').onclick=cerrar;
+let tAviso; function aviso(t){ const a=$('aviso'); a.textContent=t; a.classList.add('ver'); clearTimeout(tAviso); tAviso=setTimeout(()=>a.classList.remove('ver'),1800); }
+
+/* ===== pasar página ===== */
+$('bAnt').onclick=()=>ir(pag-1); $('bSig').onclick=()=>ir(pag+1);
+$('rango').oninput=e=>ir(+e.target.value-1);
+document.addEventListener('keydown',e=>{
+  if(!doc) return;
+  if(e.key==='Escape'){ e.preventDefault(); if($('panel').classList.contains('abierto')||$('aa').classList.contains('abierto')) cerrarMenus(); else cerrar(); return; }
+  if(e.target.closest('input,.panel,.aa')) return;
+  if(['ArrowRight','PageDown'].includes(e.key)||(e.key===' '&&!e.shiftKey)){ e.preventDefault(); ir(pag+1); }
+  else if(['ArrowLeft','PageUp'].includes(e.key)||(e.key===' '&&e.shiftKey)){ e.preventDefault(); ir(pag-1); }
+  else if(e.key==='Home'){ e.preventDefault(); ir(0); } else if(e.key==='End'){ e.preventDefault(); ir(total-1); }
+});
+let x0=null,y0=0;
+area.addEventListener('pointerdown',e=>{ if(!e.target.closest('.panel,.aa,.marco,.tabla-ancha')){ x0=e.clientX; y0=e.clientY; } });
+area.addEventListener('pointerup',e=>{ if(x0===null) return; const dx=e.clientX-x0, dy=e.clientY-y0; x0=null; const sel=getSelection(); if(sel&&!sel.isCollapsed) return; if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)) ir(pag+(dx<0?1:-1)); });
+area.addEventListener('pointercancel',()=>x0=null);
+let tRes; addEventListener('resize',()=>{ if(!doc||!bloques.length&&!flujo.dataset.planilla) return; clearTimeout(tRes); const a=anclaActual(); tRes=setTimeout(()=>paginar(a),120); });
+
+pintarLista();
+</script>
+</body>
+</html>

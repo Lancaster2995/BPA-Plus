@@ -4,37 +4,83 @@
     {
       "name": "web",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8080"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8080"
+      ],
       "port": 8080
     },
     {
       "name": "web-8093",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8093"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8093"
+      ],
       "port": 8093
     },
     {
       "name": "bpa-local",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5180", "--directory", ".."],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5180",
+        "--directory",
+        ".."
+      ],
       "port": 5180
     },
     {
       "name": "boceto-rust",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["../../feedback/bocetos.py", "specs/003-reescritura-rust", "5198"],
+      "runtimeArgs": [
+        "../../feedback/bocetos.py",
+        "specs/003-reescritura-rust",
+        "5198"
+      ],
       "port": 5198
+    },
+    {
+      "name": "boceto-lector",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "../../feedback/bocetos.py",
+        "specs/005-lector-documentos",
+        "5199"
+      ],
+      "port": 5199
     },
     {
       "name": "movil-demo",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "movil-app", "run", "demo", "--", "--port", "5173", "--strictPort"],
+      "runtimeArgs": [
+        "--prefix",
+        "movil-app",
+        "run",
+        "demo",
+        "--",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
       "port": 5173
     },
     {
       "name": "movil-demo-5174",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "movil-app", "run", "demo", "--", "--port", "5174", "--strictPort"],
+      "runtimeArgs": [
+        "--prefix",
+        "movil-app",
+        "run",
+        "demo",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
       "port": 5174
     }
   ]
