@@ -47,6 +47,9 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
     «Sincronizado»; también tras recargar con el cambio en cola. Nombre comercial devuelto a su valor.
     En producción: `bpa-plus-v106`.
     **Queda:** un panel o modal abierto sobre un registro no se pone al día (solo la vista principal).
+- **13/12 (publicado en v107):** el móvil (`/movil/`) mostraba en la barra y en el acceso el texto «B+»
+  en vez del logo nuevo «b» de la web. `Logo` de `App.jsx` ahora usa `pwa-192.png` (idéntico a
+  `icons/icon-192.png`). Los íconos de pestaña y de instalación ya eran los mismos. Probado a 375 px.
   - **Móvil (demo compilado y servido con `vite preview`, 375 px):** wasm en la precaché de workbox; sin
     red abre y responden con clics Panorama, Documentos, Calendario, Capacitaciones, Documentos de
     inspección, Información del almacén, Retiro, Autoinspecciones y Alertas. Un cambio sin red

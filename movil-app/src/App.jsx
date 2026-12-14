@@ -29,7 +29,8 @@ let avisar = () => {};
 UI.note = (msg) => avisar(msg);
 
 const Ico = ({ n, s = 20 }) => <span className="ico" aria-hidden="true" dangerouslySetInnerHTML={{ __html: UI.icon(n, s) }} />;
-const Logo = ({ grande }) => <span className={"logo" + (grande ? " grande" : "")} aria-hidden="true">B+</span>;
+// El mismo logo que la web (icons/icon-192.png); pwa-192.png es una copia idéntica en public/.
+const Logo = ({ grande }) => <img className={"logo" + (grande ? " grande" : "")} src="pwa-192.png" alt="" />;
 // Cabecera de sección del boceto: título, droguería y la acción primaria debajo.
 const Cab = ({ t, sub, children }) => (
   <div className="cab"><div><h1>{t}</h1>{sub && <p>{sub}</p>}</div>{children && <div className="acc">{children}</div>}</div>
