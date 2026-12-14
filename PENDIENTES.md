@@ -40,8 +40,13 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
     cambios de otro equipo…». Probado con clics y la cuenta real (nombre comercial de OPEN MEDIC, devuelto a su
     valor; «Horario» solo se tecleó sin guardar): web con cambio de pestaña real en Chrome y con la red; móvil
     compilado aparte, con la red. En producción: `bpa-plus-v105` activa y `movil/` con el bundle nuevo.
-    **Queda:** «Sincronizado» solo mira `navigator.onLine`, no si quedan escrituras por enviar (en la prueba
-    llegaron en ~1 s). Un panel o modal abierto sobre un registro no se pone al día (solo la vista principal).
+    **13/12 (publicado en v106): «Sincronizado» ya no miente.** `js/cloud.js` cuenta las escrituras que
+    el servidor no confirmó (y las que quedaron en cola de la visita anterior, con `waitForPendingWrites`);
+    con alguna, el pie de la web y la barra del móvil dicen «Enviando cambios…» (punto ámbar). Probado con
+    clics en web y móvil: guardar sin red → «Sin conexión…»; al volver la red → «Enviando cambios…» →
+    «Sincronizado»; también tras recargar con el cambio en cola. Nombre comercial devuelto a su valor.
+    En producción: `bpa-plus-v106`.
+    **Queda:** un panel o modal abierto sobre un registro no se pone al día (solo la vista principal).
   - **Móvil (demo compilado y servido con `vite preview`, 375 px):** wasm en la precaché de workbox; sin
     red abre y responden con clics Panorama, Documentos, Calendario, Capacitaciones, Documentos de
     inspección, Información del almacén, Retiro, Autoinspecciones y Alertas. Un cambio sin red

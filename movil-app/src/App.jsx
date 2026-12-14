@@ -76,6 +76,14 @@ export default function App() {
   const [r, setR] = useState(() => ruta(location.hash));
   const [hojaAbierta, setHoja] = useState(() => hojaDe(location.hash));
   const [online, setOnline] = useState(navigator.onLine);
+  // Escrituras que el servidor aún no confirmó (js/cloud.js): con alguna, el pie dice «Enviando cambios…».
+  const [enviando, setEnviando] = useState(0);
+  useEffect(() => {
+    if (!Cloud) return;
+    const envio = () => setEnviando(Cloud.pendientes());
+    addEventListener("bpa-envio", envio);
+    return () => removeEventListener("bpa-envio", envio);
+  }, []);
 
   useEffect(() => {
     pintarTema();
@@ -234,7 +242,7 @@ export default function App() {
 
   return (
     <div className={"app" + (tabs ? " con-tabs" : "")}>
-      {tabs && <TopBar dg={dg} online={online} abrir={() => abrirHoja("droguerias")} />}
+      {tabs && <TopBar dg={dg} online={online} enviando={enviando} abrir={() => abrirHoja("droguerias")} />}
       {pantalla}
       {tabs && <NavMovil r={r} mas={h === "mas"} abrirMas={() => (h === "mas" ? cerrar() : abrirHoja("mas"))} />}
       {hoja}
@@ -244,14 +252,14 @@ export default function App() {
 }
 
 /* =============================== Barras (vista de 375 px del boceto) =============================== */
-function TopBar({ dg, online, abrir }) {
+function TopBar({ dg, online, enviando, abrir }) {
   return (
     <header className="top-movil">
       <Logo />
       <button className="drog" onClick={abrir} aria-haspopup="dialog" aria-label={"Droguería: " + dg.nombre + ". Cambiar"}>
         <span>
           <b>{dg.nombre}</b>
-          <small><span className={"sync-i" + (online ? "" : " off")} />{!Cloud ? "Demo local" : online ? "Sincronizado" : "Sin conexión · se envía al volver"}</small>
+          <small><span className={"sync-i" + (online && !enviando ? "" : " off")} />{!Cloud ? "Demo local" : !online ? "Sin conexión · se envía al volver" : enviando ? "Enviando cambios…" : "Sincronizado"}</small>
         </span>
         <Ico n="chevron" s={18} />
       </button>

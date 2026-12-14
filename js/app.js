@@ -117,7 +117,8 @@
     var alertN = global.BPAPLUS.alerts ? global.BPAPLUS.alerts.count() : 0;
     var esc = UI.esc, ico = function (n) { return UI.icon(n, 18); };
     var offline = global.BPAPLUS.cloud && !navigator.onLine;
-    var syncTxt = !global.BPAPLUS.cloud ? 'Guardado en este equipo' : offline ? 'Sin conexión · se envía al volver' : 'Sincronizado';
+    var enviando = !offline && global.BPAPLUS.cloud && global.BPAPLUS.cloud.pendientes() > 0;
+    var syncTxt = !global.BPAPLUS.cloud ? 'Guardado en este equipo' : offline ? 'Sin conexión · se envía al volver' : enviando ? 'Enviando cambios…' : 'Sincronizado';
     function item(n) {
       return '<button class="nav-item" data-nav="' + n.view + '"' + (v === n.view ? ' aria-current="page"' : '') + '>' + ico(n.icon) + '<span>' + n.label + '</span></button>';
     }
@@ -134,7 +135,7 @@
         '<button id="alertBell">' + ico('bell') + 'Alertas' + (alertN ? '<span class="cuenta">' + alertN + '</span>' : '') + '</button>' +
         '<button id="themeBtn">' + ico(isDark() ? 'sun' : 'moon') + (isDark() ? 'Tema claro' : 'Tema oscuro') + '</button>' +
         '<button id="salirBtn">' + ico('sal') + 'Cerrar sesión</button>' +
-        '<button class="sync' + (offline ? ' off' : '') + '" id="accountBtn" aria-haspopup="menu" title="Mi cuenta"><i></i>' + syncTxt + '</button>' +
+        '<button class="sync' + (offline || enviando ? ' off' : '') + '" id="accountBtn" aria-haspopup="menu" title="Mi cuenta"><i></i>' + syncTxt + '</button>' +
       '</div>';
 
     var top = document.getElementById('topbar');
@@ -195,7 +196,7 @@
   function accountOptions() {
     var Auth = global.BPAPLUS.auth, u = Auth && Auth.current();
     var A = global.BPAPLUS.avisos, opts = [];
-    if (u && u.email) opts.push({ label: u.email, icon: 'user', hint: navigator.onLine ? 'Sincronizado' : 'Sin conexión · se envía al volver' });
+    if (u && u.email) opts.push({ label: u.email, icon: 'user', hint: !navigator.onLine ? 'Sin conexión · se envía al volver' : global.BPAPLUS.cloud.pendientes() ? 'Enviando cambios…' : 'Sincronizado' });
     if (A && A.soportado && A.soportado()) opts.push({ label: 'Activar avisos en este equipo', icon: 'bell', onClick: function () {
       A.activar().then(function () { UI.note('Avisos activados en este equipo'); }, function (e) { UI.note('No se pudieron activar: ' + (e && e.message || e)); });
     } });
@@ -407,6 +408,7 @@
       });
       window.addEventListener('online', renderChrome);
       window.addEventListener('offline', renderChrome);
+      window.addEventListener('bpa-envio', renderChrome);
       /* Otra pestaña u otro equipo pudo cambiar algo: al volver a esta, se relee el servidor. Sin
          esto la pantalla se quedaba con lo de la carga y guardar ese formulario viejo pisaba el
          cambio. Un formulario a medio escribir no se repinta (ver refresh). */

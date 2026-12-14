@@ -52,9 +52,18 @@
      así que guardar o eliminar sin red no movía nada en pantalla: es el "hago clic y no
      pasa nada" que se reportó. Se resuelve con la escritura ya encolada —que es lo que la
      interfaz necesita saber— y el rechazo real (permisos, reglas) se avisa cuando llega.
-     ponytail: no distingue "guardado" de "sincronizado"; si algún día hace falta ese
-     indicador, se construye aquí. */
+     Lo que el servidor aún no confirmó se cuenta en `pendientes`: con eso el pie dice
+     «Enviando cambios…» y no «Sincronizado» mientras quede algo por subir. Cada cambio
+     avisa con el evento `bpa-envio` en window. */
+  var pendientes = 0;
+  function avisarEnvio() { try { global.dispatchEvent(new Event('bpa-envio')); } catch (e) {} }
+  function seguir(promesa) {
+    pendientes++; avisarEnvio();
+    var fin = function () { pendientes--; avisarEnvio(); };
+    promesa.then(fin, fin);
+  }
   function enCola(escritura) {
+    seguir(escritura);
     escritura.catch(function (err) {
       var ui = global.BPAPLUS && global.BPAPLUS.ui;
       if (ui) ui.note('No se pudo sincronizar con la nube: ' + (err && err.message || err));
@@ -123,7 +132,12 @@
   global.BPAPLUS = global.BPAPLUS || {};
   global.BPAPLUS.cloud = {
     init: init, authMessage: authMessage,
-    setUid: function (value) { uid = value || ''; },
+    setUid: function (value) {
+      uid = value || '';
+      // Lo que quedó en cola de una visita anterior (se cerró sin red) también cuenta.
+      if (uid && db) seguir(api.waitForPendingWrites(db));
+    },
+    pendientes: function () { return pendientes; },
     getAuth: function () { return auth; },
     api: function () { return api; },
     all: all, put: put, putMany: putMany, del: del, clear: clear,
