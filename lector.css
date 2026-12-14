@@ -1,0 +1,91 @@
+/* Lector de documentos (spec 005, boceto aprobado). Archivo aparte de styles.css porque también
+   lo carga el móvil (movil-app/src/legacy.js), que no usa los estilos de la web. Todo cuelga de
+   .lector y de clases l-* para no chocar con los estilos de ninguna de las dos. */
+.lector{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;
+  --l-bg:#FFFFFF;--l-txt:#182230;--l-txt2:#657386;--l-bar:#F3F6FA;--l-borde:#DCE3EB;--l-sup2:#EAF0F6;--l-ac:#2370A1;--l-ac-s:#E2EEF7;
+  background:var(--l-bg);color:var(--l-txt);font-family:Inter,system-ui,'Segoe UI',sans-serif;font-size:14px;line-height:1.5}
+.lector.abierto{display:flex}
+.lector[data-tema="sepia"]{--l-bg:#F6EFE0;--l-txt:#433422;--l-txt2:#7A6A55;--l-bar:#EFE6D2;--l-borde:#E0D4BB;--l-sup2:#E8DDC6;--l-ac:#2370A1;--l-ac-s:#E2E9EE}
+.lector[data-tema="oscuro"]{--l-bg:#11151C;--l-txt:#DCE3EB;--l-txt2:#A5B0BF;--l-bar:#191F29;--l-borde:#303A49;--l-sup2:#222B38;--l-ac:#6AA8DA;--l-ac-s:#1E3346}
+html.con-lector,html.con-lector body{overflow:hidden}
+.lector *{box-sizing:border-box}
+.lector button{font:inherit;color:inherit;cursor:pointer}
+.lector :focus-visible{outline:2px solid var(--l-ac);outline-offset:2px}
+.lector .l-i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.l-barra{display:flex;align-items:center;gap:4px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--l-bar);border-bottom:1px solid var(--l-borde);min-height:56px;flex:none}
+.l-tit{flex:1;min-width:0;padding:0 8px}
+.l-tit b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l-tit small{display:block;color:var(--l-txt2);font-size:12px;white-space:nowrap;overflow:hidden}
+.lector .l-ib{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;border-radius:6px;padding:0;transition:background .15s;flex:none}
+@media (hover:hover){.lector .l-ib:hover{background:var(--l-sup2)}}
+
+.l-area{flex:1;position:relative;overflow:hidden;display:flex;justify-content:center;touch-action:pan-y;min-height:0}
+.l-vista{overflow:hidden;position:relative;margin:28px 0}
+.l-flujo{column-fill:auto;transition:transform .18s ease;will-change:transform}
+.l-flujo.sin-anim{transition:none}
+.lector .l-borde{position:absolute;top:0;bottom:0;width:22%;border:0;background:none;padding:0;display:flex;align-items:center;color:var(--l-txt2);opacity:0;transition:opacity .15s;z-index:2}
+.lector .l-borde:hover,.lector .l-borde:focus-visible{opacity:1}
+.l-borde.izq{left:0;justify-content:flex-start;padding-left:16px}
+.l-borde.der{right:0;justify-content:flex-end;padding-right:16px}
+.l-borde .l-i{width:28px;height:28px}
+
+/* texto reacomodable (.docx) */
+.l-flujo.texto{font-family:var(--fuente);font-size:var(--tam);line-height:var(--interl);hyphens:auto;text-align:justify;overflow-wrap:break-word}
+.l-flujo.texto h2,.l-flujo.texto h3,.l-flujo.texto h4{font-weight:600;break-after:avoid;text-align:left;color:inherit}
+.l-flujo.texto h2{font-size:1.3em;line-height:1.3;margin:0 0 .6em}
+.l-flujo.texto h3,.l-flujo.texto h4{font-size:1.08em;line-height:1.35;margin:1.2em 0 .4em}
+.l-flujo.texto p{margin:0 0 .8em}
+.l-flujo.texto ul,.l-flujo.texto ol{margin:0 0 .5em;padding-left:1.4em}
+.l-flujo.texto .n2{padding-left:2.6em}
+.l-flujo.texto .n3{padding-left:3.8em}
+.l-flujo.texto .n4{padding-left:5em}
+.l-flujo.texto p.img{text-align:center;break-inside:avoid}
+.l-flujo img{max-width:100%;max-height:var(--alto);height:auto;vertical-align:middle}
+.l-flujo .tabla-ancha{overflow-x:auto;break-inside:avoid;margin:0 0 1em;border:1px solid var(--l-borde);border-radius:6px;font-family:Inter,sans-serif;font-size:13px;line-height:1.4;text-align:left}
+.l-flujo .tabla-ancha.partida{overflow:visible;break-inside:auto}
+.l-flujo .tabla-ancha table{border-collapse:collapse;width:100%}
+.l-flujo .tabla-ancha th,.l-flujo .tabla-ancha td{padding:6px 10px;border-bottom:1px solid var(--l-borde);vertical-align:top}
+.l-flujo .tabla-ancha th{background:var(--l-sup2);font-weight:500}
+.l-flujo .tabla-ancha p{margin:0}
+
+/* páginas fijas (.pdf): la hoja conserva su blanco en sepia y oscuro */
+.l-hoja{height:var(--alto);break-before:column;display:flex;align-items:center;justify-content:center}
+.l-hoja:first-child{break-before:auto}
+.l-pdf{background:#fff;box-shadow:0 1px 3px #18223030;border:1px solid #d7dee6;display:block}
+
+/* barra inferior */
+.l-pie{flex:none;display:flex;align-items:center;gap:16px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--l-bar);border-top:1px solid var(--l-borde);font-size:13px;color:var(--l-txt2)}
+.l-pos{white-space:nowrap;font-variant-numeric:tabular-nums;min-width:150px}
+.l-cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px;text-align:right}
+.lector .l-rango{flex:1;accent-color:var(--l-ac);height:24px;min-width:0;margin:0}
+
+/* estados */
+.l-estado{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:var(--l-bg);padding:24px}
+.l-estado.abierto{display:grid}
+.l-caja{max-width:400px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.l-caja>.l-i{width:32px;height:32px;color:var(--l-txt2)}
+.l-caja b{font-size:17px;font-weight:600}
+.l-caja p{color:var(--l-txt2);margin:0;overflow-wrap:anywhere}
+.l-botones{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.l-carga{width:240px;max-width:100%;height:6px;border-radius:3px;background:var(--l-sup2);overflow:hidden}
+.l-carga i{display:block;height:100%;width:0;background:var(--l-ac);transition:width .12s}
+.lector .l-btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:6px;border:1px solid var(--l-borde);background:none;font-weight:500;white-space:nowrap}
+.lector .l-btn.pri{background:#2370A1;border-color:#2370A1;color:#fff}
+
+@media (prefers-reduced-motion:reduce){.lector *{transition:none!important;animation:none!important}}
+
+/* celular */
+@media (max-width:760px){
+  .l-barra{padding:6px 4px;padding-top:calc(6px + env(safe-area-inset-top));gap:0;min-height:52px}
+  .l-tit{padding:0 4px}
+  .l-vista{margin:16px 0}
+  .l-flujo.texto{text-align:left}
+  .lector .l-borde{width:28%}
+  .l-borde .l-i{display:none}
+  .l-pie{gap:10px;padding:8px 14px calc(8px + env(safe-area-inset-bottom));flex-wrap:wrap}
+  .l-pos{min-width:0}
+  .l-cap{flex:1;max-width:none}
+  .lector .l-rango{flex-basis:100%;order:3}
+}
+@media print{.lector{display:none!important}}

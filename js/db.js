@@ -6,8 +6,8 @@
 (function (global) {
   'use strict';
 
-  var DB_NAME = 'bpa-plus', DB_VERSION = 3;
-  var STORES = ['droguerias', 'documentos', 'documentosInspeccion', 'capacitaciones', 'inspecciones', 'actas', 'retiros', 'calendario', 'calendarioMarcas', 'meta'];
+  var DB_NAME = 'bpa-plus', DB_VERSION = 4;
+  var STORES = ['droguerias', 'documentos', 'documentosInspeccion', 'capacitaciones', 'inspecciones', 'actas', 'retiros', 'calendario', 'calendarioMarcas', 'meta', 'lectura'];
   var _db = null;
 
   function open() {

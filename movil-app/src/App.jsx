@@ -2,7 +2,7 @@
 // funciones de la spec 002: el acta REGISTRO_004 en la mano para recorrer el almacén, el panorama,
 // documentos, capacitaciones, programa, retiro y calendario. Lo administrativo queda en la web.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alerts, Avisos, Cal, Cloud, D, DB, R, UI } from "./legacy.js";
+import { Alerts, Avisos, Cal, Cloud, D, DB, Lector, R, UI } from "./legacy.js";
 import {
   archivos, clave, contexto, dondeQuedo, hojaDe, mover, nombreCorto, pendiente, primeroDe, respondidos, responder, ruta, textoItem, urlDrive,
 } from "./data.js";
@@ -23,6 +23,14 @@ const nav = {
   // Atrás dentro de la app; si se entró directo por la URL, a `fallback` sin salir de la app.
   back(fallback = "/") { if ((history.state?.d || 0) > 0) history.back(); else nav.replace(fallback); },
 };
+
+/* ---------- Lector de documentos (js/lector.js): una entrada del historial con la misma URL, así el
+   botón atrás del teléfono lo cierra sin tocar la hoja que esté abierta debajo ---------- */
+const abrirLector = (a) => {
+  history.pushState({ d: (history.state?.d || 0) + 1, lector: 1 }, "", location.href);
+  Lector.abrir(a, { onCerrar: () => { if (history.state?.lector) history.back(); } });
+};
+addEventListener("popstate", () => { if (!history.state?.lector && Lector.abierto()) Lector.cerrar(); });
 
 /* ---------- Avisos: también los de cloud.js (un rechazo de Firestore llega por UI.note) ---------- */
 let avisar = () => {};
@@ -766,7 +774,7 @@ function FichaExpediente({ d, onClose }) {
   );
 }
 
-// Se abren en Google Drive: desde la app de Drive se envían o descargan.
+// .docx y .pdf se abren en el lector; el resto, en Google Drive (desde ahí se envían o descargan).
 function ArchivosDrive({ lista, enlace }) {
   const ok = lista.filter(urlDrive);
   if (!ok.length && enlace) return <a className="btn pri" href={enlace} target="_blank" rel="noopener noreferrer">Abrir en Drive</a>;
@@ -774,11 +782,9 @@ function ArchivosDrive({ lista, enlace }) {
   return (
     <>
       {ok.map((f, k) => (
-        <a key={k} className="file" href={urlDrive(f)} target="_blank" rel="noopener noreferrer">
-          <Ico n="doc" s={18} /><span>{f.name || f.originalName || "Archivo"}</span>{k === 0 && ok.length > 1 && <small>vigente</small>}
-        </a>
+        <ArchivoLink key={k} a={f}>{k === 0 && ok.length > 1 && <small>vigente</small>}</ArchivoLink>
       ))}
-      <a className="btn pri" href={urlDrive(ok[0])} target="_blank" rel="noopener noreferrer">Abrir en Drive</a>
+      {!Lector.soporta(ok[0]) && <a className="btn pri" href={urlDrive(ok[0])} target="_blank" rel="noopener noreferrer">Abrir en Drive</a>}
     </>
   );
 }
@@ -822,8 +828,9 @@ function Cabecera({ titulo, sub, volver, fallback }) {
 }
 
 const num = (v) => +v || 0;
-const ArchivoLink = ({ a }) => {
+const ArchivoLink = ({ a, children }) => {
   const u = urlDrive(a), nombre = a.name || a.originalName || "Archivo";
+  if (Lector.soporta(a)) return <button type="button" className="file" onClick={() => abrirLector(a)}><Ico n="doc" s={18} /><span>{nombre}</span>{children}</button>;
   return u
     ? <a className="file" href={u} target="_blank" rel="noopener noreferrer"><Ico n="doc" s={18} /><span>{nombre}</span></a>
     : <span className="file"><Ico n="doc" s={18} /><span>{nombre}</span></span>;

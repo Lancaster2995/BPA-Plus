@@ -1223,8 +1223,11 @@
       return F && F.detectarRequeridos ? F.detectarRequeridos(read, 'capacitaciones') : [];
     });
   }
-  function previewStored(meta) {
+  /* .docx y .pdf se leen en el lector (js/lector.js, spec 005); el resto, en la vista de Drive. */
+  function previewStored(meta, opts) {
     if (!meta || !meta.driveId) return Promise.reject(new Error('El archivo no está disponible.'));
+    var L = global.BPAPLUS.lector;
+    if (L && L.soporta(meta)) return L.abrir(meta, opts);
     var name = meta.name || meta.originalName || 'Documento';
     var m = UI.dialog({
       title: name,
@@ -1848,6 +1851,7 @@
     materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
     exportarFormato: exportarFormato, camposRequeridos: camposRequeridos, programaAnual: programaAnual, llenarPrograma: llenarPrograma,
     deleteStored: deleteStored, filePanel: filePanel,
+    downloadBinary: downloadBinary, loadScript: loadScript, pdfDoc: pdfDoc, MAMMOTH_SRC: MAMMOTH_SRC,
     linkPanel: linkPanel, carpetasSentinel: carpetasSentinel
   };
 })(window);

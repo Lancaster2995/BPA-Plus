@@ -1,0 +1,24 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  { "args": [[{"texto": "Registro  de\ntemperatura"}, {"texto": "Día 6"}], null],
+    "out": { "bloques": [
+      {"i": 0, "tipo": "hojaPdf", "texto": "Registro de temperatura", "html": "", "cap": "Página 1", "nivel": 0},
+      {"i": 1, "tipo": "hojaPdf", "texto": "Día 6", "html": "", "cap": "Página 2", "nivel": 0}],
+      "indice": [{"titulo": "Página 1", "i": 0, "nivel": 1}, {"titulo": "Página 2", "i": 1, "nivel": 1}],
+      "sinTexto": false, "indicePropio": false } },
+  { "args": [[{"texto": "Portada"}, {"texto": "Objetivo"}, {"texto": "sigue"}], [{"titulo": "1. Objetivo", "pagina": 2, "hijos": [{"titulo": "1.1 Detalle", "pagina": 3, "hijos": []}]}, {"titulo": "Fuera", "pagina": 9}]],
+    "out": { "bloques": [
+      {"i": 0, "tipo": "hojaPdf", "texto": "Portada", "html": "", "cap": "Página 1", "nivel": 0},
+      {"i": 1, "tipo": "hojaPdf", "texto": "Objetivo", "html": "", "cap": "1. Objetivo", "nivel": 0},
+      {"i": 2, "tipo": "hojaPdf", "texto": "sigue", "html": "", "cap": "1.1 Detalle", "nivel": 0}],
+      "indice": [{"titulo": "1. Objetivo", "i": 1, "nivel": 1}, {"titulo": "1.1 Detalle", "i": 2, "nivel": 2}],
+      "sinTexto": false, "indicePropio": true } },
+  { "args": [[{"texto": " "}, {"texto": ""}], []],
+    "out": { "bloques": [
+      {"i": 0, "tipo": "hojaPdf", "texto": "", "html": "", "cap": "Página 1", "nivel": 0},
+      {"i": 1, "tipo": "hojaPdf", "texto": "", "html": "", "cap": "Página 2", "nivel": 0}],
+      "indice": [{"titulo": "Página 1", "i": 0, "nivel": 1}, {"titulo": "Página 2", "i": 1, "nivel": 1}],
+      "sinTexto": true, "indicePropio": false } }
+ ]
+}

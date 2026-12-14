@@ -42,7 +42,8 @@ fn igual_que_el_js() {
                 "scoreCumplimiento" => serde_json::from_str(&n::score_cumplimiento(&a[0], &a[1], &a[2], hoy)).unwrap(),
                 "queHacer" => serde_json::from_str(&n::que_hacer(&a[0], &a[1], &a[2], hoy)).unwrap(),
                 "recuperado" | "distribuida" | "enAlmacen" | "consumida" | "anio" | "nroDoc" | "clave" | "hallazgos"
-                | "checklistOficial" | "actaNueva" | "aplicarHallazgos" | "formatoActa" | "leerActa" => {
+                | "checklistOficial" | "actaNueva" | "aplicarHallazgos" | "formatoActa" | "leerActa" | "lectorDocx" | "lectorPdf"
+                | "lectorPagina" | "lectorAncla" | "lectorEstado" => {
                     let pedido = serde_json::json!({ "f": fun, "a": a, "hoy": hoy }).to_string();
                     let t = n::despachar(&pedido).unwrap_or_else(|e| format!("{{\"error\":{}}}", Value::from(e)));
                     let r: Value = serde_json::from_str(&t).unwrap();

@@ -1,0 +1,441 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  {
+   "args": [
+    "<h1>OBJETIVO:</h1><p>Prevenir las incidencias que puedan afectar el control de la temperatura y humedad relativa, dentro del almacén de TADECO PERÚ y dar a conocer las medidas adoptadas.</p><h1>ALCANCE:</h1><p>A todos los productos que se almacenan en la Droguería TADECO PERÚ.</p><h1>RESPONSABILIDAD:</h1><ul><li><ul><li><strong>Jefe de Almacén: </strong>Responsable de la aplicación y cumplimiento del presente procedimiento.</li><li><strong>Director Técnico: </strong>Supervisar el cumplimiento del presente procedimiento y de las Buenas Prácticas de Almacenamiento (BPA).</li></ul></li></ul><h1>FRECUENCIA:</h1><ul><li><ul><li>Mapeo térmico: Dos estaciones al año (invierno y verano)</li><li>Control de los termohigrómetros: Permanente.</li></ul></li></ul><h1>REFERENCIA BASE LEGAL</h1><ul><li>Ley 29459: Ley de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios.</li><li>D.S. 014-2011-SA Reglamento de Establecimientos Farmacéuticos, y sus modificatorias D.S. 002-2012-SA, D.S. 033-2014-SA y D.S. 009-2015-SA.</li><li>D.S. 016-2011-SA Reglamento para el Registro, Control, y Vigilancia Sanitaria de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios, y sus modificatorias, D.S. 001-2012-SA, D.S. 016-2013-SA, D.S. 010-2015-SA y D.S. 029-2015-SA.</li><li>R.M. Nº 937-2014/MINSA. Listado de cantidades de muestras de retención de Productos Farmacéuticos y Dispositivos Médicos en el Marco de lo dispuesto en el Reglamento de Establecimientos Farmacéuticos.</li><li>R.M. Nº 132-2015/MINSA. Documento Técnico: Manual de Buenas Prácticas de Almacenamiento de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios en Laboratorios, Droguerías, Almacenes especializados y Almacenes Aduaneros.</li></ul><h1>DEFINICIONES:</h1><h1> Desviación de temperatura: Es cualquier evento en el cual el producto es expuesto a temperaturas por fuera del rango recomendado para el almacenamiento y/o transporte.</h1><h1>DESCRIPCIÓN DEL PROCESO</h1><p>Nos acogemos al Procedimiento Operativo Estándar <strong>POE-ALM-035</strong> PROCEDIMIENTO PARA PREVENIR LAS DESVIACIONES DE TEMPERATURA del Almacén TADECO PERÚ.</p><ul><li><ol><li><strong>Temperatura fuera de Especificaciones.</strong><ol><li>El Jefe de Almacén revisará la temperatura de los Termohigrómetros y si el nivel de Temperatura dentro del almacén está fuera de los límites señalados (15ºC – 25ºC) procede a informar inmediatamente al Director Técnico para tomar las siguientes acciones:</li><li><strong>Si es superior<em>: </em></strong>Aumentar la ventilación regulando el equipo de aire acondicionado.</li><li><strong>Si es inferior: </strong>Aumentar la temperatura encendiendo las luces artificiales del almacén o regulando el equipo de aire acondicionado en estado de ventilación.</li><li>Si hay un problema mayor con el equipo de aire acondicionado, el Jefe de Almacén comunicará al Director Técnico para solucionar el problema a la brevedad posible.</li><li>De no haberse solucionado el problema el Jefe de Almacén coordinará (en caso de ser necesario) la reubicación de productos en los niveles inferiores del rack para garantizar que los productos se mantengan bajo 25 °C exigidos para su almacenamiento.</li><li>  Finalmente, el jefe de Almacén informa al Director Técnico para su respectiva comunicación al cliente para que evalúe el impacto en la calidad de los productos de haberse superado la temperatura específica.</li></ol></li></ol></li></ul><h1> Humedad fuera de Especificaciones.</h1><p>7.2.1 En caso de que la humedad esté fuera de las especificaciones normales (no mayor de 75 %), el Jefe de Almacén debe verificar los registros de los otros instrumentos instalados (Termohigrómetros)</p><ul><li><ul><li><ol><li>De confirmarse la humedad fuera de las especificaciones, el Jefe de Almacén debe tomar las acciones correctivas inmediatas para estabilizar la humedad dentro del rango especificado:</li><li><strong> Si es superior</strong>, reducir la humedad regulando el equipo de aire acondicionado.</li><li><strong>Si es inferior, </strong>encender el aire acondicionado el cual posee rejillas de extracción e inyección, regulando la humedad.</li><li>De confirmarse fuera de especificación al revisar los registros de los otros Termohigrómetros, debe ser comunicado al Director Técnico para que coordine la revisión del estado de los instrumentos registradores.</li></ol></li></ul></li></ul><ol><li>\t<strong>CONTROL DE CAMBIO</strong></li></ol><p>Versión – 4.0 (25.11.2026): Se actualiza por vencimiento de vigencia: Director Técnico actual, codificación POE-ALM / F-ALM y vigencia de 3 años.</p>"
+   ],
+   "out": {
+    "bloques": [
+     {
+      "i": 0,
+      "tipo": "h1",
+      "texto": "OBJETIVO:",
+      "html": "<h2>OBJETIVO:</h2>",
+      "cap": "OBJETIVO:",
+      "nivel": 1
+     },
+     {
+      "i": 1,
+      "tipo": "p",
+      "texto": "Prevenir las incidencias que puedan afectar el control de la temperatura y humedad relativa, dentro del almacén de TADECO PERÚ y dar a conocer las medidas adoptadas.",
+      "html": "<p>Prevenir las incidencias que puedan afectar el control de la temperatura y humedad relativa, dentro del almacén de TADECO PERÚ y dar a conocer las medidas adoptadas.</p>",
+      "cap": "OBJETIVO:",
+      "nivel": 0
+     },
+     {
+      "i": 2,
+      "tipo": "h1",
+      "texto": "ALCANCE:",
+      "html": "<h2>ALCANCE:</h2>",
+      "cap": "ALCANCE:",
+      "nivel": 1
+     },
+     {
+      "i": 3,
+      "tipo": "p",
+      "texto": "A todos los productos que se almacenan en la Droguería TADECO PERÚ.",
+      "html": "<p>A todos los productos que se almacenan en la Droguería TADECO PERÚ.</p>",
+      "cap": "ALCANCE:",
+      "nivel": 0
+     },
+     {
+      "i": 4,
+      "tipo": "h1",
+      "texto": "RESPONSABILIDAD:",
+      "html": "<h2>RESPONSABILIDAD:</h2>",
+      "cap": "RESPONSABILIDAD:",
+      "nivel": 1
+     },
+     {
+      "i": 5,
+      "tipo": "li",
+      "texto": "Jefe de Almacén: Responsable de la aplicación y cumplimiento del presente procedimiento.",
+      "html": "<ul class=\"n2\"><li><strong>Jefe de Almacén: </strong>Responsable de la aplicación y cumplimiento del presente procedimiento.</li></ul>",
+      "cap": "RESPONSABILIDAD:",
+      "nivel": 0
+     },
+     {
+      "i": 6,
+      "tipo": "li",
+      "texto": "Director Técnico: Supervisar el cumplimiento del presente procedimiento y de las Buenas Prácticas de Almacenamiento (BPA).",
+      "html": "<ul class=\"n2\"><li><strong>Director Técnico: </strong>Supervisar el cumplimiento del presente procedimiento y de las Buenas Prácticas de Almacenamiento (BPA).</li></ul>",
+      "cap": "RESPONSABILIDAD:",
+      "nivel": 0
+     },
+     {
+      "i": 7,
+      "tipo": "h1",
+      "texto": "FRECUENCIA:",
+      "html": "<h2>FRECUENCIA:</h2>",
+      "cap": "FRECUENCIA:",
+      "nivel": 1
+     },
+     {
+      "i": 8,
+      "tipo": "li",
+      "texto": "Mapeo térmico: Dos estaciones al año (invierno y verano)",
+      "html": "<ul class=\"n2\"><li>Mapeo térmico: Dos estaciones al año (invierno y verano)</li></ul>",
+      "cap": "FRECUENCIA:",
+      "nivel": 0
+     },
+     {
+      "i": 9,
+      "tipo": "li",
+      "texto": "Control de los termohigrómetros: Permanente.",
+      "html": "<ul class=\"n2\"><li>Control de los termohigrómetros: Permanente.</li></ul>",
+      "cap": "FRECUENCIA:",
+      "nivel": 0
+     },
+     {
+      "i": 10,
+      "tipo": "h1",
+      "texto": "REFERENCIA BASE LEGAL",
+      "html": "<h2>REFERENCIA BASE LEGAL</h2>",
+      "cap": "REFERENCIA BASE LEGAL",
+      "nivel": 1
+     },
+     {
+      "i": 11,
+      "tipo": "li",
+      "texto": "Ley 29459: Ley de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios.",
+      "html": "<ul><li>Ley 29459: Ley de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios.</li></ul>",
+      "cap": "REFERENCIA BASE LEGAL",
+      "nivel": 0
+     },
+     {
+      "i": 12,
+      "tipo": "li",
+      "texto": "D.S. 014-2011-SA Reglamento de Establecimientos Farmacéuticos, y sus modificatorias D.S. 002-2012-SA, D.S. 033-2014-SA y D.S. 009-2015-SA.",
+      "html": "<ul><li>D.S. 014-2011-SA Reglamento de Establecimientos Farmacéuticos, y sus modificatorias D.S. 002-2012-SA, D.S. 033-2014-SA y D.S. 009-2015-SA.</li></ul>",
+      "cap": "REFERENCIA BASE LEGAL",
+      "nivel": 0
+     },
+     {
+      "i": 13,
+      "tipo": "li",
+      "texto": "D.S. 016-2011-SA Reglamento para el Registro, Control, y Vigilancia Sanitaria de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios, y sus modificatorias, D.S. 001-2012-SA, D.S. 016-2013-SA, D.S. 010-2015-SA y D.S. 029-2015-SA.",
+      "html": "<ul><li>D.S. 016-2011-SA Reglamento para el Registro, Control, y Vigilancia Sanitaria de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios, y sus modificatorias, D.S. 001-2012-SA, D.S. 016-2013-SA, D.S. 010-2015-SA y D.S. 029-2015-SA.</li></ul>",
+      "cap": "REFERENCIA BASE LEGAL",
+      "nivel": 0
+     },
+     {
+      "i": 14,
+      "tipo": "li",
+      "texto": "R.M. Nº 937-2014/MINSA. Listado de cantidades de muestras de retención de Productos Farmacéuticos y Dispositivos Médicos en el Marco de lo dispuesto en el Reglamento de Establecimientos Farmacéuticos.",
+      "html": "<ul><li>R.M. Nº 937-2014/MINSA. Listado de cantidades de muestras de retención de Productos Farmacéuticos y Dispositivos Médicos en el Marco de lo dispuesto en el Reglamento de Establecimientos Farmacéuticos.</li></ul>",
+      "cap": "REFERENCIA BASE LEGAL",
+      "nivel": 0
+     },
+     {
+      "i": 15,
+      "tipo": "li",
+      "texto": "R.M. Nº 132-2015/MINSA. Documento Técnico: Manual de Buenas Prácticas de Almacenamiento de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios en Laboratorios, Droguerías, Almacenes especializados y Almacenes Aduaneros.",
+      "html": "<ul><li>R.M. Nº 132-2015/MINSA. Documento Técnico: Manual de Buenas Prácticas de Almacenamiento de Productos Farmacéuticos, Dispositivos Médicos y Productos Sanitarios en Laboratorios, Droguerías, Almacenes especializados y Almacenes Aduaneros.</li></ul>",
+      "cap": "REFERENCIA BASE LEGAL",
+      "nivel": 0
+     },
+     {
+      "i": 16,
+      "tipo": "h1",
+      "texto": "DEFINICIONES:",
+      "html": "<h2>DEFINICIONES:</h2>",
+      "cap": "DEFINICIONES:",
+      "nivel": 1
+     },
+     {
+      "i": 17,
+      "tipo": "h1",
+      "texto": "Desviación de temperatura: Es cualquier evento en el cual el producto es expuesto a temperaturas por fuera del rango recomendado para el almacenamiento y/o transporte.",
+      "html": "<h2> Desviación de temperatura: Es cualquier evento en el cual el producto es expuesto a temperaturas por fuera del rango recomendado para el almacenamiento y/o transporte.</h2>",
+      "cap": "Desviación de temperatura: Es cualquier evento en el cual el producto es expuesto a temperaturas por fuera del rango recomendado para el almacenamiento y/o transporte.",
+      "nivel": 1
+     },
+     {
+      "i": 18,
+      "tipo": "h1",
+      "texto": "DESCRIPCIÓN DEL PROCESO",
+      "html": "<h2>DESCRIPCIÓN DEL PROCESO</h2>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 1
+     },
+     {
+      "i": 19,
+      "tipo": "p",
+      "texto": "Nos acogemos al Procedimiento Operativo Estándar POE-ALM-035 PROCEDIMIENTO PARA PREVENIR LAS DESVIACIONES DE TEMPERATURA del Almacén TADECO PERÚ.",
+      "html": "<p>Nos acogemos al Procedimiento Operativo Estándar <strong>POE-ALM-035</strong> PROCEDIMIENTO PARA PREVENIR LAS DESVIACIONES DE TEMPERATURA del Almacén TADECO PERÚ.</p>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 20,
+      "tipo": "li",
+      "texto": "Temperatura fuera de Especificaciones.",
+      "html": "<ol start=\"1\" class=\"n2\"><li><strong>Temperatura fuera de Especificaciones.</strong></li></ol>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 21,
+      "tipo": "li",
+      "texto": "El Jefe de Almacén revisará la temperatura de los Termohigrómetros y si el nivel de Temperatura dentro del almacén está fuera de los límites señalados (15ºC – 25ºC) procede a informar inmediatamente al Director Técnico para tomar las siguientes acciones:",
+      "html": "<ol start=\"1\" class=\"n3\"><li>El Jefe de Almacén revisará la temperatura de los Termohigrómetros y si el nivel de Temperatura dentro del almacén está fuera de los límites señalados (15ºC – 25ºC) procede a informar inmediatamente al Director Técnico para tomar las siguientes acciones:</li></ol>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 22,
+      "tipo": "li",
+      "texto": "Si es superior: Aumentar la ventilación regulando el equipo de aire acondicionado.",
+      "html": "<ol start=\"2\" class=\"n3\"><li><strong>Si es superior<em>: </em></strong>Aumentar la ventilación regulando el equipo de aire acondicionado.</li></ol>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 23,
+      "tipo": "li",
+      "texto": "Si es inferior: Aumentar la temperatura encendiendo las luces artificiales del almacén o regulando el equipo de aire acondicionado en estado de ventilación.",
+      "html": "<ol start=\"3\" class=\"n3\"><li><strong>Si es inferior: </strong>Aumentar la temperatura encendiendo las luces artificiales del almacén o regulando el equipo de aire acondicionado en estado de ventilación.</li></ol>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 24,
+      "tipo": "li",
+      "texto": "Si hay un problema mayor con el equipo de aire acondicionado, el Jefe de Almacén comunicará al Director Técnico para solucionar el problema a la brevedad posible.",
+      "html": "<ol start=\"4\" class=\"n3\"><li>Si hay un problema mayor con el equipo de aire acondicionado, el Jefe de Almacén comunicará al Director Técnico para solucionar el problema a la brevedad posible.</li></ol>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 25,
+      "tipo": "li",
+      "texto": "De no haberse solucionado el problema el Jefe de Almacén coordinará (en caso de ser necesario) la reubicación de productos en los niveles inferiores del rack para garantizar que los productos se mantengan bajo 25 °C exigidos para su almacenamiento.",
+      "html": "<ol start=\"5\" class=\"n3\"><li>De no haberse solucionado el problema el Jefe de Almacén coordinará (en caso de ser necesario) la reubicación de productos en los niveles inferiores del rack para garantizar que los productos se mantengan bajo 25 °C exigidos para su almacenamiento.</li></ol>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 26,
+      "tipo": "li",
+      "texto": "Finalmente, el jefe de Almacén informa al Director Técnico para su respectiva comunicación al cliente para que evalúe el impacto en la calidad de los productos de haberse superado la temperatura específica.",
+      "html": "<ol start=\"6\" class=\"n3\"><li>  Finalmente, el jefe de Almacén informa al Director Técnico para su respectiva comunicación al cliente para que evalúe el impacto en la calidad de los productos de haberse superado la temperatura específica.</li></ol>",
+      "cap": "DESCRIPCIÓN DEL PROCESO",
+      "nivel": 0
+     },
+     {
+      "i": 27,
+      "tipo": "h1",
+      "texto": "Humedad fuera de Especificaciones.",
+      "html": "<h2> Humedad fuera de Especificaciones.</h2>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 1
+     },
+     {
+      "i": 28,
+      "tipo": "p",
+      "texto": "7.2.1 En caso de que la humedad esté fuera de las especificaciones normales (no mayor de 75 %), el Jefe de Almacén debe verificar los registros de los otros instrumentos instalados (Termohigrómetros)",
+      "html": "<p>7.2.1 En caso de que la humedad esté fuera de las especificaciones normales (no mayor de 75 %), el Jefe de Almacén debe verificar los registros de los otros instrumentos instalados (Termohigrómetros)</p>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 0
+     },
+     {
+      "i": 29,
+      "tipo": "li",
+      "texto": "De confirmarse la humedad fuera de las especificaciones, el Jefe de Almacén debe tomar las acciones correctivas inmediatas para estabilizar la humedad dentro del rango especificado:",
+      "html": "<ol start=\"1\" class=\"n3\"><li>De confirmarse la humedad fuera de las especificaciones, el Jefe de Almacén debe tomar las acciones correctivas inmediatas para estabilizar la humedad dentro del rango especificado:</li></ol>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 0
+     },
+     {
+      "i": 30,
+      "tipo": "li",
+      "texto": "Si es superior, reducir la humedad regulando el equipo de aire acondicionado.",
+      "html": "<ol start=\"2\" class=\"n3\"><li><strong> Si es superior</strong>, reducir la humedad regulando el equipo de aire acondicionado.</li></ol>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 0
+     },
+     {
+      "i": 31,
+      "tipo": "li",
+      "texto": "Si es inferior, encender el aire acondicionado el cual posee rejillas de extracción e inyección, regulando la humedad.",
+      "html": "<ol start=\"3\" class=\"n3\"><li><strong>Si es inferior, </strong>encender el aire acondicionado el cual posee rejillas de extracción e inyección, regulando la humedad.</li></ol>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 0
+     },
+     {
+      "i": 32,
+      "tipo": "li",
+      "texto": "De confirmarse fuera de especificación al revisar los registros de los otros Termohigrómetros, debe ser comunicado al Director Técnico para que coordine la revisión del estado de los instrumentos registradores.",
+      "html": "<ol start=\"4\" class=\"n3\"><li>De confirmarse fuera de especificación al revisar los registros de los otros Termohigrómetros, debe ser comunicado al Director Técnico para que coordine la revisión del estado de los instrumentos registradores.</li></ol>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 0
+     },
+     {
+      "i": 33,
+      "tipo": "li",
+      "texto": "CONTROL DE CAMBIO",
+      "html": "<ol start=\"1\"><li>\t<strong>CONTROL DE CAMBIO</strong></li></ol>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 0
+     },
+     {
+      "i": 34,
+      "tipo": "p",
+      "texto": "Versión – 4.0 (25.11.2026): Se actualiza por vencimiento de vigencia: Director Técnico actual, codificación POE-ALM / F-ALM y vigencia de 3 años.",
+      "html": "<p>Versión – 4.0 (25.11.2026): Se actualiza por vencimiento de vigencia: Director Técnico actual, codificación POE-ALM / F-ALM y vigencia de 3 años.</p>",
+      "cap": "Humedad fuera de Especificaciones.",
+      "nivel": 0
+     }
+    ],
+    "indice": [
+     {
+      "titulo": "OBJETIVO:",
+      "i": 0,
+      "nivel": 1
+     },
+     {
+      "titulo": "ALCANCE:",
+      "i": 2,
+      "nivel": 1
+     },
+     {
+      "titulo": "RESPONSABILIDAD:",
+      "i": 4,
+      "nivel": 1
+     },
+     {
+      "titulo": "FRECUENCIA:",
+      "i": 7,
+      "nivel": 1
+     },
+     {
+      "titulo": "REFERENCIA BASE LEGAL",
+      "i": 10,
+      "nivel": 1
+     },
+     {
+      "titulo": "DEFINICIONES:",
+      "i": 16,
+      "nivel": 1
+     },
+     {
+      "titulo": "Desviación de temperatura: Es cualquier evento en el cual el producto es expuesto a temperaturas por fuera del rango recomendado para el almacenamiento y/o transporte.",
+      "i": 17,
+      "nivel": 1
+     },
+     {
+      "titulo": "DESCRIPCIÓN DEL PROCESO",
+      "i": 18,
+      "nivel": 1
+     },
+     {
+      "titulo": "Humedad fuera de Especificaciones.",
+      "i": 27,
+      "nivel": 1
+     }
+    ],
+    "sinTexto": false
+   }
+  },
+  {
+   "args": [
+    "<p><strong>1. OBJETIVO</strong></p><p>Texto normal.</p><p><strong>5.1 Llegada</strong></p><p><strong>Nota:</strong> no es título</p>"
+   ],
+   "out": {
+    "bloques": [
+     {
+      "i": 0,
+      "tipo": "h1",
+      "texto": "1. OBJETIVO",
+      "html": "<h2><strong>1. OBJETIVO</strong></h2>",
+      "cap": "1. OBJETIVO",
+      "nivel": 1
+     },
+     {
+      "i": 1,
+      "tipo": "p",
+      "texto": "Texto normal.",
+      "html": "<p>Texto normal.</p>",
+      "cap": "1. OBJETIVO",
+      "nivel": 0
+     },
+     {
+      "i": 2,
+      "tipo": "h2",
+      "texto": "5.1 Llegada",
+      "html": "<h3><strong>5.1 Llegada</strong></h3>",
+      "cap": "5.1 Llegada",
+      "nivel": 2
+     },
+     {
+      "i": 3,
+      "tipo": "p",
+      "texto": "Nota: no es título",
+      "html": "<p><strong>Nota:</strong> no es título</p>",
+      "cap": "5.1 Llegada",
+      "nivel": 0
+     }
+    ],
+    "indice": [
+     {
+      "titulo": "1. OBJETIVO",
+      "i": 0,
+      "nivel": 1
+     },
+     {
+      "titulo": "5.1 Llegada",
+      "i": 2,
+      "nivel": 2
+     }
+    ],
+    "sinTexto": false
+   }
+  },
+  {
+   "args": [
+    "<p>Fórmula: H<sub>2</sub>O &lt; 5 &amp; T &gt; 2 <a href=\"javascript:alert(1)\" id=\"x\">enlace</a><img src=\"javascript:x\" onerror=\"y\" /></p><p><img src=\"data:image/png;base64,AAA\" alt=\"Logo\" /></p><table><tr><td colspan=\"2\"><p>Código</p></td><td onclick=\"z\">Versión</td></tr></table><p></p>"
+   ],
+   "out": {
+    "bloques": [
+     {
+      "i": 0,
+      "tipo": "p",
+      "texto": "Fórmula: H2O < 5 & T > 2 enlace",
+      "html": "<p>Fórmula: H<sub>2</sub>O &lt; 5 &amp; T &gt; 2 enlace</p>",
+      "cap": "",
+      "nivel": 0
+     },
+     {
+      "i": 1,
+      "tipo": "img",
+      "texto": "Logo",
+      "html": "<p class=\"img\"><img src=\"data:image/png;base64,AAA\" alt=\"Logo\"></p>",
+      "cap": "",
+      "nivel": 0
+     },
+     {
+      "i": 2,
+      "tipo": "tabla",
+      "texto": "Código Versión",
+      "html": "<div class=\"tabla-ancha\"><table><tr><td colspan=\"2\"><p>Código</p></td><td>Versión</td></tr></table></div>",
+      "cap": "",
+      "nivel": 0
+     }
+    ],
+    "indice": [],
+    "sinTexto": false
+   }
+  },
+  {
+   "args": [
+    ""
+   ],
+   "out": {
+    "bloques": [],
+    "indice": [],
+    "sinTexto": true
+   }
+  }
+ ]
+}

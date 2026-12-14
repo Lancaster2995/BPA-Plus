@@ -13,6 +13,8 @@ import "../../js/avisos.js";
 import "../../js/actas.js"; // membrete de los documentos del retiro
 import "../../js/calendario.js"; // fechas del calendario: las mismas reglas y avisos que la web
 import "../../js/retiro.js"; // simulacros de retiro: las mismas cifras y documentos que la web
+import "../../js/lector.js"; // lector de documentos (spec 005): el mismo de la web
+import "../../lector.css";
 
 const B = window.BPAPLUS;
 export const nucleoListo = B.nucleo.cargar(urlNucleo); // main.jsx espera a esto antes de pintar
@@ -27,3 +29,6 @@ export const Alerts = B.alerts;
 export const Avisos = B.avisos;
 export const R = B.retiro;
 export const Cal = B.calendario;
+export const Lector = B.lector;
+// drive.js (descarga con la sesión de Google) solo se carga al abrir el primer archivo.
+B.lector.cargarDrive = () => import("../../js/drive.js");

@@ -17,3 +17,4 @@ codegen-units = 1
 [dependencies]
 serde_json = { version = "=1.0.154", features = ["preserve_order"] }
 fancy-regex = { version = "0.21", default-features = false, features = ["std"] }
+quick-xml = { version = "0.42", default-features = false }
