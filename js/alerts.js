@@ -51,10 +51,10 @@
   var KIND_LABEL = { doc: 'Documento', cap: 'Capacitación', insp: 'Autoinspección', cal: 'Calendario', sem: 'Calendario' };
   var KIND_ICON = { doc: 'doc', cap: 'cap', insp: 'insp' };
 
-  function open() {
+  function open(sinAnim) {
     var items = collect();
     var m = UI.panel({
-      title: 'Alertas · todas las droguerías',
+      title: 'Alertas · todas las droguerías', sinAnim: sinAnim, reabrir: function () { return open(true); },
       body: items.length ? '<div class="list">' + items.map(function (it, i) {
         var f = D.fDias(it.dias);
         return '<div class="row" data-alert="' + i + '"><div class="row-top" style="cursor:pointer"><div class="chan ' + it.kind + '"></div><div class="row-main">' +
@@ -82,6 +82,7 @@
         });
       }
     });
+    return m;
   }
 
   /* Avisos push en este equipo (js/avisos.js): el Worker avisa a las 8:00 lo que vence en 7 días o

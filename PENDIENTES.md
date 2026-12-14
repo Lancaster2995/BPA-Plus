@@ -48,7 +48,8 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
     clics en web y móvil: guardar sin red → «Sin conexión…»; al volver la red → «Enviando cambios…» →
     «Sincronizado»; también tras recargar con el cambio en cola. Nombre comercial devuelto a su valor.
     En producción: `bpa-plus-v106`.
-    **Queda:** un panel o modal abierto sobre un registro no se pone al día (solo la vista principal).
+    **Hecho 14/12:** los paneles abiertos (documento, capacitación, autoinspección, retiro, alertas) se reabren con
+    los datos nuevos al llegar cambios de otro equipo, salvo si tienen algo escrito (`UI.refrescarPaneles`).
 - **13/12 (publicado en v107):** el móvil (`/movil/`) mostraba en la barra y en el acceso el texto «B+»
   en vez del logo nuevo «b» de la web. `Logo` de `App.jsx` ahora usa `pwa-192.png` (idéntico a
   `icons/icon-192.png`). Los íconos de pestaña y de instalación ya eran los mismos. Probado a 375 px.
@@ -125,7 +126,7 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
   no dejan guardar un código que ya usa otro documento. Guardar una ficha renombra sus archivos en Drive
   (`renombrarArchivos`). Harness arreglado (cargaba `lock.js`) y en OK; `views.js?v=68`, `drive.js?v=60`,
   `formatos.js?v=52`, `CACHE` v88. ALMA BONITA: los archivos de los 17 formatos ya se llaman
-  `F-ALM-0xx_…` en Drive. **Falta:** código para el organigrama y la relación de personal (hoy
+  `F-ALM-0xx_…` en Drive. **Decide el usuario:** código para el organigrama y la relación de personal (Claude propone `ORG-ALM-001`; hoy
   `POE-ALM-001`, el mismo de «Elaboración, manejo y control de la documentación»).
 - **27/11 (publicado el 30/11):** poda de sobreingeniería. Drive usa fijo el Client ID
   de Sentinel (fuera el panel «Conectar Google Drive», que ya no se abría); `subirArchivo(file, name)`
@@ -320,5 +321,5 @@ Hecho y probado con clics en `localhost:5180/BPA-Plus/?demo` (datos del demo, na
   - Placeholder de los campos: el gris por defecto (`#757575`) → `--ink-3`.
   - Acción del aviso (toast claro en oscuro): `--primary-hover` sobre `#F1F4F8` daba ~2,9:1 → `#1C6290` (calculado, no visto: no se disparó un aviso).
   - Bordes de «Simulacro» y de severidad mayor/crítico: tonos claros que brillaban sobre oscuro → tonos apagados.
-- Falta / no probado: «Escanear carpeta BPA», «Subir» y «Cargar archivo» (abren el selector de archivos); «Acta» de capacitación abre la impresión (papel, siempre claro); el panel de Alertas no abrió con el clic en el demo; Calendario con tareas (el demo no tiene). El móvil (`movil-app`) también tiene modo oscuro y no se revisó aquí.
+- **14/12, revisado con clics y medición de contraste (WCAG):** «Escanear carpeta BPA» con su revisión, «Cargar archivo»/«Subir», panel de Alertas, Calendario con tareas y todas las secciones del móvil a 375 px. Corregido: `.cal-P` (3,7→5,8), la etiqueta «Actualiza el existente» (1:1, invisible) y el botón principal del móvil (3,6). «Acta» de capacitación abre la impresión (papel, siempre claro).
 - Ojo al probar en local: el sw sirve «stale-while-revalidate» y el caché HTTP del navegador puede devolverle la hoja vieja a python http.server; tras editar `styles.css` puede hacer falta `fetch('styles.css',{cache:'reload'})` y recargar.

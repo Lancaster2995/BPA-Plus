@@ -158,7 +158,7 @@ Crate en `rust/`; salida generada en `js/rust/`; web en `index.html`, `styles.cs
 - [x] T055 [US3] Implementar `parseFechaTexto` y `analizarFilasCronograma` en `rust/src/cronograma.rs` y exportarlas
 - [x] T056 [US3] `cargo test` en verde; compilar a `js/rust/`
 - [x] T057 [US3] Hacer que esas funciones de `js/drive.js` deleguen en `BPAPLUS.nucleo` (la extracción de texto con mammoth, JSZip y pdf.js sigue en JS)
-- [ ] T058 [US3] Escanear la carpeta BPA de prueba con clics en la web, con y sin el runner encendido, y comparar la propuesta con la de producción
+- [X] T058 [US3] Escanear la carpeta BPA de prueba con clics en la web, con y sin el runner encendido, y comparar la propuesta con la de producción — 14/12: carpeta OPEN MEDIC (62 archivos) en local. Sin runner: 60 listos, 2 a revisar. Con runner (Claude): mismos códigos y versiones, 45 a revisar porque Claude pide confirmar el área o la versión. Se corrigió el área de REG-008 («Proceso: Retiro ⇥ Simulacro» son casillas). Producción corre el mismo código; no se escaneó en la cuenta real.
 
 ---
 

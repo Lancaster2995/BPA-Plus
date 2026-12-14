@@ -400,7 +400,7 @@
   }
 
   /* Un expediente cargado (`manual`) son solo sus archivos: no genera documentos. */
-  function panel(r) {
+  function panel(r, sinAnim) {
     var dg = store().dg(), docs = r.manual ? [] : documentos(dg, r), arch = r.archivos || [];
     var keys = docs.map(function (d) { return d.key; });
     /* Un archivo cuyo documento ya no existe (se quitó un destinatario) no se esconde: pasa a «Otros». */
@@ -415,7 +415,8 @@
     }
     var otros = adjuntos('otro');
     var p = UI.panel({
-      title: r.manual ? 'Expediente de retiro' : 'Simulacro de retiro',
+      title: r.manual ? 'Expediente de retiro' : 'Simulacro de retiro', sinAnim: sinAnim,
+      reabrir: function () { var n = store().find('retiros', r.id); return n && panel(n, true); },
       body:
         '<div class="panel-lead"><div><div class="row-code mono">Lote ' + esc(r.lote) + '</div>' +
           '<div class="panel-lead-title">' + esc(r.producto) + '</div></div>' +
@@ -488,6 +489,7 @@
         };
       }
     });
+    return p;
   }
 
   function detalle(k, v) {

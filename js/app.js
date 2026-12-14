@@ -455,6 +455,7 @@
     store.load().then(function () {
       if (JSON.stringify(store.data) === before) return;
       store.renderChrome();
+      if (UI.refrescarPaneles()) UI.note('Llegaron cambios de otro equipo; guarda o cierra el panel para verlos.');
       if (!store.editando) return store.render();
       var tmp = document.createElement('div'); tmp.innerHTML = V.render(store.state.view);
       document.querySelectorAll('#content form [id]').forEach(function (el) {

@@ -541,7 +541,8 @@
       base._lleno = /__BPA_FILLED__/.test(text);
       var area = text.match(/(?:Área|Proceso|Unidad)\s*:[ \t]*([^\n|]{3,60})/i);   // con «:»: «Unidades» no es un área
       if (revDate) base.rev = revDate;
-      if (area) base.area = area[1].trim();
+      // varias celdas en la línea («Proceso: Retiro ⇥ Simulacro») son casillas a marcar, no un área
+      if (area && !/\t/.test(area[1].trim())) base.area = area[1].trim();
       if (verM) { var vNum = parseInt(verM[1], 10); base.version = isNaN(vNum) ? 1 : vNum; }
       else if (base.version === 1 && !versionFromName(file.name)) base.version = versionEnTexto(text, base.codigo) || 1;
       /* El regex resuelve la mayoría; el modelo local solo entra donde falló. */

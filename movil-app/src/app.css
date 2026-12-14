@@ -90,6 +90,9 @@ a { color: inherit; }
 .btn:active { background: var(--sup2); }
 .btn.pri { background: var(--acento); border-color: var(--acento); color: #fff; }
 .btn.pri:active { background: var(--acento-h); }
+/* como la web (styles.css): blanco sobre el acento claro del oscuro daba 3,6:1 */
+:root.dark .btn.pri { background: #2370A1; border-color: #2370A1; }
+:root.dark .btn.pri:active { background: #2C7AAE; }
 .btn.ter { border-color: transparent; background: none; color: var(--acento); }
 .btn.ter:active { background: var(--acento-s); }
 .btn.peq { min-height: 36px; padding: 0 10px; font-size: 13px; }

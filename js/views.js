@@ -257,11 +257,13 @@
     if (t.closest('[data-file-upload]')) { close(); return global.BPAPLUS.drive.filePanel(d, store.dg().id, function (saved) { return store.save('documentos', saved); }); }
   }
 
-  function docPanel(d) {
+  function docPanel(d, sinAnim) {
     var p = UI.panel({
-      title: 'Documento', body: docDetailHtml(d), footer: DOC_FOOTER,
+      title: 'Documento', body: docDetailHtml(d), footer: DOC_FOOTER, sinAnim: sinAnim,
+      reabrir: function () { var n = store.find('documentos', d.id); return n && docPanel(n, true); },
       onMount: function (root) { root.addEventListener('click', function (e) { docDetailClick(e, d, function () { p.close(); }); }); }
     });
+    return p;
   }
 
   /* Abrir un documento desde cualquier lado (lista, Panorama, alertas, buscador): siempre en el
@@ -649,11 +651,12 @@
       '<button class="icon-btn del" type="button" data-delatt aria-label="Quitar">' + icon('x', 16) + '</button></div>';
   }
 
-  function capPanel(c) {
+  function capPanel(c, sinAnim) {
     var e = D.ecap(c);
     var att = (c.capacitados || []), mats = (c.materiales || []);
-    UI.panel({
-      title: 'Capacitación',
+    return UI.panel({
+      title: 'Capacitación', sinAnim: sinAnim,
+      reabrir: function () { var n = store.find('capacitaciones', c.id); return n && capPanel(n, true); },
       body:
         '<div class="panel-lead"><div class="panel-lead-title">' + esc(c.tema) + '</div>' + tag(e) + '</div>' +
         detailRow('Área', c.area) + detailRow('Frecuencia', c.frec) + detailRow('Fecha programada', D.fLocal(c.fecha)) +
@@ -926,13 +929,14 @@
     });
   }
 
-  function inspPanel(i) {
+  function inspPanel(i, sinAnim) {
     var r = !!i.real;
     var archivos = store.byDg('documentosInspeccion').filter(function (d) { return d.inspeccionId === i.id && d.file; });
     var total = archivos.reduce(function (n, d) { return n + global.BPAPLUS.drive.archivos(d).length; }, 0);
     var actasVinculadas = store.byDg('actas').filter(function (a) { return a.inspeccionId === i.id; });
-    UI.panel({
-      title: 'Autoinspección',
+    return UI.panel({
+      title: 'Autoinspección', sinAnim: sinAnim,
+      reabrir: function () { var n = store.find('inspecciones', i.id); return n && inspPanel(n, true); },
       body:
         '<div class="panel-lead-title" style="margin-bottom:12px">' + esc(i.area) + '</div>' +
         detailRow('Programada', D.fLocal(i.prog)) +

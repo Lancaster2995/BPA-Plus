@@ -173,17 +173,18 @@
       (opts.footer ? '<div class="panel-foot">' + opts.footer + '</div>' : '');
     document.body.appendChild(bd); document.body.appendChild(dw);
     var release = trap(dw);
-    function close() {
+    function close(ya) {
       release(); bd.classList.remove('show'); dw.classList.remove('show');
-      setTimeout(function () { bd.remove(); dw.remove(); }, 180);
+      if (ya === true) { bd.remove(); dw.remove(); } else setTimeout(function () { bd.remove(); dw.remove(); }, 180);
       openStack = openStack.filter(function (x) { return x !== api; });
       if (opts.onClose) opts.onClose();
     }
-    var api = { root: dw, close: close };
+    var api = { root: dw, close: close, reabrir: opts.reabrir };
     openStack.push(api);
-    bd.addEventListener('click', close);
+    bd.addEventListener('click', function () { close(); });
     dw.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) close(); });
-    requestAnimationFrame(function () { bd.classList.add('show'); dw.classList.add('show'); });
+    if (opts.sinAnim) { bd.classList.add('show'); dw.classList.add('show'); }
+    else requestAnimationFrame(function () { bd.classList.add('show'); dw.classList.add('show'); });
     if (opts.onMount) opts.onMount(dw);
     return api;
   }
@@ -192,6 +193,29 @@
      En el celular es una hoja que sube desde abajo. En escritorio, con `anchor`, es un menú
      flotante pegado al botón que lo abrió: una hoja de medio ancho de pantalla para elegir
      entre tres opciones era lo más «de celular» que tenía la versión de escritorio. */
+  /* Llegaron cambios de otro equipo: los paneles que muestran un registro se vuelven a abrir con el
+     registro nuevo (si no, guardar desde ellos devolvería los valores viejos). No se toca un panel
+     con algo a medio escribir. Devuelve cuántos quedaron sin poner al día. */
+  function refrescarPaneles() {
+    var sinTocar = 0;
+    openStack.slice().forEach(function (api) {
+      if (!api.reabrir) return;
+      var escrito = Array.prototype.some.call(api.root.querySelectorAll('input,textarea,select'), function (el) {
+        if (el.type === 'file') return false;
+        if (el.tagName === 'SELECT') return Array.prototype.some.call(el.options, function (o) { return o.selected !== o.defaultSelected; });
+        if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+        return el.value !== el.defaultValue;
+      });
+      if (escrito) { sinTocar++; return; }
+      var cuerpo = api.root.querySelector('.panel-body'), arriba = cuerpo ? cuerpo.scrollTop : 0;
+      api.close(true);
+      var nuevo = api.reabrir();
+      var c2 = nuevo && nuevo.root && nuevo.root.querySelector('.panel-body');
+      if (c2) c2.scrollTop = arriba;
+    });
+    return sinTocar;
+  }
+
   function actionsheet(options, anchor) {
     var menu = !!(anchor && global.matchMedia && global.matchMedia(DESKTOP).matches);
     var bd = document.createElement('div'); bd.className = 'scrim' + (menu ? ' clear' : '');
@@ -284,7 +308,7 @@
 
   global.BPAPLUS.ui = {
     icon: icon, esc: esc, tag: tag, haptic: haptic,
-    note: note, dialog: dialog, panel: panel, actionsheet: actionsheet, confirm: confirm,
+    note: note, dialog: dialog, panel: panel, refrescarPaneles: refrescarPaneles, actionsheet: actionsheet, confirm: confirm,
     download: download, pickJSON: pickJSON
   };
 })(window);
