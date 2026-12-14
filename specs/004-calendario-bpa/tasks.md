@@ -60,7 +60,7 @@
 
 - [x] T025 Prueba con clics a 1920 y 375 px (quickstart.md 3)
 - [x] T026 `ESTADO.md`: sección Calendario; `MAPA.md` si aplica
-- [ ] T027 Al publicar (cuando el usuario diga): Hosting + `wrangler deploy`; activar avisos en la PC y el teléfono del usuario (quickstart.md 4)
+- [ ] T027 (Hosting y Worker desplegados el 14/12, versión 5e026e95; falta activar los avisos en la PC y el teléfono del usuario) Al publicar (cuando el usuario diga): Hosting + `wrangler deploy`; activar avisos en la PC y el teléfono del usuario (quickstart.md 4)
 
 ## Dependencies
 

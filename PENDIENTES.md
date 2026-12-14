@@ -5,6 +5,7 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **14/12: Worker desplegado** (`wrangler deploy`, versión `5e026e95`, cron 08:00 Lima). Falta que el usuario active los avisos en su PC y su teléfono (Calendario › «Activar avisos en este equipo») y que llegue el resumen del día siguiente (T027).
 - **14/12 (publicado, `CACHE` v109, web y `movil/`):** spec 005 completa — el lector abre Word, PDF, Excel y PowerPoint, con «Aa», «Leído n %», índice, búsqueda, marcadores y copias sin conexión. Falta probarlo en un teléfono real y con sesión (ver «Lector» en Pendiente).
 - **13/12 (commiteado): T069 cerrado**, medido en producción (v104). Detalle en «T069» más abajo.
 - **11/12 (publicado, v104):** T014, T068 y T073 hechos: Rust da lo mismo con tu respaldo real y las versiones JS se retiraron (web, sub-programa y móvil esperan al wasm; si no carga, avisan que hay que recargar).
