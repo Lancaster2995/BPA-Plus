@@ -191,17 +191,17 @@
     var e = D.edoc(d), f = D.fDias(D.dias(d.rev));
     var history = d.history || [], records = d.records || [], anexos = d.anexos || [];
     var files = (d.templateMissing ? '<div class="file-warning">Falta cargar la plantilla vacía oficial.</div>' : '') +
-      (d.file ? '<button class="file-item" data-file-current>' + icon('doc', 15) + '<span><b>Archivo vigente</b><small>' + esc(d.file.name) + ' · Vista previa</small></span></button>' : '<div class="row-empty">Sin archivo vigente.</div>') +
+      (d.file ? '<button class="file-item" data-file-current>' + icon('doc', 15) + '<span><b>Archivo vigente</b><small>' + esc(d.file.name) + ' · ' + verTxt(d.file) + '</small></span></button>' : '<div class="row-empty">Sin archivo vigente.</div>') +
       (anexos.length ? '<div class="section-title">Anexos (' + anexos.length + ')</div>' + anexos.map(function (file, i) {
-        return '<div class="file-item-row"><button class="file-item" data-file-anexo="' + i + '">' + icon('doc', 15) + '<span><b>Anexo</b><small>' + esc(file.name) + ' · Vista previa</small></span></button>' +
+        return '<div class="file-item-row"><button class="file-item" data-file-anexo="' + i + '">' + icon('doc', 15) + '<span><b>Anexo</b><small>' + esc(file.name) + ' · ' + verTxt(file) + '</small></span></button>' +
           '<button class="icon-btn del" data-file-anexo-delete="' + i + '" aria-label="Eliminar anexo ' + esc(file.name) + '">' + icon('trash', 16) + '</button></div>';
       }).join('') : '') +
       (history.length ? '<div class="section-title">Versiones anteriores (' + history.length + ')</div>' + history.map(function (file, i) {
-        return '<div class="file-item-row"><button class="file-item" data-file-history="' + i + '">' + icon('doc', 15) + '<span><b>Versión archivada</b><small>' + esc(file.name) + ' · Vista previa</small></span></button>' +
+        return '<div class="file-item-row"><button class="file-item" data-file-history="' + i + '">' + icon('doc', 15) + '<span><b>Versión archivada</b><small>' + esc(file.name) + ' · ' + verTxt(file) + '</small></span></button>' +
           '<button class="icon-btn del" data-file-history-delete="' + i + '" aria-label="Eliminar versión anterior ' + esc(file.name) + '">' + icon('trash', 16) + '</button></div>';
       }).join('') : '') +
       (records.length ? '<div class="section-title">Formatos llenados (' + records.length + ')</div>' + records.map(function (file, i) {
-        return '<button class="file-item" data-file-record="' + i + '">' + icon('doc', 15) + '<span><b>Registro</b><small>' + esc(file.name) + ' · Vista previa</small></span></button>';
+        return '<button class="file-item" data-file-record="' + i + '">' + icon('doc', 15) + '<span><b>Registro</b><small>' + esc(file.name) + ' · ' + verTxt(file) + '</small></span></button>';
       }).join('') : '');
     return '<div class="panel-lead"><div><div class="row-code mono">' + esc(d.codigo) + ' · v' + esc(d.version) + '</div>' +
         '<div class="panel-lead-title">' + esc(d.nombre) + '</div></div>' + tag(e) + '</div>' +
@@ -218,10 +218,18 @@
   var DOC_FOOTER = '<button class="btn btn-ghost" data-edit>' + icon('edit', 16) + 'Editar</button>' +
     '<button class="btn btn-danger" data-del>' + icon('trash', 16) + 'Eliminar</button>';
 
+  /* «Leído n %» / «Leer» si el archivo se abre en el lector (js/lector.js, que lo pone al día al
+     cerrar), «Vista previa» si va a la vista de Drive. */
+  function verTxt(file) {
+    var L = global.BPAPLUS.lector;
+    if (!L || !file || !L.soporta(file)) return 'Vista previa';
+    return '<span data-leido="' + esc(file.driveId) + '">' + (L.leido(file.driveId) || 'Leer') + '</span>';
+  }
+
   /* `close` cierra el panel del detalle. */
   function docDetailClick(e, d, close) {
     var t = e.target, b;
-    function preview(file) { global.BPAPLUS.drive.previewStored(file).catch(function (error) { UI.note(error.message || error); }); }
+    function preview(file) { global.BPAPLUS.drive.previewStored(file, { doc: d.id }).catch(function (error) { UI.note(error.message || error); }); }
     if (!d) return;
     if (t.closest('[data-detail-close]')) return close();
     if (t.closest('[data-edit]')) { close(); return docForm(d); }
@@ -305,7 +313,7 @@
       });
   }
   function previewInspeccion(d, index) {
-    global.BPAPLUS.drive.previewStored(global.BPAPLUS.drive.archivos(d)[index]).catch(function (err) { UI.note(err.message || err); });
+    global.BPAPLUS.drive.previewStored(global.BPAPLUS.drive.archivos(d)[index], { doc: d.id }).catch(function (err) { UI.note(err.message || err); });
   }
 
   function otroDocumentoInspeccion(seccionId) {
@@ -652,7 +660,7 @@
         '<div class="section-title">Material de capacitación (' + mats.length + ')</div>' +
         (mats.length ? '<div class="file-list">' + mats.map(function (f, i) {
           return '<div class="file-item-row"><button class="file-item" data-mat="' + i + '">' + icon('doc', 16) +
-            '<span><b>' + esc(f.name || 'archivo') + '</b><small>Vista previa</small></span></button>' +
+            '<span><b>' + esc(f.name || 'archivo') + '</b><small>' + verTxt(f) + '</small></span></button>' +
             '<button class="icon-btn" data-mat-dl="' + i + '" title="Descargar" aria-label="Descargar ' + esc(f.name || 'archivo') + '">' + icon('download', 16) + '</button></div>';
         }).join('') + '</div>' : '<div class="row-empty">Sin material cargado. Sube la diapositiva o el documento que se usó en la capacitación.</div>') +
         '<div class="row-foot"><button class="btn btn-primary btn-sm" data-mat-up>' + icon('upload', 14) + (mats.length ? 'Agregar material' : 'Subir material') + '</button>' +
@@ -677,7 +685,7 @@
         };
         root.querySelectorAll('[data-mat]').forEach(function (b) {
           b.onclick = function () {
-            global.BPAPLUS.drive.previewStored(mats[+b.dataset.mat]).catch(function (e) { UI.note(e.message || e); });
+            global.BPAPLUS.drive.previewStored(mats[+b.dataset.mat], { doc: c.id }).catch(function (e) { UI.note(e.message || e); });
           };
         });
         root.querySelectorAll('[data-mat-dl]').forEach(function (b) {

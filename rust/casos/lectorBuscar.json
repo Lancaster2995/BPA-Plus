@@ -1,0 +1,19 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  { "args": [{ "bloques": [{ "texto": "5.2 Recepción técnica" }, { "texto": "La RECEPCION se registra." }, { "texto": "Sin nada" }], "q": "recepcion" }],
+    "out": [
+      { "i": 0, "ini": 4, "largo": 9, "antes": "5.2 ", "coincide": "Recepción", "despues": " técnica" },
+      { "i": 1, "ini": 3, "largo": 9, "antes": "La ", "coincide": "RECEPCION", "despues": " se registra." }] },
+  { "args": [{ "bloques": [{ "texto": "Año de diseño: año 2026" }], "q": "AÑO" }],
+    "out": [
+      { "i": 0, "ini": 0, "largo": 3, "antes": "", "coincide": "Año", "despues": " de diseño: año 2026" },
+      { "i": 0, "ini": 15, "largo": 3, "antes": "Año de diseño: ", "coincide": "año", "despues": " 2026" }] },
+  { "args": [{ "bloques": [{ "texto": "Termómetro 🌡 calibración" }], "q": "calibracion" }],
+    "out": [{ "i": 0, "ini": 14, "largo": 11, "antes": "Termómetro 🌡 ", "coincide": "calibración", "despues": "" }] },
+  { "args": [{ "bloques": [{ "texto": "uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce" }], "q": "once" }],
+    "out": [{ "i": 0, "ini": 53, "largo": 4, "antes": "…cuatro cinco seis siete ocho nueve diez ", "coincide": "once", "despues": " doce trece catorce" }] },
+  { "args": [{ "bloques": [{ "texto": "a" }], "q": " a " }], "out": [] },
+  { "args": [{ "bloques": [{ "texto": "" }, { "texto": "" }], "q": "registro" }], "out": [] }
+ ]
+}

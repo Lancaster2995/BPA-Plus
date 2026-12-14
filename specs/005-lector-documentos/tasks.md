@@ -37,12 +37,12 @@
 
 - [x] T012 [P] [US1] `rust/src/lector.rs` `lectorDocx`: HTML de mammoth → bloques `portada|h1–h3|p|li|tabla|img`, HTML limpio y escapado, `cap` por título, índice por `nivel`; casos en `rust/casos/lectorDocx.json` con un POE real (data-model.md Bloque.tipo/html/cap/nivel)
 - [x] T013 [P] [US1] `rust/src/lector.rs` `lectorPdf`: texto por página + índice de pdf.js (o una entrada por página si no trae); `sinTexto` si ninguna página tiene texto; casos en `rust/casos/lectorPdf.json` (data-model.md Documento abierto.sinTexto)
-- [ ] T014 [P] [US1] `rust/src/lector.rs` `lectorXlsx` y `lectorXlsxPaginas`: una fila = un bloque, fila 1 = encabezado, páginas de filas sin mezclar hojas; casos con una hoja de 46 filas y otra de 9 en `rust/casos/lectorXlsx.json`
-- [ ] T015 [P] [US1] `rust/src/lector.rs` `lectorPptx` con `quick-xml`: formas de cada lámina (cuadros de texto con runs, imágenes por `rels`, relleno sólido) en % del tamaño de la presentación; gráficos y SmartArt → forma `aviso`; casos con un deck de `slide-maker` en `rust/casos/lectorPptx.json`
+- [X] T014 [P] [US1] `rust/src/lector.rs` `lectorXlsx` y `lectorXlsxPaginas`: una fila = un bloque, fila 1 = encabezado, páginas de filas sin mezclar hojas; casos con una hoja de 46 filas y otra de 9 en `rust/casos/lectorXlsx.json`
+- [X] T015 [P] [US1] `rust/src/lector.rs` `lectorPptx` con `quick-xml`: formas de cada lámina (cuadros de texto con runs, imágenes por `rels`, relleno sólido) en % del tamaño de la presentación; gráficos y SmartArt → forma `aviso`; casos con un deck de `slide-maker` en `rust/casos/lectorPptx.json`
 - [x] T016 [US1] `js/lector.js`: .docx — mammoth → `lectorDocx` → bloques reacomodables; tablas anchas se desplazan a lo ancho; imágenes ajustadas al ancho sin partirse
 - [x] T017 [US1] `js/lector.js`: .pdf — pdf.js dibuja cada página en `<canvas>` ajustado a la página; texto y `getOutline()` a `lectorPdf`
-- [ ] T018 [US1] `js/lector.js`: .xlsx — SheetJS → `lectorXlsx`; filas por página según el alto medido (`lectorXlsxPaginas`); encabezado repetido en cada página
-- [ ] T019 [US1] `js/lector.js`: .pptx — JSZip abre el archivo, manda XML y `rels` de cada lámina a `lectorPptx` y dibuja la lámina 16:9 / 4:3 con las formas
+- [X] T018 [US1] `js/lector.js`: .xlsx — SheetJS → `lectorXlsx`; filas por página según el alto medido (`lectorXlsxPaginas`); encabezado repetido en cada página
+- [X] T019 [US1] `js/lector.js`: .pptx — JSZip abre el archivo, manda XML y `rels` de cada lámina a `lectorPptx` y dibuja la lámina 16:9 / 4:3 con las formas
 - [x] T020 [US1] `js/lector.js`: pasar página con ← → AvPág RePág espacio Mayús+espacio Inicio Fin, clic en bordes, deslizar (no con texto seleccionado), barra para saltar; barra inferior con `lectorEstado`; Esc cierra
 - [x] T021 [US1] `js/views.js` y `js/drive.js`: `preview()` (vigente, anexos, versiones, registros), `previewInspeccion` y material de capacitación llaman a `BPAPLUS.lector.abrir(meta, {doc})` (contracts/interfaz.md) — *resuelto en `drive.previewStored`, por donde pasan todos esos puntos (y también formatos.js y retiro.js)*
 - [x] T022 [US1] `movil-app/src/legacy.js`: importar `js/lector.js`; cargar `js/drive.js` al abrir el primer archivo
@@ -57,9 +57,9 @@
 
 **Independent Test**: quickstart.md paso 2.
 
-- [ ] T025 [P] [US2] `rust/src/lector.rs` `lectorPref`: valida `tam` 0–4, `fuente` `serif|sans`, `interl` `1.4|1.6|1.85`, `tema` `claro|sepia|oscuro`; fuera de rango → por defecto; casos en `rust/casos/lectorPref.json` (data-model.md Preferencias.tam/fuente/interl/tema)
-- [ ] T026 [US2] `js/lector.js`: menú «Aa» del boceto (popover en PC, hoja desde abajo en el celular); guarda en `meta` clave `lectorPref` con `db.setMeta` (data-model.md Preferencias)
-- [ ] T027 [US2] `js/lector.js`: al cambiar letra o interlineado, rotar o cambiar el ancho, volver a medir con el ancla actual (FR-006, SC-003); en PDF, Excel y PowerPoint solo cambia el fondo y se avisa «Este archivo tiene páginas fijas»
+- [X] T025 [P] [US2] `rust/src/lector.rs` `lectorPref`: valida `tam` 0–4, `fuente` `serif|sans`, `interl` `1.4|1.6|1.85`, `tema` `claro|sepia|oscuro`; fuera de rango → por defecto; casos en `rust/casos/lectorPref.json` (data-model.md Preferencias.tam/fuente/interl/tema)
+- [X] T026 [US2] `js/lector.js`: menú «Aa» del boceto (popover en PC, hoja desde abajo en el celular); guarda en `meta` clave `lectorPref` con `db.setMeta` (data-model.md Preferencias)
+- [X] T027 [US2] `js/lector.js`: al cambiar letra o interlineado, rotar o cambiar el ancho, volver a medir con el ancla actual (FR-006, SC-003); en PDF, Excel y PowerPoint solo cambia el fondo y se avisa «Este archivo tiene páginas fijas»
 
 ## Phase 5: US3 — Volver donde quedé (P2)
 
@@ -67,9 +67,9 @@
 
 **Independent Test**: quickstart.md pasos 5 y 6.
 
-- [ ] T028 [P] [US3] `rust/src/lector.rs` `lectorLeido`: porcentaje entero desde `ancla` y `bloques`; casos en `rust/casos/lectorLeido.json` (data-model.md Lectura.ancla/bloques)
-- [ ] T029 [US3] `js/lector.js`: al cerrar y al pasar página (con espera de 2 s), guardar `{id: driveId, doc, ancla, bloques, fecha}` en `lectura`; al abrir, ir al ancla guardada (data-model.md Lectura.id/doc/ancla/bloques/fecha)
-- [ ] T030 [US3] `js/views.js` y `movil-app/src/App.jsx`: «Leído n %» (`BPAPLUS.lector.leido`) junto a cada archivo abierto alguna vez
+- [X] T028 [P] [US3] `rust/src/lector.rs` `lectorLeido`: porcentaje entero desde `ancla` y `bloques`; casos en `rust/casos/lectorLeido.json` (data-model.md Lectura.ancla/bloques)
+- [X] T029 [US3] `js/lector.js`: al cerrar y al pasar página (con espera de 2 s), guardar `{id: driveId, doc, ancla, bloques, fecha}` en `lectura`; al abrir, ir al ancla guardada (data-model.md Lectura.id/doc/ancla/bloques/fecha)
+- [X] T030 [US3] `js/views.js` y `movil-app/src/App.jsx`: «Leído n %» (`BPAPLUS.lector.leido`) junto a cada archivo abierto alguna vez
 
 ## Phase 6: US4 — Buscar, índice y marcadores (P2)
 
@@ -77,10 +77,10 @@
 
 **Independent Test**: quickstart.md paso 3; PDF escaneado avisa que no tiene texto.
 
-- [ ] T031 [P] [US4] `rust/src/lector.rs` `lectorBuscar`: coincidencias sin mayúsculas ni tildes reusando `nfd_tabla`, posiciones en el texto original y frase de contexto; casos en `rust/casos/lectorBuscar.json` («recepcion» ↔ «recepción», ñ, mayúsculas)
-- [ ] T032 [P] [US4] `rust/src/lector.rs` `lectorMarcar`: quita la marca de la página o agrega una con los primeros 90 caracteres del primer bloque; casos en `rust/casos/lectorMarcar.json` (data-model.md Lectura.marcas)
-- [ ] T033 [US4] `js/lector.js`: panel con pestañas; Índice con la entrada actual resaltada; Buscar con resaltado (`CSS.highlights`, con respaldo `<mark>`) y salto; aviso de PDF sin texto
-- [ ] T034 [US4] `js/lector.js`: Marcadores — botón de la barra (lleno si la página tiene uno), lista con capítulo y página, nota editable, quitar; se guardan en `lectura.marcas`
+- [X] T031 [P] [US4] `rust/src/lector.rs` `lectorBuscar`: coincidencias sin mayúsculas ni tildes reusando `nfd_tabla`, posiciones en el texto original y frase de contexto; casos en `rust/casos/lectorBuscar.json` («recepcion» ↔ «recepción», ñ, mayúsculas)
+- [X] T032 [P] [US4] `rust/src/lector.rs` `lectorMarcar`: quita la marca de la página o agrega una con los primeros 90 caracteres del primer bloque; casos en `rust/casos/lectorMarcar.json` (data-model.md Lectura.marcas)
+- [X] T033 [US4] `js/lector.js`: panel con pestañas; Índice con la entrada actual resaltada; Buscar con resaltado (`CSS.highlights`, con respaldo `<mark>`) y salto; aviso de PDF sin texto
+- [X] T034 [US4] `js/lector.js`: Marcadores — botón de la barra (lleno si la página tiene uno), lista con capítulo y página, nota editable, quitar; se guardan en `lectura.marcas`
 
 ## Phase 7: US5 — Leer sin conexión (P3)
 
@@ -88,16 +88,16 @@
 
 **Independent Test**: quickstart.md paso 7.
 
-- [ ] T035 [P] [US5] `rust/src/lector.rs` `lectorPurgar`: ids a borrar por uso más antiguo hasta quedar bajo el límite; casos en `rust/casos/lectorPurgar.json` (data-model.md Copia sin conexión.bytes/uso)
-- [ ] T036 [US5] `js/lector.js`: guardar los bytes en la Cache API `lector` al abrir; leer de ahí sin red; lista de copias en `localStorage['lector.copias']`; purgar sobre 200 MB (data-model.md Copia sin conexión.id/bytes/uso)
-- [ ] T037 [US5] `js/lector.js`: ícono «Disponible sin conexión» en la barra (`BPAPLUS.lector.disponible`) y estado «Necesitas conexión para abrirlo la primera vez»
+- [X] T035 [P] [US5] `rust/src/lector.rs` `lectorPurgar`: ids a borrar por uso más antiguo hasta quedar bajo el límite; casos en `rust/casos/lectorPurgar.json` (data-model.md Copia sin conexión.bytes/uso)
+- [X] T036 [US5] `js/lector.js`: guardar los bytes en la Cache API `lector` al abrir; leer de ahí sin red; lista de copias en `localStorage['lector.copias']`; purgar sobre 200 MB (data-model.md Copia sin conexión.id/bytes/uso)
+- [X] T037 [US5] `js/lector.js`: ícono «Disponible sin conexión» en la barra (`BPAPLUS.lector.disponible`) y estado «Necesitas conexión para abrirlo la primera vez»
 
 ## Phase 8: Polish
 
-- [ ] T038 `rust\compilar.cmd` → `js/rust/bpa_nucleo.wasm`; anotar el peso nuevo (research R7)
-- [ ] T039 Quickstart completo a 1920 px y 375 px con clics y teclado reales; PWA en teléfono real (permiso de Google Drive, R6); tiempos SC-001 y SC-002
-- [ ] T040 `cd ../bpa-plus-test && node regression.js` imprime `OK`
-- [ ] T041 [P] `ESTADO.md` y `PENDIENTES.md`: el lector, cómo se prueba y lo que quedó fuera (gráficos de PowerPoint, peso del núcleo)
+- [X] T038 `rust\compilar.cmd` → `js/rust/bpa_nucleo.wasm`; anotar el peso nuevo (research R7)
+- [ ] T039 (hecho a 1920 y 375 px en la demo móvil; falta la PWA en un teléfono real y la web con sesión) Quickstart completo a 1920 px y 375 px con clics y teclado reales; PWA en teléfono real (permiso de Google Drive, R6); tiempos SC-001 y SC-002
+- [X] T040 `cd ../bpa-plus-test && node regression.js` imprime `OK`
+- [X] T041 [P] `ESTADO.md` y `PENDIENTES.md`: el lector, cómo se prueba y lo que quedó fuera (gráficos de PowerPoint, peso del núcleo)
 
 ## Dependencies & Execution Order
 

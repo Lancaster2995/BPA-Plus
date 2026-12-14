@@ -18,7 +18,7 @@ const FORMATO: Sinonimos = Sinonimos { palabras: &["formato", "registro", "plani
 const INSTRUCTIVO: Sinonimos = Sinonimos { palabras: &["instructivo", "instruccion", "it", "manual", "guia"], prefijos: &["INS", "INST", "IT", "INC", "MAN", "GUIA", "GU"] };
 
 /// Quita tildes como `normalize('NFD').replace(/[̀-ͯ]/g, '')`.
-fn sin_marcas(s: &str) -> String {
+pub(crate) fn sin_marcas(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         let cp = c as u32;

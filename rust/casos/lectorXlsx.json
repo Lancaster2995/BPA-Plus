@@ -1,0 +1,923 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  {
+   "args": [
+    [
+     {
+      "hoja": "Termohigrómetros",
+      "filas": [
+       [
+        "Código",
+        "Equipo",
+        "Ubicación",
+        "N.º de serie",
+        "Próxima calibración",
+        "Estado"
+       ],
+       [
+        "TH-001",
+        "Termohigrómetro",
+        "Zona 2",
+        "1001",
+        "02/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-002",
+        "Termohigrómetro",
+        "Zona 3",
+        "1002",
+        "03/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-003",
+        "Termohigrómetro",
+        "Zona 4",
+        "1003",
+        "04/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-004",
+        "Termohigrómetro",
+        "Zona 1",
+        "1004",
+        "05/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-005",
+        "Termohigrómetro",
+        "Zona 2",
+        "1005",
+        "06/03/2027",
+        ""
+       ],
+       [
+        "TH-006",
+        "Termohigrómetro",
+        "Zona 3",
+        "1006",
+        "07/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-007",
+        "Termohigrómetro",
+        "Almacén <A&B>",
+        "1007",
+        "08/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-008",
+        "Termohigrómetro",
+        "Zona 1",
+        "1008",
+        "09/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-009",
+        "Termohigrómetro",
+        "Zona 2",
+        "1009",
+        "10/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-010",
+        "Termohigrómetro",
+        "Zona 3",
+        "1010",
+        "11/03/2027",
+        ""
+       ],
+       [
+        "TH-011",
+        "Termohigrómetro",
+        "Zona 4",
+        "1011",
+        "12/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-012",
+        "Termohigrómetro",
+        "Zona 1",
+        "1012",
+        "13/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-013",
+        "Termohigrómetro",
+        "Zona 2",
+        "1013",
+        "14/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-014",
+        "Termohigrómetro",
+        "Zona 3",
+        "1014",
+        "15/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-015",
+        "Termohigrómetro",
+        "Zona 4",
+        "1015",
+        "16/03/2027",
+        ""
+       ],
+       [
+        "TH-016",
+        "Termohigrómetro",
+        "Zona 1",
+        "1016",
+        "17/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-017",
+        "Termohigrómetro",
+        "Zona 2",
+        "1017",
+        "18/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-018",
+        "Termohigrómetro",
+        "Zona 3",
+        "1018",
+        "19/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-019",
+        "Termohigrómetro",
+        "Zona 4",
+        "1019",
+        "20/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-020",
+        "Termohigrómetro",
+        "Zona 1",
+        "1020",
+        "21/03/2027",
+        ""
+       ],
+       [
+        "TH-021",
+        "Termohigrómetro",
+        "Zona 2",
+        "1021",
+        "22/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-022",
+        "Termohigrómetro",
+        "Zona 3",
+        "1022",
+        "23/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-023",
+        "Termohigrómetro",
+        "Zona 4",
+        "1023",
+        "24/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-024",
+        "Termohigrómetro",
+        "Zona 1",
+        "1024",
+        "25/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-025",
+        "Termohigrómetro",
+        "Zona 2",
+        "1025",
+        "26/03/2027",
+        ""
+       ],
+       [
+        "TH-026",
+        "Termohigrómetro",
+        "Zona 3",
+        "1026",
+        "27/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-027",
+        "Termohigrómetro",
+        "Zona 4",
+        "1027",
+        "28/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-028",
+        "Termohigrómetro",
+        "Zona 1",
+        "1028",
+        "01/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-029",
+        "Termohigrómetro",
+        "Zona 2",
+        "1029",
+        "02/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-030",
+        "Termohigrómetro",
+        "Zona 3",
+        "1030",
+        "03/03/2027",
+        ""
+       ],
+       [
+        "TH-031",
+        "Termohigrómetro",
+        "Zona 4",
+        "1031",
+        "04/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-032",
+        "Termohigrómetro",
+        "Zona 1",
+        "1032",
+        "05/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-033",
+        "Termohigrómetro",
+        "Zona 2",
+        "1033",
+        "06/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-034",
+        "Termohigrómetro",
+        "Zona 3",
+        "1034",
+        "07/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-035",
+        "Termohigrómetro",
+        "Zona 4",
+        "1035",
+        "08/03/2027",
+        ""
+       ],
+       [
+        "TH-036",
+        "Termohigrómetro",
+        "Zona 1",
+        "1036",
+        "09/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-037",
+        "Termohigrómetro",
+        "Zona 2",
+        "1037",
+        "10/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-038",
+        "Termohigrómetro",
+        "Zona 3",
+        "1038",
+        "11/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-039",
+        "Termohigrómetro",
+        "Zona 4",
+        "1039",
+        "12/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-040",
+        "Termohigrómetro",
+        "Zona 1",
+        "1040",
+        "13/03/2027",
+        ""
+       ],
+       [
+        "TH-041",
+        "Termohigrómetro",
+        "Zona 2",
+        "1041",
+        "14/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-042",
+        "Termohigrómetro",
+        "Zona 3",
+        "1042",
+        "15/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-043",
+        "Termohigrómetro",
+        "Zona 4",
+        "1043",
+        "16/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-044",
+        "Termohigrómetro",
+        "Zona 1",
+        "1044",
+        "17/03/2027",
+        "Vigente"
+       ],
+       [
+        "TH-045",
+        "Termohigrómetro",
+        "Zona 2",
+        "1045",
+        "18/03/2027",
+        ""
+       ]
+      ]
+     },
+     {
+      "hoja": "Otros equipos",
+      "filas": [
+       [
+        "Equipo",
+        "Fecha"
+       ],
+       [
+        "Balanza",
+        null
+       ],
+       [],
+       [
+        "Refrigeradora",
+        "12/05/2027",
+        "",
+        ""
+       ],
+       [
+        "Equipo 1",
+        3.5
+       ],
+       [
+        "Equipo 2",
+        7.0
+       ],
+       [
+        "Equipo 3",
+        10.5
+       ],
+       [
+        "Equipo 4",
+        14.0
+       ],
+       [
+        "Equipo 5",
+        17.5
+       ]
+      ]
+     },
+     {
+      "hoja": "Hoja3",
+      "filas": []
+     },
+     {
+      "hoja": "",
+      "filas": [
+       [
+        "solo una fila"
+       ]
+      ]
+     }
+    ]
+   ],
+   "out": {
+    "bloques": [
+     {
+      "i": 0,
+      "tipo": "fila",
+      "texto": "TH-001 · Termohigrómetro · Zona 2 · 1001 · 02/03/2027 · Vigente",
+      "html": "<tr><td>TH-001</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1001</td><td class=\"n\">02/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 1,
+      "tipo": "fila",
+      "texto": "TH-002 · Termohigrómetro · Zona 3 · 1002 · 03/03/2027 · Vigente",
+      "html": "<tr><td>TH-002</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1002</td><td class=\"n\">03/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 2,
+      "tipo": "fila",
+      "texto": "TH-003 · Termohigrómetro · Zona 4 · 1003 · 04/03/2027 · Vigente",
+      "html": "<tr><td>TH-003</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1003</td><td class=\"n\">04/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 3,
+      "tipo": "fila",
+      "texto": "TH-004 · Termohigrómetro · Zona 1 · 1004 · 05/03/2027 · Vigente",
+      "html": "<tr><td>TH-004</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1004</td><td class=\"n\">05/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 4,
+      "tipo": "fila",
+      "texto": "TH-005 · Termohigrómetro · Zona 2 · 1005 · 06/03/2027",
+      "html": "<tr><td>TH-005</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1005</td><td class=\"n\">06/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 5,
+      "tipo": "fila",
+      "texto": "TH-006 · Termohigrómetro · Zona 3 · 1006 · 07/03/2027 · Vigente",
+      "html": "<tr><td>TH-006</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1006</td><td class=\"n\">07/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 6,
+      "tipo": "fila",
+      "texto": "TH-007 · Termohigrómetro · Almacén <A&B> · 1007 · 08/03/2027 · Vigente",
+      "html": "<tr><td>TH-007</td><td>Termohigrómetro</td><td>Almacén &lt;A&amp;B&gt;</td><td class=\"n\">1007</td><td class=\"n\">08/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 7,
+      "tipo": "fila",
+      "texto": "TH-008 · Termohigrómetro · Zona 1 · 1008 · 09/03/2027 · Vigente",
+      "html": "<tr><td>TH-008</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1008</td><td class=\"n\">09/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 8,
+      "tipo": "fila",
+      "texto": "TH-009 · Termohigrómetro · Zona 2 · 1009 · 10/03/2027 · Vigente",
+      "html": "<tr><td>TH-009</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1009</td><td class=\"n\">10/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 9,
+      "tipo": "fila",
+      "texto": "TH-010 · Termohigrómetro · Zona 3 · 1010 · 11/03/2027",
+      "html": "<tr><td>TH-010</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1010</td><td class=\"n\">11/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 10,
+      "tipo": "fila",
+      "texto": "TH-011 · Termohigrómetro · Zona 4 · 1011 · 12/03/2027 · Vigente",
+      "html": "<tr><td>TH-011</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1011</td><td class=\"n\">12/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 11,
+      "tipo": "fila",
+      "texto": "TH-012 · Termohigrómetro · Zona 1 · 1012 · 13/03/2027 · Vigente",
+      "html": "<tr><td>TH-012</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1012</td><td class=\"n\">13/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 12,
+      "tipo": "fila",
+      "texto": "TH-013 · Termohigrómetro · Zona 2 · 1013 · 14/03/2027 · Vigente",
+      "html": "<tr><td>TH-013</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1013</td><td class=\"n\">14/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 13,
+      "tipo": "fila",
+      "texto": "TH-014 · Termohigrómetro · Zona 3 · 1014 · 15/03/2027 · Vigente",
+      "html": "<tr><td>TH-014</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1014</td><td class=\"n\">15/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 14,
+      "tipo": "fila",
+      "texto": "TH-015 · Termohigrómetro · Zona 4 · 1015 · 16/03/2027",
+      "html": "<tr><td>TH-015</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1015</td><td class=\"n\">16/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 15,
+      "tipo": "fila",
+      "texto": "TH-016 · Termohigrómetro · Zona 1 · 1016 · 17/03/2027 · Vigente",
+      "html": "<tr><td>TH-016</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1016</td><td class=\"n\">17/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 16,
+      "tipo": "fila",
+      "texto": "TH-017 · Termohigrómetro · Zona 2 · 1017 · 18/03/2027 · Vigente",
+      "html": "<tr><td>TH-017</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1017</td><td class=\"n\">18/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 17,
+      "tipo": "fila",
+      "texto": "TH-018 · Termohigrómetro · Zona 3 · 1018 · 19/03/2027 · Vigente",
+      "html": "<tr><td>TH-018</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1018</td><td class=\"n\">19/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 18,
+      "tipo": "fila",
+      "texto": "TH-019 · Termohigrómetro · Zona 4 · 1019 · 20/03/2027 · Vigente",
+      "html": "<tr><td>TH-019</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1019</td><td class=\"n\">20/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 19,
+      "tipo": "fila",
+      "texto": "TH-020 · Termohigrómetro · Zona 1 · 1020 · 21/03/2027",
+      "html": "<tr><td>TH-020</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1020</td><td class=\"n\">21/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 20,
+      "tipo": "fila",
+      "texto": "TH-021 · Termohigrómetro · Zona 2 · 1021 · 22/03/2027 · Vigente",
+      "html": "<tr><td>TH-021</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1021</td><td class=\"n\">22/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 21,
+      "tipo": "fila",
+      "texto": "TH-022 · Termohigrómetro · Zona 3 · 1022 · 23/03/2027 · Vigente",
+      "html": "<tr><td>TH-022</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1022</td><td class=\"n\">23/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 22,
+      "tipo": "fila",
+      "texto": "TH-023 · Termohigrómetro · Zona 4 · 1023 · 24/03/2027 · Vigente",
+      "html": "<tr><td>TH-023</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1023</td><td class=\"n\">24/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 23,
+      "tipo": "fila",
+      "texto": "TH-024 · Termohigrómetro · Zona 1 · 1024 · 25/03/2027 · Vigente",
+      "html": "<tr><td>TH-024</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1024</td><td class=\"n\">25/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 24,
+      "tipo": "fila",
+      "texto": "TH-025 · Termohigrómetro · Zona 2 · 1025 · 26/03/2027",
+      "html": "<tr><td>TH-025</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1025</td><td class=\"n\">26/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 25,
+      "tipo": "fila",
+      "texto": "TH-026 · Termohigrómetro · Zona 3 · 1026 · 27/03/2027 · Vigente",
+      "html": "<tr><td>TH-026</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1026</td><td class=\"n\">27/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 26,
+      "tipo": "fila",
+      "texto": "TH-027 · Termohigrómetro · Zona 4 · 1027 · 28/03/2027 · Vigente",
+      "html": "<tr><td>TH-027</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1027</td><td class=\"n\">28/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 27,
+      "tipo": "fila",
+      "texto": "TH-028 · Termohigrómetro · Zona 1 · 1028 · 01/03/2027 · Vigente",
+      "html": "<tr><td>TH-028</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1028</td><td class=\"n\">01/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 28,
+      "tipo": "fila",
+      "texto": "TH-029 · Termohigrómetro · Zona 2 · 1029 · 02/03/2027 · Vigente",
+      "html": "<tr><td>TH-029</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1029</td><td class=\"n\">02/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 29,
+      "tipo": "fila",
+      "texto": "TH-030 · Termohigrómetro · Zona 3 · 1030 · 03/03/2027",
+      "html": "<tr><td>TH-030</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1030</td><td class=\"n\">03/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 30,
+      "tipo": "fila",
+      "texto": "TH-031 · Termohigrómetro · Zona 4 · 1031 · 04/03/2027 · Vigente",
+      "html": "<tr><td>TH-031</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1031</td><td class=\"n\">04/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 31,
+      "tipo": "fila",
+      "texto": "TH-032 · Termohigrómetro · Zona 1 · 1032 · 05/03/2027 · Vigente",
+      "html": "<tr><td>TH-032</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1032</td><td class=\"n\">05/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 32,
+      "tipo": "fila",
+      "texto": "TH-033 · Termohigrómetro · Zona 2 · 1033 · 06/03/2027 · Vigente",
+      "html": "<tr><td>TH-033</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1033</td><td class=\"n\">06/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 33,
+      "tipo": "fila",
+      "texto": "TH-034 · Termohigrómetro · Zona 3 · 1034 · 07/03/2027 · Vigente",
+      "html": "<tr><td>TH-034</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1034</td><td class=\"n\">07/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 34,
+      "tipo": "fila",
+      "texto": "TH-035 · Termohigrómetro · Zona 4 · 1035 · 08/03/2027",
+      "html": "<tr><td>TH-035</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1035</td><td class=\"n\">08/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 35,
+      "tipo": "fila",
+      "texto": "TH-036 · Termohigrómetro · Zona 1 · 1036 · 09/03/2027 · Vigente",
+      "html": "<tr><td>TH-036</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1036</td><td class=\"n\">09/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 36,
+      "tipo": "fila",
+      "texto": "TH-037 · Termohigrómetro · Zona 2 · 1037 · 10/03/2027 · Vigente",
+      "html": "<tr><td>TH-037</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1037</td><td class=\"n\">10/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 37,
+      "tipo": "fila",
+      "texto": "TH-038 · Termohigrómetro · Zona 3 · 1038 · 11/03/2027 · Vigente",
+      "html": "<tr><td>TH-038</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1038</td><td class=\"n\">11/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 38,
+      "tipo": "fila",
+      "texto": "TH-039 · Termohigrómetro · Zona 4 · 1039 · 12/03/2027 · Vigente",
+      "html": "<tr><td>TH-039</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1039</td><td class=\"n\">12/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 39,
+      "tipo": "fila",
+      "texto": "TH-040 · Termohigrómetro · Zona 1 · 1040 · 13/03/2027",
+      "html": "<tr><td>TH-040</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1040</td><td class=\"n\">13/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 40,
+      "tipo": "fila",
+      "texto": "TH-041 · Termohigrómetro · Zona 2 · 1041 · 14/03/2027 · Vigente",
+      "html": "<tr><td>TH-041</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1041</td><td class=\"n\">14/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 41,
+      "tipo": "fila",
+      "texto": "TH-042 · Termohigrómetro · Zona 3 · 1042 · 15/03/2027 · Vigente",
+      "html": "<tr><td>TH-042</td><td>Termohigrómetro</td><td>Zona 3</td><td class=\"n\">1042</td><td class=\"n\">15/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 42,
+      "tipo": "fila",
+      "texto": "TH-043 · Termohigrómetro · Zona 4 · 1043 · 16/03/2027 · Vigente",
+      "html": "<tr><td>TH-043</td><td>Termohigrómetro</td><td>Zona 4</td><td class=\"n\">1043</td><td class=\"n\">16/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 43,
+      "tipo": "fila",
+      "texto": "TH-044 · Termohigrómetro · Zona 1 · 1044 · 17/03/2027 · Vigente",
+      "html": "<tr><td>TH-044</td><td>Termohigrómetro</td><td>Zona 1</td><td class=\"n\">1044</td><td class=\"n\">17/03/2027</td><td>Vigente</td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 44,
+      "tipo": "fila",
+      "texto": "TH-045 · Termohigrómetro · Zona 2 · 1045 · 18/03/2027",
+      "html": "<tr><td>TH-045</td><td>Termohigrómetro</td><td>Zona 2</td><td class=\"n\">1045</td><td class=\"n\">18/03/2027</td><td></td></tr>",
+      "cap": "Termohigrómetros",
+      "nivel": 0
+     },
+     {
+      "i": 45,
+      "tipo": "fila",
+      "texto": "Balanza",
+      "html": "<tr><td>Balanza</td><td></td></tr>",
+      "cap": "Otros equipos",
+      "nivel": 0
+     },
+     {
+      "i": 46,
+      "tipo": "fila",
+      "texto": "Refrigeradora · 12/05/2027",
+      "html": "<tr><td>Refrigeradora</td><td class=\"n\">12/05/2027</td></tr>",
+      "cap": "Otros equipos",
+      "nivel": 0
+     },
+     {
+      "i": 47,
+      "tipo": "fila",
+      "texto": "Equipo 1 · 3.5",
+      "html": "<tr><td>Equipo 1</td><td class=\"n\">3.5</td></tr>",
+      "cap": "Otros equipos",
+      "nivel": 0
+     },
+     {
+      "i": 48,
+      "tipo": "fila",
+      "texto": "Equipo 2 · 7.0",
+      "html": "<tr><td>Equipo 2</td><td class=\"n\">7.0</td></tr>",
+      "cap": "Otros equipos",
+      "nivel": 0
+     },
+     {
+      "i": 49,
+      "tipo": "fila",
+      "texto": "Equipo 3 · 10.5",
+      "html": "<tr><td>Equipo 3</td><td class=\"n\">10.5</td></tr>",
+      "cap": "Otros equipos",
+      "nivel": 0
+     },
+     {
+      "i": 50,
+      "tipo": "fila",
+      "texto": "Equipo 4 · 14.0",
+      "html": "<tr><td>Equipo 4</td><td class=\"n\">14.0</td></tr>",
+      "cap": "Otros equipos",
+      "nivel": 0
+     },
+     {
+      "i": 51,
+      "tipo": "fila",
+      "texto": "Equipo 5 · 17.5",
+      "html": "<tr><td>Equipo 5</td><td class=\"n\">17.5</td></tr>",
+      "cap": "Otros equipos",
+      "nivel": 0
+     },
+     {
+      "i": 52,
+      "tipo": "fila",
+      "texto": "solo una fila",
+      "html": "<tr><td>solo una fila</td></tr>",
+      "cap": "Hoja",
+      "nivel": 0
+     }
+    ],
+    "indice": [
+     {
+      "titulo": "Termohigrómetros",
+      "i": 0,
+      "nivel": 1
+     },
+     {
+      "titulo": "Otros equipos",
+      "i": 45,
+      "nivel": 1
+     },
+     {
+      "titulo": "Hoja",
+      "i": 52,
+      "nivel": 1
+     }
+    ],
+    "sinTexto": false,
+    "hojas": [
+     {
+      "hoja": "Termohigrómetros",
+      "encabezado": "<tr><th>Código</th><th>Equipo</th><th>Ubicación</th><th>N.º de serie</th><th>Próxima calibración</th><th>Estado</th></tr>",
+      "desde": 0,
+      "filas": 45
+     },
+     {
+      "hoja": "Otros equipos",
+      "encabezado": "<tr><th>Equipo</th><th>Fecha</th></tr>",
+      "desde": 45,
+      "filas": 7
+     },
+     {
+      "hoja": "Hoja",
+      "encabezado": "",
+      "desde": 52,
+      "filas": 1
+     }
+    ]
+   }
+  },
+  {
+   "args": [
+    []
+   ],
+   "out": {
+    "bloques": [],
+    "indice": [],
+    "sinTexto": true,
+    "hojas": []
+   }
+  },
+  {
+   "args": [
+    {
+     "hoja": "x"
+    }
+   ],
+   "out": {
+    "error": "lectorXlsx: las hojas no son una lista"
+   }
+  }
+ ]
+}

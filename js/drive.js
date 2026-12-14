@@ -1851,7 +1851,7 @@
     materialEvaluacion: materialEvaluacion, previewStored: previewStored, downloadStored: downloadStored, descargarZip: descargarZip,
     exportarFormato: exportarFormato, camposRequeridos: camposRequeridos, programaAnual: programaAnual, llenarPrograma: llenarPrograma,
     deleteStored: deleteStored, filePanel: filePanel,
-    downloadBinary: downloadBinary, loadScript: loadScript, pdfDoc: pdfDoc, MAMMOTH_SRC: MAMMOTH_SRC,
+    downloadBinary: downloadBinary, loadScript: loadScript, pdfDoc: pdfDoc, MAMMOTH_SRC: MAMMOTH_SRC, XLSX_SRC: XLSX_SRC, JSZIP_SRC: JSZIP_SRC,
     linkPanel: linkPanel, carpetasSentinel: carpetasSentinel
   };
 })(window);

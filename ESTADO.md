@@ -558,3 +558,31 @@ de aceptación sobre valores reales. Lo de abajo es el resumen.
 3. **Cada cambio no trivial deja una aserción en `regression.js`.** Sin frameworks.
 4. El PIN local (SHA-256 salteado) es por dispositivo y nunca sale de él; la cuenta de
    Firebase es la que sincroniza.
+
+## Lector de documentos (spec 005, 14/12/2026)
+
+`.docx`, `.pdf`, `.xlsx` y `.pptx` se abren en el lector a pantalla completa ([js/lector.js](js/lector.js),
+[lector.css](lector.css)), en la web y en el móvil (que importa los mismos dos archivos). La lógica
+va en Rust ([rust/src/lector.rs](rust/src/lector.rs) y [rust/src/pptx.rs](rust/src/pptx.rs)); el
+contrato está en `specs/005-lector-documentos/contracts/nucleo-lector.md`.
+
+- **Excel**: SheetJS lee las hojas; una fila por bloque y cada página repite el encabezado.
+  **PowerPoint**: JSZip abre el archivo y Rust arma el HTML de cada lámina con herencia de
+  layout y máster, tema, viñetas, tablas, grupos e imágenes. Gráficos y SmartArt salen como
+  «descarga el archivo para verlo».
+- **Aa** (letra, tipo, interlineado, fondo) se guarda en `meta.lectorPref`. Al cambiar, se
+  vuelve a paginar sin perder el párrafo.
+- **Avance**: `lectura` (IndexedDB y `users/{uid}/lectura`) guarda ancla, bloques y marcadores.
+  Las listas de archivos muestran «Leído n %» o «Leer».
+- **Panel**: Índice, Buscar (sin tildes ni mayúsculas, resalta con la Custom Highlight API) y
+  Marcadores con nota.
+- **Sin conexión**: cada archivo abierto queda en la Cache API `lector` (máx. 200 MB, se borra
+  lo menos usado). La copia se usa también con red, así que un archivo cambiado en Drive se ve
+  viejo hasta que se borre la copia. Las cuatro bibliotecas de cdnjs se guardan en el SW de la
+  web (`sw.js`) y del móvil (caché `lector-libs`).
+- `sw.js` ya no borra todas las cachés al activar, solo las `bpa-plus-*`: antes se llevaba la
+  del lector y las del móvil (mismo origen).
+- El wasm pasó de 1.036.408 a 1.146.192 bytes (+110 KB).
+- **Cómo se prueba**: `cargo test` (casos `rust/casos/lector*.json`), `node regression.js`
+  (docx, Excel y PowerPoint) y la demo del móvil (`npm run demo`) con archivos reales.
+

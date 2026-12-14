@@ -10,6 +10,7 @@ pub mod cronograma;
 pub mod fechas;
 pub mod js;
 pub mod lector;
+pub mod pptx;
 pub mod retiro;
 mod nfd_tabla;
 
@@ -119,6 +120,14 @@ pub fn despachar(pedido: &str) -> Result<String, String> {
         "lectorPagina" => lector::pagina(&v(arg(0)?))?,
         "lectorAncla" => lector::ancla(&v(arg(0)?))?,
         "lectorEstado" => lector::estado(&v(arg(0)?))?,
+        "lectorXlsx" => lector::xlsx(&v(arg(0)?))?,
+        "lectorXlsxPaginas" => lector::xlsx_paginas(&v(arg(0)?))?,
+        "lectorPptx" => pptx::pptx(&v(arg(0)?))?,
+        "lectorBuscar" => lector::buscar(&v(arg(0)?))?,
+        "lectorLeido" => lector::leido(&v(arg(0)?)),
+        "lectorMarcar" => lector::marcar(&v(arg(0)?), hoy)?,
+        "lectorPref" => lector::pref(&v(arg(0)?)),
+        "lectorPurgar" => lector::purgar(&v(arg(0)?))?,
         otro => return Err(format!("función desconocida: {otro}")),
     };
     Ok(v.to_string())

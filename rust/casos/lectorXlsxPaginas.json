@@ -1,0 +1,10 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  { "args": [{ "bloques": [{ "cap": "A" }, { "cap": "A" }, { "cap": "A" }, { "cap": "A" }, { "cap": "A" }, { "cap": "B" }, { "cap": "B" }], "filasPorPagina": 2 }],
+    "out": [{ "hoja": "A", "desde": 0, "hasta": 1 }, { "hoja": "A", "desde": 2, "hasta": 3 }, { "hoja": "A", "desde": 4, "hasta": 4 }, { "hoja": "B", "desde": 5, "hasta": 6 }] },
+  { "args": [{ "bloques": [{ "cap": "A" }, { "cap": "B" }], "filasPorPagina": 0 }],
+    "out": [{ "hoja": "A", "desde": 0, "hasta": 0 }, { "hoja": "B", "desde": 1, "hasta": 1 }] },
+  { "args": [{ "bloques": [], "filasPorPagina": 10 }], "out": [] }
+ ]
+}

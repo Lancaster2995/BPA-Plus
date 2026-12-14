@@ -31,6 +31,8 @@ const abrirLector = (a) => {
   Lector.abrir(a, { onCerrar: () => { if (history.state?.lector) history.back(); } });
 };
 addEventListener("popstate", () => { if (!history.state?.lector && Lector.abierto()) Lector.cerrar(); });
+// recargar con el lector abierto deja la marca en la entrada actual: sin quitarla, atrás no lo cerraría
+if (history.state?.lector) history.replaceState({ d: history.state.d || 0 }, "", location.href);
 
 /* ---------- Avisos: también los de cloud.js (un rechazo de Firestore llega por UI.note) ---------- */
 let avisar = () => {};
@@ -828,9 +830,18 @@ function Cabecera({ titulo, sub, volver, fallback }) {
 }
 
 const num = (v) => +v || 0;
+// «Leído n %» se pone al día cuando el lector guarda (evento de js/lector.js).
+const useLeido = () => {
+  const [, f] = useState(0);
+  useEffect(() => { const h = () => f((x) => x + 1); addEventListener("lector:leido", h); return () => removeEventListener("lector:leido", h); }, []);
+};
 const ArchivoLink = ({ a, children }) => {
+  useLeido();
   const u = urlDrive(a), nombre = a.name || a.originalName || "Archivo";
-  if (Lector.soporta(a)) return <button type="button" className="file" onClick={() => abrirLector(a)}><Ico n="doc" s={18} /><span>{nombre}</span>{children}</button>;
+  if (Lector.soporta(a)) {
+    const l = Lector.leido(a.driveId);
+    return <button type="button" className="file" onClick={() => abrirLector(a)}><Ico n="doc" s={18} /><span>{nombre}</span>{children}{l && <small className="leido">{l}</small>}</button>;
+  }
   return u
     ? <a className="file" href={u} target="_blank" rel="noopener noreferrer"><Ico n="doc" s={18} /><span>{nombre}</span></a>
     : <span className="file"><Ico n="doc" s={18} /><span>{nombre}</span></span>;

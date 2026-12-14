@@ -22,6 +22,8 @@ export default defineConfig({
         // también se guarda: sin esto la app no abriría sin conexión aunque Firestore tenga los datos.
         runtimeCaching: [
           { urlPattern: /^https:\/\/www\.gstatic\.com\/firebasejs\//, handler: "CacheFirst", options: { cacheName: "firebase-sdk", expiration: { maxEntries: 20 } } },
+          // las bibliotecas del lector de documentos (versiones fijas en js/drive.js): para abrir sin red la copia guardada
+          { urlPattern: /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/(mammoth|pdf\.js|xlsx|jszip)\//, handler: "CacheFirst", options: { cacheName: "lector-libs", expiration: { maxEntries: 10 } } },
           { urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: "StaleWhileRevalidate", options: { cacheName: "fuentes", expiration: { maxEntries: 20 } } },
         ],
       },

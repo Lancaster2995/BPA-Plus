@@ -13,7 +13,7 @@ pub struct Bloque {
     pub nivel: u8,
 }
 
-fn documento(bloques: Vec<Bloque>, indice: Vec<Value>) -> Value {
+pub(crate) fn documento(bloques: Vec<Bloque>, indice: Vec<Value>) -> Value {
     let sin_texto = bloques.iter().all(|b| b.texto.trim().is_empty());
     let bloques: Vec<Value> = bloques
         .into_iter()
@@ -31,7 +31,7 @@ enum Tok {
     Texto(String), // ya sin entidades
 }
 
-fn sin_entidades(s: &str) -> String {
+pub(crate) fn sin_entidades(s: &str) -> String {
     if !s.contains('&') {
         return s.into();
     }
@@ -462,7 +462,7 @@ pub fn pagina(o: &Value) -> Result<Value, String> {
     Ok(json!(p[a]))
 }
 
-fn ancla_de(p: &[i64], pag: i64) -> usize {
+pub(crate) fn ancla_de(p: &[i64], pag: i64) -> usize {
     // primer bloque que empieza en la página; si ninguno empieza ahí (un bloque que viene de la
     // anterior), ese bloque partido
     p.iter().position(|&x| x == pag).or_else(|| p.iter().rposition(|&x| x < pag)).unwrap_or(0)
@@ -493,6 +493,199 @@ pub fn estado(o: &Value) -> Result<Value, String> {
     r.insert("cap".into(), json!(cap));
     r.insert("marcada".into(), json!(marcada));
     Ok(Value::Object(r))
+}
+
+/* ---------- Excel ---------- */
+
+fn celda(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.trim().to_string(),
+        Value::Null => String::new(),
+        otro => otro.to_string(),
+    }
+}
+fn es_numero(c: &str) -> bool {
+    let c = c.trim();
+    c.bytes().any(|b| b.is_ascii_digit()) && c.chars().all(|x| x.is_ascii_digit() || " .,-+%/".contains(x))
+}
+
+/// `lectorXlsx(hojas)`: `[{hoja, filas: [[celda…]]}]` → `{bloques, indice, hojas}`. Una fila = un
+/// bloque; si la hoja tiene más de una fila, la primera es el encabezado (va en `hojas`, se repite
+/// en cada página y no es un bloque).
+pub fn xlsx(hojas: &Value) -> Result<Value, String> {
+    let hojas = hojas.as_array().ok_or("lectorXlsx: las hojas no son una lista")?;
+    let (mut bloques, mut indice, mut info) = (Vec::new(), Vec::new(), Vec::new());
+    for h in hojas {
+        let nombre = h["hoja"].as_str().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("Hoja").to_string();
+        let filas: Vec<Vec<String>> = h["filas"]
+            .as_array()
+            .map(|f| f.iter().map(|r| r.as_array().map(|c| c.iter().map(celda).collect()).unwrap_or_default()).collect())
+            .unwrap_or_default();
+        let filas: Vec<Vec<String>> = filas
+            .into_iter()
+            .map(|mut f: Vec<String>| {
+                while f.last().is_some_and(|c| c.is_empty()) {
+                    f.pop();
+                }
+                f
+            })
+            .filter(|f| !f.is_empty())
+            .collect();
+        if filas.is_empty() {
+            continue;
+        }
+        let cols = filas.iter().map(Vec::len).max().unwrap_or(0);
+        let (enc, datos) = if filas.len() > 1 { (Some(&filas[0]), &filas[1..]) } else { (None, &filas[..]) };
+        let desde = bloques.len();
+        indice.push(json!({ "titulo": nombre, "i": desde, "nivel": 1 }));
+        for f in datos {
+            let tds: String = (0..cols)
+                .map(|k| {
+                    let c = f.get(k).map(String::as_str).unwrap_or("");
+                    format!("<td{}>{}</td>", if es_numero(c) { " class=\"n\"" } else { "" }, esc(c))
+                })
+                .collect();
+            let texto = f.iter().filter(|c| !c.is_empty()).cloned().collect::<Vec<_>>().join(" · ");
+            bloques.push(Bloque { tipo: "fila".into(), texto, html: format!("<tr>{tds}</tr>"), cap: nombre.clone(), nivel: 0 });
+        }
+        let ths: String = enc.map(|e| (0..cols).map(|k| format!("<th>{}</th>", esc(e.get(k).map(String::as_str).unwrap_or("")))).collect()).unwrap_or_default();
+        info.push(json!({ "hoja": nombre, "encabezado": if ths.is_empty() { String::new() } else { format!("<tr>{ths}</tr>") }, "desde": desde, "filas": datos.len() }));
+    }
+    let mut doc = documento(bloques, indice);
+    doc["hojas"] = Value::Array(info);
+    Ok(doc)
+}
+
+/// `lectorXlsxPaginas({bloques, filasPorPagina})` → `[{hoja, desde, hasta}]`: páginas de filas
+/// seguidas de la misma hoja (`cap`), sin mezclar hojas.
+pub fn xlsx_paginas(o: &Value) -> Result<Value, String> {
+    let b = o["bloques"].as_array().ok_or("lectorXlsxPaginas: falta bloques")?;
+    let n = o["filasPorPagina"].as_u64().unwrap_or(1).max(1) as usize;
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        let hoja = b[i]["cap"].as_str().unwrap_or("");
+        let mut j = i;
+        while j + 1 < b.len() && j + 1 - i < n && b[j + 1]["cap"].as_str().unwrap_or("") == hoja {
+            j += 1;
+        }
+        out.push(json!({ "hoja": hoja, "desde": i, "hasta": j }));
+        i = j + 1;
+    }
+    Ok(Value::Array(out))
+}
+
+/* ---------- preferencias, progreso, marcadores, copias ---------- */
+
+/// `lectorPref(o)`: preferencias válidas; lo que falta o está fuera de rango va por defecto.
+pub fn pref(o: &Value) -> Value {
+    let tam = o["tam"].as_i64().filter(|t| (0..=4).contains(t)).unwrap_or(1);
+    let fuente = o["fuente"].as_str().filter(|f| matches!(*f, "serif" | "sans")).unwrap_or("serif");
+    let interl = match &o["interl"] {
+        Value::String(s) => s.clone(),
+        Value::Number(n) => n.to_string(),
+        _ => String::new(),
+    };
+    let interl = if matches!(interl.as_str(), "1.4" | "1.6" | "1.85") { interl } else { "1.6".into() };
+    let tema = o["tema"].as_str().filter(|t| matches!(*t, "claro" | "sepia" | "oscuro")).unwrap_or("claro");
+    json!({ "tam": tam, "fuente": fuente, "interl": interl, "tema": tema })
+}
+
+/// `lectorLeido({ancla, bloques})`: «Leído n %». La web guarda como ancla el último bloque cuando
+/// se llegó a la última página, así terminar de leer da 100.
+pub fn leido(o: &Value) -> Value {
+    let b = o["bloques"].as_i64().unwrap_or(0);
+    if b <= 1 {
+        return json!(if b == 1 { 100 } else { 0 });
+    }
+    let a = o["ancla"].as_i64().unwrap_or(0).clamp(0, b - 1);
+    json!(((a as f64) * 100.0 / ((b - 1) as f64)).round() as i64)
+}
+
+/// `lectorMarcar({marcas, paginas, pagina, bloques})`: quita las marcas de esa página o agrega una
+/// con el comienzo del primer bloque; ordenadas por ancla.
+pub fn marcar(o: &Value, hoy: &str) -> Result<Value, String> {
+    let p = paginas_de(o, "lectorMarcar")?;
+    let pag = o["pagina"].as_i64().ok_or("lectorMarcar: falta pagina")?;
+    let marcas = o["marcas"].as_array().cloned().unwrap_or_default();
+    let en_pag = |m: &Value| m["ancla"].as_u64().and_then(|a| p.get(a as usize)).is_some_and(|&q| q == pag);
+    if marcas.iter().any(en_pag) {
+        return Ok(Value::Array(marcas.into_iter().filter(|m| !en_pag(m)).collect()));
+    }
+    let a = ancla_de(&p, pag);
+    let t = o["bloques"].get(a).and_then(|b| b["texto"].as_str()).unwrap_or("").trim();
+    let texto = if t.is_empty() {
+        format!("Página {}", pag + 1)
+    } else if t.chars().count() > 90 {
+        format!("{}…", t.chars().take(89).collect::<String>().trim_end())
+    } else {
+        t.to_string()
+    };
+    let mut marcas = marcas;
+    marcas.push(json!({ "ancla": a, "texto": texto, "nota": "", "fecha": hoy }));
+    marcas.sort_by_key(|m| m["ancla"].as_u64().unwrap_or(0));
+    Ok(Value::Array(marcas))
+}
+
+/// `lectorPurgar({copias: [{id, bytes, uso}], limite})`: ids a borrar, el de uso más antiguo
+/// primero, hasta quedar bajo el límite. La más reciente (la que se acaba de abrir) no se borra.
+pub fn purgar(o: &Value) -> Result<Value, String> {
+    let mut c: Vec<(&str, f64, &str)> = o["copias"]
+        .as_array()
+        .ok_or("lectorPurgar: falta copias")?
+        .iter()
+        .map(|x| (x["id"].as_str().unwrap_or(""), x["bytes"].as_f64().unwrap_or(0.0), x["uso"].as_str().unwrap_or("")))
+        .collect();
+    let limite = o["limite"].as_f64().ok_or("lectorPurgar: falta limite")?;
+    c.sort_by(|a, b| a.2.cmp(b.2));
+    let mut total: f64 = c.iter().map(|x| x.1).sum();
+    let mut out = Vec::new();
+    for (id, bytes, _) in c.iter().take(c.len().saturating_sub(1)) {
+        if total <= limite {
+            break;
+        }
+        out.push(json!(id));
+        total -= bytes;
+    }
+    Ok(Value::Array(out))
+}
+
+/* ---------- búsqueda ---------- */
+
+/// `lectorBuscar({bloques: [{texto}], q})` → `[{i, ini, largo, antes, coincide, despues}]`. Sin
+/// mayúsculas ni tildes; `ini` y `largo` en unidades de JS (UTF-16) sobre el texto original.
+pub fn buscar(o: &Value) -> Result<Value, String> {
+    let q = crate::clasificar::norm_txt_str(o["q"].as_str().unwrap_or(""));
+    let bloques = o["bloques"].as_array().ok_or("lectorBuscar: falta bloques")?;
+    let mut out = Vec::new();
+    if q.chars().count() < 2 {
+        return Ok(json!([]));
+    }
+    for (i, b) in bloques.iter().enumerate() {
+        let chars: Vec<char> = b["texto"].as_str().unwrap_or("").chars().collect();
+        let (mut n, mut mapa) = (String::new(), Vec::new()); // byte de `n` → carácter original
+        for (k, c) in chars.iter().enumerate() {
+            let s = crate::clasificar::sin_marcas(&c.to_lowercase().collect::<String>());
+            mapa.extend(std::iter::repeat_n(k, s.len()));
+            n.push_str(&s);
+        }
+        let u16 = |a: usize, z: usize| chars[a..z].iter().map(|c| c.len_utf16()).sum::<usize>();
+        let trozo = |a: usize, z: usize| chars[a..z].iter().collect::<String>();
+        for (pos, _) in n.match_indices(&q) {
+            let (ci, cf) = (mapa[pos], mapa[pos + q.len() - 1] + 1);
+            let (a, z) = (ci.saturating_sub(40), (cf + 50).min(chars.len()));
+            out.push(json!({
+                "i": i, "ini": u16(0, ci), "largo": u16(ci, cf),
+                "antes": format!("{}{}", if a > 0 { "…" } else { "" }, trozo(a, ci)),
+                "coincide": trozo(ci, cf),
+                "despues": format!("{}{}", trozo(cf, z), if z < chars.len() { "…" } else { "" }),
+            }));
+            if out.len() >= 500 {
+                return Ok(Value::Array(out));
+            }
+        }
+    }
+    Ok(Value::Array(out))
 }
 
 #[cfg(test)]

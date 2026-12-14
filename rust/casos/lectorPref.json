@@ -1,0 +1,12 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  { "args": [{}], "out": { "tam": 1, "fuente": "serif", "interl": "1.6", "tema": "claro" } },
+  { "args": [null], "out": { "tam": 1, "fuente": "serif", "interl": "1.6", "tema": "claro" } },
+  { "args": [{ "tam": 4, "fuente": "sans", "interl": "1.85", "tema": "oscuro" }], "out": { "tam": 4, "fuente": "sans", "interl": "1.85", "tema": "oscuro" } },
+  { "args": [{ "tam": 0, "fuente": "sans", "interl": 1.4, "tema": "sepia" }], "out": { "tam": 0, "fuente": "sans", "interl": "1.4", "tema": "sepia" } },
+  { "args": [{ "tam": 5, "fuente": "Comic", "interl": "2", "tema": "rosa" }], "out": { "tam": 1, "fuente": "serif", "interl": "1.6", "tema": "claro" } },
+  { "args": [{ "tam": -1, "fuente": null, "interl": null, "tema": 3 }], "out": { "tam": 1, "fuente": "serif", "interl": "1.6", "tema": "claro" } },
+  { "args": [{ "tam": "3" }], "out": { "tam": 1, "fuente": "serif", "interl": "1.6", "tema": "claro" } }
+ ]
+}

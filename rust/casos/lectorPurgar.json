@@ -1,0 +1,11 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  { "args": [{ "copias": [], "limite": 209715200 }], "out": [] },
+  { "args": [{ "copias": [{ "id": "a", "bytes": 100, "uso": "2026-12-01T10:00:00Z" }, { "id": "b", "bytes": 100, "uso": "2026-12-10T10:00:00Z" }], "limite": 300 }], "out": [] },
+  { "args": [{ "copias": [{ "id": "nuevo", "bytes": 150, "uso": "2026-12-14T09:00:00Z" }, { "id": "viejo", "bytes": 100, "uso": "2026-11-01T10:00:00Z" }, { "id": "medio", "bytes": 100, "uso": "2026-12-05T10:00:00Z" }], "limite": 250 }], "out": ["viejo"] },
+  { "args": [{ "copias": [{ "id": "nuevo", "bytes": 150, "uso": "2026-12-14T09:00:00Z" }, { "id": "viejo", "bytes": 100, "uso": "2026-11-01T10:00:00Z" }, { "id": "medio", "bytes": 100, "uso": "2026-12-05T10:00:00Z" }], "limite": 160 }], "out": ["viejo", "medio"] },
+  { "args": [{ "copias": [{ "id": "enorme", "bytes": 900, "uso": "2026-12-14T09:00:00Z" }], "limite": 200 }], "out": [] },
+  { "args": [{ "copias": [{ "id": "x", "bytes": 1 }] }], "out": { "error": "lectorPurgar: falta limite" } }
+ ]
+}

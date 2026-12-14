@@ -5,7 +5,8 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
-- **13/12 (sin commit): T069 cerrado**, medido en producción (v104). Detalle en «T069» más abajo.
+- **14/12 (publicado, `CACHE` v109, web y `movil/`):** spec 005 completa — el lector abre Word, PDF, Excel y PowerPoint, con «Aa», «Leído n %», índice, búsqueda, marcadores y copias sin conexión. Falta probarlo en un teléfono real y con sesión (ver «Lector» en Pendiente).
+- **13/12 (commiteado): T069 cerrado**, medido en producción (v104). Detalle en «T069» más abajo.
 - **11/12 (publicado, v104):** T014, T068 y T073 hechos: Rust da lo mismo con tu respaldo real y las versiones JS se retiraron (web, sub-programa y móvil esperan al wasm; si no carga, avisan que hay que recargar).
 - **11/12 (publicado, `046d552`, `CACHE` v103, web y Worker):** T024 y T051 recorridos y marcados. Arreglos: Escape cierra los menús y devuelve el foco (`ui.js`), la ficha lateral ocupa todo el ancho en el móvil (`styles.css`), voseo → tú en 33 textos (web y Worker; el Worker se despliega aparte con Wrangler). Regresión OK.
 - **11/12 (publicado, `c7e49b2`, `CACHE` v101, web y `movil/`):** todo lo de abajo marcado «en local»
@@ -213,6 +214,11 @@ Firebase, sin errores.
    avión) — cierra el reporte del 04/08; (b) el reconocimiento on-device (Chrome 138+ con el
    modelo ya descargado); (c) con sesión, que el arranque lea de la caché de Firestore y que
    `refresh` traiga lo del servidor (ver «Arranque y transiciones» en ESTADO.md).
+
+**Lector (spec 005) — falta probar:** la PWA en un teléfono real (permiso de Drive, R6),
+los tiempos SC-001 y SC-002, y la web con la sesión real (en local se probó en la demo del
+móvil). Fuera de esta versión: gráficos y SmartArt de PowerPoint, y el respaldo con `<mark>`
+para navegadores sin Custom Highlight API.
 
 ## Contexto que no hay que reabrir
 

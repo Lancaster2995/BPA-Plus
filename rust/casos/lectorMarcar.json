@@ -1,0 +1,14 @@
+{
+ "hoy": "2026-12-14",
+ "casos": [
+  { "args": [{ "marcas": [], "paginas": [0, 0, 1, 1, 2], "pagina": 1, "bloques": [{ "texto": "Portada" }, { "texto": "Objetivo" }, { "texto": "  5.1 Llegada del transporte " }, { "texto": "x" }, { "texto": "y" }] }],
+    "out": [{ "ancla": 2, "texto": "5.1 Llegada del transporte", "nota": "", "fecha": "2026-12-14" }] },
+  { "args": [{ "marcas": [{ "ancla": 3, "texto": "x", "nota": "revisar", "fecha": "2026-12-01" }, { "ancla": 4, "texto": "y", "nota": "", "fecha": "2026-12-01" }], "paginas": [0, 0, 1, 1, 2], "pagina": 1, "bloques": [] }],
+    "out": [{ "ancla": 4, "texto": "y", "nota": "", "fecha": "2026-12-01" }] },
+  { "args": [{ "marcas": [{ "ancla": 4, "texto": "y", "nota": "", "fecha": "2026-12-01" }], "paginas": [0, 0, 1, 1, 2], "pagina": 0, "bloques": [{ "texto": "" }] }],
+    "out": [{ "ancla": 0, "texto": "Página 1", "nota": "", "fecha": "2026-12-14" }, { "ancla": 4, "texto": "y", "nota": "", "fecha": "2026-12-01" }] },
+  { "args": [{ "marcas": [], "paginas": [0, 2], "pagina": 1, "bloques": [{ "texto": "Una tabla larga que viene de la página anterior y sigue y sigue hasta pasar los noventa caracteres de largo" }, { "texto": "b" }] }],
+    "out": [{ "ancla": 0, "texto": "Una tabla larga que viene de la página anterior y sigue y sigue hasta pasar los noventa c…", "nota": "", "fecha": "2026-12-14" }] },
+  { "args": [{ "marcas": [], "pagina": 0 }], "out": { "error": "lectorMarcar: falta paginas" } }
+ ]
+}
