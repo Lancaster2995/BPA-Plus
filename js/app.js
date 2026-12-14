@@ -97,6 +97,7 @@
       var active = document.activeElement, wasSearch = active && active.id === 'qDoc';
       var caret = wasSearch ? active.selectionStart : null;
       el.innerHTML = V.render(store.state.view);
+      store.editando = false;
       /* Fuera del Panorama, cada vista lleva arriba del título un atajo de vuelta al panel principal. */
       var head = store.state.view !== 'dashboard' && el.querySelector('.view-header > div');
       if (head) head.insertAdjacentHTML('afterbegin', '<a class="back-link" href="#/dashboard">' + UI.icon('left', 16) + 'Panel principal</a>');
@@ -406,6 +407,13 @@
       });
       window.addEventListener('online', renderChrome);
       window.addEventListener('offline', renderChrome);
+      /* Otra pestaña u otro equipo pudo cambiar algo: al volver a esta, se relee el servidor. Sin
+         esto la pantalla se quedaba con lo de la carga y guardar ese formulario viejo pisaba el
+         cambio. Un formulario a medio escribir no se repinta (ver refresh). */
+      document.getElementById('content').addEventListener('input', function (e) { if (e.target.closest('form')) store.editando = true; });
+      document.addEventListener('visibilitychange', alVolver);
+      window.addEventListener('focus', alVolver);
+      window.addEventListener('online', alVolver);
     }
     function gate(mod) { return new Promise(function (ok) { if (mod) mod.gate(ok); else ok(); }); }
 
@@ -435,12 +443,32 @@
       return DB.ensureSeed().then(function () { return store.load(); });
     });
   }
-  /* Lo que trae el servidor reemplaza a la caché; solo se repinta si algo cambió. */
+  /* Lo que trae el servidor reemplaza a la caché; solo se repinta si algo cambió. Con un
+     formulario a medio escribir no se repinta (se perdería lo tecleado): se ponen al día solo
+     los campos que no se tocaron, para que guardar no devuelva su valor viejo. */
+  var ultimoRefresh = 0;
   function refresh() {
+    ultimoRefresh = Date.now();
     var before = JSON.stringify(store.data);
     store.load().then(function () {
-      if (JSON.stringify(store.data) !== before) { store.render(); store.renderChrome(); }
+      if (JSON.stringify(store.data) === before) return;
+      store.renderChrome();
+      if (!store.editando) return store.render();
+      var tmp = document.createElement('div'); tmp.innerHTML = V.render(store.state.view);
+      document.querySelectorAll('#content form [id]').forEach(function (el) {
+        var nu = tmp.querySelector('#' + CSS.escape(el.id));
+        if (!nu || el.tagName !== nu.tagName) return;
+        if (el.tagName === 'SELECT') {
+          var intacto = Array.prototype.every.call(el.options, function (o) { return o.selected === o.defaultSelected; });
+          if (intacto && nu.options.length === el.options.length) Array.prototype.forEach.call(nu.options, function (o, i) { el.options[i].defaultSelected = o.defaultSelected; el.options[i].selected = o.defaultSelected; });
+        } else if ('defaultValue' in el && el.value === el.defaultValue) { el.defaultValue = nu.defaultValue; el.value = nu.defaultValue; }
+      });
+      UI.note('Llegaron cambios de otro equipo; lo que no tocaste ya está al día.');
     }).catch(function () { /* sin red: queda lo de la caché, que Firestore sincroniza solo */ });
+  }
+  // ponytail: relee todo al volver (lecturas de Firestore); cada 15 s como mucho. Si pesa, onSnapshot.
+  function alVolver() {
+    if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - ultimoRefresh > 15000) refresh();
   }
 
   global.BPAPLUS = global.BPAPLUS || {};

@@ -130,6 +130,17 @@ export default function App() {
     return () => { vivo = false; };
   }, [user]);
   useEffect(() => { if (online && data) refrescar(); }, [online]);
+  // Al volver a la app se relee el servidor: otro equipo pudo cambiar algo (como alVolver en app.js).
+  const ultimo = useRef(Date.now());
+  useEffect(() => {
+    if (!data) return;
+    const volver = () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine || Date.now() - ultimo.current < 15000) return;
+      ultimo.current = Date.now(); refrescar();
+    };
+    document.addEventListener("visibilitychange", volver); addEventListener("focus", volver);
+    return () => { document.removeEventListener("visibilitychange", volver); removeEventListener("focus", volver); };
+  }, [!data]);
 
   /* Guardar: la pantalla cambia al instante (ninguna acción espera al servidor, regla de la web).
      Lo que se tipea (observaciones, cierre) se junta 600 ms antes de escribir.
@@ -1332,7 +1343,17 @@ const CAMPOS_DG = ["nombre", "nombreComercial", "ruc", "dt", "registroDigemid", 
 
 function InfoAlmacen({ dg, guardar }) {
   const inicial = () => Object.fromEntries(CAMPOS_DG.map((k) => [k, k === "tipoAlmacenamiento" ? (dg[k] === "Tercerizado" ? "Tercerizado" : "Propio") : dg[k] ?? ""]));
-  const { f, t, inp, sel, falla, reiniciar } = useForm(inicial);
+  const { f, setF, t, inp, sel, falla, reiniciar } = useForm(inicial);
+  // Llega un cambio de otro equipo: los campos que no se tocaron lo toman; lo tecleado se queda.
+  // Si no, guardar devolvía el valor viejo de los campos no tocados y pisaba el cambio.
+  const base = useRef(f);
+  useEffect(() => {
+    const nuevo = inicial(), viejo = base.current;
+    const llego = CAMPOS_DG.filter((k) => f[k] === viejo[k] && nuevo[k] !== viejo[k]);
+    if (llego.length) setF((x) => ({ ...x, ...Object.fromEntries(llego.map((k) => [k, nuevo[k]])) }));
+    if (llego.length && CAMPOS_DG.some((k) => f[k] !== viejo[k])) avisar("Llegaron cambios de otro equipo; lo que no tocaste ya está al día.");
+    base.current = nuevo;
+  }, [dg]);
   const enviar = (e) => {
     e.preventDefault();
     const razon = t("nombre"), ruc = t("ruc");

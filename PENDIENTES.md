@@ -5,6 +5,7 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
 
 ## Estado hoy
 
+- **13/12 (sin commit): T069 cerrado**, medido en producción (v104). Detalle en «T069» más abajo.
 - **11/12 (publicado, v104):** T014, T068 y T073 hechos: Rust da lo mismo con tu respaldo real y las versiones JS se retiraron (web, sub-programa y móvil esperan al wasm; si no carga, avisan que hay que recargar).
 - **11/12 (publicado, `046d552`, `CACHE` v103, web y Worker):** T024 y T051 recorridos y marcados. Arreglos: Escape cierra los menús y devuelve el foco (`ui.js`), la ficha lateral ocupa todo el ancho en el móvil (`styles.css`), voseo → tú en 33 textos (web y Worker; el Worker se despliega aparte con Wrangler). Regresión OK.
 - **11/12 (publicado, `c7e49b2`, `CACHE` v101, web y `movil/`):** todo lo de abajo marcado «en local»
@@ -24,8 +25,23 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
     la web sin red no arrancaba («Failed to fetch dynamically imported module»). (2) La hoja de Google
     Fonts llega opaca (status 0) y el SW solo guardaba status 200: sin red no había letra Inter. Probado:
     sin red y con la caché HTTP vacía abre, Firebase listo e Inter cargada. Va con el `CACHE` nuevo al publicar.
-    **Falta (necesita sesión):** recorrer las 7 secciones sin red y comprobar que lo cambiado se envía a
-    Firestore al volver la red. Sin cuenta solo se ve la pantalla de inicio de sesión.
+    **13/12, hecho con sesión (producción v104, Playwright con `setOffline`, la cuenta real):** sin red y
+    recargando, la web abre las 8 secciones con los mismos datos que con red y el pie dice «Sin conexión ·
+    se envía al volver»; el móvil (`/movil/`, 375 px) abre sus 9 pantallas igual. «Nombre comercial» de
+    OPEN MEDIC + « (prueba)» + Guardar sin red (web y móvil): sigue tras recargar sin red y, al volver la
+    red, el servidor lo tiene (leído desde otro navegador con `getDocsFromServer`). Devuelto a «OPEN MEDIC
+    S.A.C.» y comprobado en el servidor. El modo Offline de DevTools no sirve en la pestaña que maneja Claude
+    in Chrome (la extensión lo anula): usar Playwright y que el usuario inicie sesión ahí.
+    **13/12 (en local, sin commit): arreglado que una pestaña abierta pisara cambios de otro equipo.**
+    Antes los datos se leían una sola vez al abrir; guardar el formulario viejo devolvía los valores
+    anteriores. Ahora web (`alVolver`/`refresh` en `js/app.js`) y móvil (`App.jsx`) releen el servidor al
+    volver a la pestaña o la ventana y al volver la red (cada 15 s como mucho). Con un formulario a medio
+    escribir no se repinta: los campos no tocados se ponen al día, lo tecleado se queda y sale «Llegaron
+    cambios de otro equipo…». Probado con clics y la cuenta real (nombre comercial de OPEN MEDIC, devuelto a su
+    valor; «Horario» solo se tecleó sin guardar): web con cambio de pestaña real en Chrome y con la red; móvil
+    compilado aparte, con la red. Al publicar: subir `CACHE` de `sw.js` y compilar `movil/`.
+    **Queda:** «Sincronizado» solo mira `navigator.onLine`, no si quedan escrituras por enviar (en la prueba
+    llegaron en ~1 s). Un panel o modal abierto sobre un registro no se pone al día (solo la vista principal).
   - **Móvil (demo compilado y servido con `vite preview`, 375 px):** wasm en la precaché de workbox; sin
     red abre y responden con clics Panorama, Documentos, Calendario, Capacitaciones, Documentos de
     inspección, Información del almacén, Retiro, Autoinspecciones y Alertas. Un cambio sin red
@@ -265,6 +281,18 @@ conectaba); por los números de arriba debería quedar cerca de 1–1,3 s.
 Para cerrar T069 falta (si se quiere la cifra exacta):
 - Medir producción en frío ya con el wasm nuevo (al publicar la ronda).
 - Si sigue > 2 s en frío: el wasm ya no es la causa; quedan ~20 scripts sin agrupar y los SDK de Firebase.
+
+**Cerrado el 13/12, medido en producción (v104)** en el Chrome del usuario (Claude in Chrome), con sesión
+en OPEN MEDIC, ventana de 1536 px CSS (pantalla de 1920 px al 125 %). LCP = «Nada vencido ni pendiente…»:
+- En frío (Ctrl+Shift+R, sin SW ni caché, 1,53 MB bajados): Panorama **660 / 600 / 624 ms**; DOMContentLoaded 71–102 ms.
+- En caliente (F5, con SW): **684 ms**.
+- Peso del wasm por la red: **273 240 B con brotli** (curl con el `Accept-Encoding` de Chrome).
+- Por qué Chrome «recibe sin comprimir» (`transferSize` 997 117 B): el **ESET Security** del usuario tiene activo
+  el filtro SSL (raíz «ESET SSL Filter CA», proceso `ekrn`). Intercepta el HTTPS de Chrome y le entrega los
+  archivos ya descomprimidos; la respuesta trae `x-content-encoding-over-network: br` y no trae `content-encoding`.
+  La pierna de internet viaja en br. curl no pasa por ese filtro. No es un problema del servidor:
+  no se cambió nada (ni `firebase.json`, ni `sw.js`, ni el wasm).
+- Las dos metas de SC-004 se cumplen: T069 marcado.
 
 ## T071 — Modo oscuro (11/12)
 
