@@ -32,14 +32,14 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
     red, el servidor lo tiene (leído desde otro navegador con `getDocsFromServer`). Devuelto a «OPEN MEDIC
     S.A.C.» y comprobado en el servidor. El modo Offline de DevTools no sirve en la pestaña que maneja Claude
     in Chrome (la extensión lo anula): usar Playwright y que el usuario inicie sesión ahí.
-    **13/12 (en local, sin commit): arreglado que una pestaña abierta pisara cambios de otro equipo.**
+    **13/12 (publicado en v105): arreglado que una pestaña abierta pisara cambios de otro equipo.**
     Antes los datos se leían una sola vez al abrir; guardar el formulario viejo devolvía los valores
     anteriores. Ahora web (`alVolver`/`refresh` en `js/app.js`) y móvil (`App.jsx`) releen el servidor al
     volver a la pestaña o la ventana y al volver la red (cada 15 s como mucho). Con un formulario a medio
     escribir no se repinta: los campos no tocados se ponen al día, lo tecleado se queda y sale «Llegaron
     cambios de otro equipo…». Probado con clics y la cuenta real (nombre comercial de OPEN MEDIC, devuelto a su
     valor; «Horario» solo se tecleó sin guardar): web con cambio de pestaña real en Chrome y con la red; móvil
-    compilado aparte, con la red. Al publicar: subir `CACHE` de `sw.js` y compilar `movil/`.
+    compilado aparte, con la red. En producción: `bpa-plus-v105` activa y `movil/` con el bundle nuevo.
     **Queda:** «Sincronizado» solo mira `navigator.onLine`, no si quedan escrituras por enviar (en la prueba
     llegaron en ~1 s). Un panel o modal abierto sobre un registro no se pone al día (solo la vista principal).
   - **Móvil (demo compilado y servido con `vite preview`, 375 px):** wasm en la precaché de workbox; sin
