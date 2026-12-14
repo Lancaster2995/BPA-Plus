@@ -62,17 +62,21 @@
     state.pending = loadScript(GIS_SRC).then(function () {
       return new Promise(function (resolve, reject) {
         try {
-          var popupTimer;
+          var popupTimer, abandono;
+          /* A los 3 s sin respuesta solo se avisa: la ventana puede estar abierta con el inicio
+             de sesión o la verificación en dos pasos, que tardan más. Si de verdad se bloqueó
+             en silencio, el flujo se corta a los 3 min. */
           var pedir = function () {
             popupTimer = setTimeout(function () {
-              if (document.hasFocus()) reject(new Error('El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.'));
+              if (document.hasFocus()) UI.note('Si no ves la ventana de Google, permite las ventanas emergentes de este sitio.');
             }, 3000);
+            abandono = setTimeout(function () { reject(new Error('No se completó la autorización de Google.')); }, 180000);
             client.requestAccessToken({ prompt: '' });
           };
           var client = google.accounts.oauth2.initTokenClient({
             client_id: CLIENT_ID, scope: SCOPE, login_hint: state.email || undefined,
             callback: function (resp) {
-              clearTimeout(popupTimer);
+              clearTimeout(popupTimer); clearTimeout(abandono);
               if (resp.error) { reject(new Error(resp.error)); return; }
               state.token = resp.access_token;
               state.expiresAt = Date.now() + ((Number(resp.expires_in) || 3360) - 60) * 1000;
@@ -84,7 +88,7 @@
               resolve(state.token);
             },
             error_callback: function (error) {
-              clearTimeout(popupTimer);
+              clearTimeout(popupTimer); clearTimeout(abandono);
               reject(new Error(error && error.type === 'popup_failed_to_open'
                 ? 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.'
                 : 'No se completó la autorización de Google.'));
