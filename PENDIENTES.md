@@ -126,7 +126,8 @@ Verificado el **2026-10-03**. Estado completo: [ESTADO.md](ESTADO.md) · encargo
   no dejan guardar un código que ya usa otro documento. Guardar una ficha renombra sus archivos en Drive
   (`renombrarArchivos`). Harness arreglado (cargaba `lock.js`) y en OK; `views.js?v=68`, `drive.js?v=60`,
   `formatos.js?v=52`, `CACHE` v88. ALMA BONITA: los archivos de los 17 formatos ya se llaman
-  `F-ALM-0xx_…` en Drive. **14/12:** el organigrama pasó a `ORG-ALM-001` y la relación de personal a `ORG-ALM-002` (decisión del usuario).
+  `F-ALM-0xx_…` en Drive. **14/12:** los 34 archivos `.doc` (Word 97–2003) de ALMA BONITA se convirtieron a `.docx` por Drive (copia como Google Doc → export → subida); el `.doc` quedó en «Versiones anteriores». El lector no lee `.doc`.
+  **14/12:** el organigrama pasó a `ORG-ALM-001` y la relación de personal a `ORG-ALM-002` (decisión del usuario).
   **Falta:** renombrar sus archivos en Drive (siguen como `POE-ALM-001_…`): abrir cada ficha en Chrome, Editar → Guardar y permitir la ventana de Google.
 - **27/11 (publicado el 30/11):** poda de sobreingeniería. Drive usa fijo el Client ID
   de Sentinel (fuera el panel «Conectar Google Drive», que ya no se abría); `subirArchivo(file, name)`
