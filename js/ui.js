@@ -181,7 +181,14 @@
     }
     var api = { root: dw, close: close, reabrir: opts.reabrir };
     openStack.push(api);
-    bd.addEventListener('click', function () { close(); });
+    /* En escritorio el velo es transparente: la lista se ve libre, así que el clic sobre ella cierra
+       la ficha y además llega a lo que hay debajo (otra fila abre su ficha al primer clic). */
+    bd.addEventListener('click', function (e) {
+      var debajo = null;
+      if (bd.classList.contains('clear')) { bd.style.pointerEvents = 'none'; debajo = document.elementFromPoint(e.clientX, e.clientY); }
+      close();
+      if (debajo && debajo.click) debajo.click();
+    });
     dw.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) close(); });
     if (opts.sinAnim) { bd.classList.add('show'); dw.classList.add('show'); }
     else requestAnimationFrame(function () { bd.classList.add('show'); dw.classList.add('show'); });
