@@ -7,7 +7,8 @@
    - «Escanear documentos»: Claude clasifica tandas de documentos (POST /clasificar).
    Corre en la PC, no en la nube: la app le habla a http://127.0.0.1:8787.
 
-   Iniciar:  node runner/diapositivas.mjs   (o doble clic en runner/iniciar.cmd)
+   Iniciar:  solo, oculto, al iniciar sesión (runner/instalar-inicio.cmd, una vez por PC;
+             registro en ~/BPA-diapositivas/runner.log). A mano: runner/iniciar.cmd.
    Requiere: Claude Code con sesión iniciada (`claude auth login`, o un token de
              `claude setup-token` en la variable CLAUDE_CODE_OAUTH_TOKEN), Python y
              LibreOffice (los del skill slide-maker, instalado en ~/.claude/skills).
@@ -321,6 +322,6 @@ if (process.argv.includes('--probar')) {
 mkdirSync(BASE, { recursive: true });
 servidor.listen(PUERTO, '127.0.0.1', () => {
   console.log('Runner de BPA-Plus en http://127.0.0.1:' + PUERTO + ' · decks en ' + BASE);
-  console.log('Dejá esta ventana abierta mientras uses «Crear diapositiva» o «Escanear documentos» en BPA-Plus.');
+  console.log('Atiende «Crear diapositiva» y «Escanear documentos» de BPA-Plus.');
 });
 }

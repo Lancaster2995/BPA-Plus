@@ -721,7 +721,7 @@
         function runner(path, opts) {
           var base = (global.BPAPLUS_CONFIG || {}).runnerUrl;
           return fetch(base + path, opts).catch(function () {
-            throw new Error('No hay conexión con el runner de diapositivas. Abrilo en esta PC (runner/iniciar.cmd).');
+            throw new Error('No hay conexión con el runner de diapositivas. En esta PC se enciende solo al iniciar sesión; si es otra PC, corre una vez runner/instalar-inicio.cmd.');
           }).then(function (r) {
             if (r.ok) return r;
             return r.json().catch(function () { return {}; }).then(function (b) { throw new Error(b.error || 'El runner respondió ' + r.status + '.'); });

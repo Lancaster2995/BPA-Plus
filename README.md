@@ -73,7 +73,8 @@ la app sigue funcionando sin conexión después del primer acceso.
   original para abrirlo con un clic. Ver la sección de abajo para conectarlo.
 - **Escanear documentos** (cabecera de Documentos) — seleccioná una carpeta local
   con PDF, Word o Excel, o la carpeta «BPA Plus» de Sentinel. Con el runner de la
-  PC abierto (`runner/iniciar.cmd`), Claude clasifica el lote con tu suscripción de
+  PC (arranca solo y oculto al iniciar sesión; en una PC nueva, correr una vez
+  `runner/instalar-inicio.cmd`), Claude clasifica el lote con tu suscripción de
   Claude Code (no la API): código, nombre, categoría, área y versión. Sin runner,
   clasifican las reglas de la app (códigos del nombre en minúsculas o con espacios,
   sinónimos de tipo, la carpeta como pista). Un documento sin código recibe el
