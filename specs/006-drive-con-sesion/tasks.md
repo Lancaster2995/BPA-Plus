@@ -79,7 +79,7 @@ nuevas.
 - [x] T023 Pedirle al usuario los pasos «Una sola vez» de quickstart.md (estado In production, clave secreta nueva, `wrangler secret put`); Claude no escribe la clave
 - [ ] T024 Correr quickstart.md completo con clics y teclado reales en incógnito, a 1920 px y a 375 px (web y móvil), incluido el escenario 8 (sin token / otra cuenta → 401/403)
 - [X] T025 `cd ../bpa-plus-test && node regression.js` → `OK` (web y móvil)
-- [ ] T026 Al cerrar la ronda y con el «publica» del usuario: `wrangler deploy` del worker, después `firebase deploy --only hosting`; conectar Drive enseguida en producción y abrir un archivo en incógnito
+- [x] T026 Al cerrar la ronda y con el «publica» del usuario: `wrangler deploy` del worker, después `firebase deploy --only hosting`; conectar Drive enseguida en producción y abrir un archivo en incógnito
 
 ---
 
