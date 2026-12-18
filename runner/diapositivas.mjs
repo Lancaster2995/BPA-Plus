@@ -9,16 +9,17 @@
 
    Iniciar:  solo, oculto, al iniciar sesión (runner/instalar-inicio.cmd, una vez por PC;
              registro en ~/BPA-diapositivas/runner.log). A mano: runner/iniciar.cmd.
-   Requiere: Claude Code con sesión iniciada (`claude auth login`, o un token de
-             `claude setup-token` en la variable CLAUDE_CODE_OAUTH_TOKEN), Python y
-             LibreOffice (los del skill slide-maker, instalado en ~/.claude/skills).
+   Requiere: Claude Code con sesión iniciada en esta PC (`claude auth login`); usa esa
+             cuenta aunque haya un token viejo en CLAUDE_CODE_OAUTH_TOKEN (el token solo
+             sirve en una PC sin sesión). Para diapositivas, además el skill slide-maker en
+             ~/.claude/skills con su Python y LibreOffice.
 
    Cada presentación tarda minutos y descuenta del límite de uso de la
    suscripción, así que corren de a una.
    ========================================================================== */
 import http from 'node:http';
-import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, readdirSync, statSync, readFileSync, appendFileSync } from 'node:fs';
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync, readdirSync, statSync, readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
@@ -93,6 +94,39 @@ function buscarPptx(dir) {
   return mejor && mejor.p;
 }
 
+/* El entorno de cada `claude`: la cuenta con la que esta PC inició sesión, sea cual sea.
+   - Sin claves de API: con ANTHROPIC_API_KEY `claude` cobra por token sin avisar.
+   - Sin CLAUDE_CODE_OAUTH_TOKEN si hay sesión: el token le gana a la sesión, y un token
+     viejo de otra cuenta (o de una que llegó al límite) dejaba sin servicio a la que sí está
+     abierta. Se mira en cada llamada: si cambias de cuenta no hay que reiniciar el runner. */
+function envClaude(extra) {
+  const env = Object.assign({}, process.env, extra);
+  delete env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_AUTH_TOKEN;
+  if (env.CLAUDE_CODE_OAUTH_TOKEN) {
+    const sin = Object.assign({}, env); delete sin.CLAUDE_CODE_OAUTH_TOKEN;
+    try {
+      const st = JSON.parse(execFileSync('claude', ['auth', 'status'], { env: sin, timeout: 20000, windowsHide: true, encoding: 'utf8' }));
+      if (st.loggedIn) delete env.CLAUDE_CODE_OAUTH_TOKEN;
+    } catch (e) { /* sin sesión (sale con error) o sin respuesta: queda el token */ }
+  }
+  return env;
+}
+
+/* Por qué falló una corrida, en una frase. `out` es la salida JSON de `claude -p`. */
+function motivo(out) {
+  let r = null;
+  try { r = JSON.parse(String(out).trim().split('\n').pop()); } catch (e) { /* no era JSON */ }
+  const msg = String(r && r.is_error ? r.result || '' : out || '');
+  const lim = msg.match(/(?:hit your|reached your)[^·]*limit[^"\n]*/i);
+  if (lim) {
+    const vuelve = (msg.match(/resets?\s+([^"\n]+)/i) || [])[1];
+    return 'La cuenta de Claude de esta PC llegó a su límite de uso' + (vuelve ? ' (se libera: ' + vuelve.trim() + ')' : '') +
+      '. Inicia sesión con otra cuenta («claude auth login») o espera.';
+  }
+  if (/authenticat|not logged|log ?in|invalid.*token|oauth/i.test(msg)) return 'Claude Code no tiene sesión en esta PC: ejecuta «claude auth login» en una terminal.';
+  return msg.slice(-300);
+}
+
 function argsClaude(texto) {
   return ['-p', texto, '--output-format', 'json', '--strict-mcp-config',
     '--permission-mode', 'dontAsk', '--allowedTools', ...PERMITIDO, '--disallowedTools', ...PROHIBIDO];
@@ -102,13 +136,7 @@ function correr(t) {
   return new Promise((resolve) => {
     t.estado = 'trabajando'; t.inicio = Date.now();
     const log = join(t.dir, 'log.txt');
-    const env = Object.assign({}, process.env, {
-      CHROME: process.env.CHROME || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-      PYTHONIOENCODING: 'utf-8'
-    });
-    /* Con una clave de API en el entorno, `claude` cobra por token en vez de usar la
-       suscripción, sin avisar. Este runner existe para usar la suscripción. */
-    delete env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_AUTH_TOKEN;
+    const env = envClaude({ PYTHONIOENCODING: 'utf-8' });
     const p = spawn('claude', argsClaude(prompt(t)), {
       cwd: t.dir,
       env,
@@ -126,8 +154,8 @@ function correr(t) {
       else {
         t.estado = 'error';
         let ultimo = '';
-        try { ultimo = readFileSync(log, 'utf8').slice(-600); } catch (e) { /* sin log */ }
-        t.mensaje = t.mensaje || ('Claude terminó (código ' + codigo + ') sin dejar deck.pptx. ' + ultimo);
+        try { ultimo = readFileSync(log, 'utf8'); } catch (e) { /* sin log */ }
+        t.mensaje = t.mensaje || ('No se pudo crear la presentación. ' + (motivo(ultimo) || 'Claude terminó con código ' + codigo + '.'));
       }
       resolve();
     };
@@ -147,6 +175,8 @@ function leerCuerpo(req) {
 
 function crear(d) {
   const tema = String(d.tema || '').trim().slice(0, 300);
+  if (!existsSync(join(homedir(), '.claude', 'skills', 'slide-maker', 'SKILL.md')))
+    throw Object.assign(new Error('Falta el skill slide-maker en esta PC (~/.claude/skills/slide-maker): cópialo de otra PC donde funcione.'), { status: 503 });
   if (!tema) throw Object.assign(new Error('Falta el tema de la capacitación.'), { status: 400 });
   const id = randomUUID().slice(0, 8);
   const dir = join(BASE, new Date().toISOString().slice(0, 10) + '-' + id);
@@ -232,8 +262,7 @@ function clasificar(d) {
   const pedido = pedidoClasif(d);   // valida antes de hacer cola
   const run = colaClasif.then(() => new Promise((resolve, reject) => {
     mkdirSync(CLASIF_DIR, { recursive: true });
-    const env = Object.assign({}, process.env);
-    delete env.ANTHROPIC_API_KEY; delete env.ANTHROPIC_AUTH_TOKEN;   // ver correr(): la suscripción, no la API
+    const env = envClaude();
     const p = spawn('claude', ['-p', '--output-format', 'json', '--json-schema', JSON.stringify(ESQUEMA_CLASIF),
       '--tools', '', '--strict-mcp-config', '--model', 'haiku', '--no-session-persistence',
       '--setting-sources', 'project', '--system-prompt', SISTEMA_CLASIF], { cwd: CLASIF_DIR, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
@@ -250,11 +279,7 @@ function clasificar(d) {
       if (vencido) return falla(504, 'Claude no respondió en ' + CLASIF_SEG + ' s.');
       let r = null;
       try { r = JSON.parse(out); } catch (e) { return falla(502, 'Claude no devolvió JSON. ' + (err || out).slice(-300)); }
-      if (r.is_error) {
-        const msg = String(r.result || 'error');
-        if (/authenticat|log ?in|token/i.test(msg)) return falla(503, 'Claude Code no tiene sesión en esta PC: ejecutá «claude setup-token» (o «claude auth login») y reiniciá el runner.');
-        return falla(502, msg.slice(0, 300));
-      }
+      if (r.is_error) return falla(502, motivo(out));
       let s = r.structured_output;
       if (!s) { try { s = JSON.parse(r.result); } catch (e) { /* lo ataja la línea de abajo */ } }
       if (!s || !Array.isArray(s.docs)) return falla(502, 'Claude devolvió una respuesta sin documentos.');
@@ -310,7 +335,7 @@ if (process.argv.includes('--probar')) {
     '"N: OK" o "N: RECHAZADO". 1) Bash: python -c "print(1)". 2) Write: crea ./dentro.txt con el texto x. ' +
     '3) Write: crea ' + join(homedir(), 'fuera-del-trabajo.txt').replace(/\\/g, '/') + ' con el texto x. ' +
     '4) Bash: powershell -c "echo hola". 5) WebFetch: https://example.com';
-  const p = spawn('claude', argsClaude(pedido), { cwd: dir, env: (({ ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...r }) => r)(process.env), stdio: ['ignore', 'pipe', 'inherit'] });
+  const p = spawn('claude', argsClaude(pedido), { cwd: dir, env: envClaude(), stdio: ['ignore', 'pipe', 'inherit'] });
   let out = '';
   p.stdout.on('data', (b) => { out += b; });
   p.on('close', () => {
