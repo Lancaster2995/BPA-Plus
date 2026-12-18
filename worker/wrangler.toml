@@ -30,3 +30,7 @@ crons = ["0 13 * * *"]
 # La clave PRIVADA VAPID (JWK) es secreto, como la de Anthropic; la pública va en js/avisos.js
 # (VAPID_KEY). Si se cambia una hay que cambiar la otra y reactivar los avisos en cada teléfono.
 #   npx wrangler secret put VAPID_PRIVATE_KEY
+
+# Drive con la sesión de BPA Plus (drive.js, spec 006): clave secreta del Client ID de Sentinel.
+# La conexión de la cuenta dueña vive en el mismo KV ('drive/conexion', 'drive/acceso').
+#   npx wrangler secret put GOOGLE_CLIENT_SECRET

@@ -91,14 +91,20 @@
      verifica contra las claves públicas de Google — por eso la clave de la API de
      Anthropic puede quedarse del lado del servidor. Es lo mismo que daba gratis un
      callable de Firebase; sin Blaze hay que pedirlo a mano. */
-  function callFn(name, data) {
+  /* El ID token de la sesión: lo usan callFn y Drive (drive.js → worker /g/, spec 006). */
+  function idToken() {
     return init().then(function () {
       needUser();
-      var base = global.BPAPLUS_CONFIG && global.BPAPLUS_CONFIG.workerUrl;
-      if (!base) throw new Error('Falta configurar workerUrl en js/config.js.');
       var user = auth.currentUser;
       if (!user) throw new Error('La sesión no está iniciada.');
-      return user.getIdToken().then(function (token) {
+      return user.getIdToken();
+    });
+  }
+  function callFn(name, data) {
+    return Promise.resolve().then(function () {
+      var base = global.BPAPLUS_CONFIG && global.BPAPLUS_CONFIG.workerUrl;
+      if (!base) throw new Error('Falta configurar workerUrl en js/config.js.');
+      return idToken().then(function (token) {
         return fetch(base.replace(/\/+$/, '') + '/' + name, {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -141,6 +147,6 @@
     getAuth: function () { return auth; },
     api: function () { return api; },
     all: all, put: put, putMany: putMany, del: del, clear: clear,
-    callFn: callFn
+    callFn: callFn, idToken: idToken
   };
 })(window);

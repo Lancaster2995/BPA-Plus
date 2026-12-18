@@ -15,6 +15,7 @@
    ========================================================================== */
 'use strict';
 import { sincronizarAvisos, guardarSuscripcion, enviarAvisos } from './avisos.js';
+import { conectar, estado, desconectar, pasarAGoogle } from './drive.js';
 
 const PROJECT_ID = 'bpa-db';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -77,8 +78,10 @@ function cors(origin) {
   const permitido = ORIGENES.includes(origin) ? origin : ORIGENES[0];
   return {
     'Access-Control-Allow-Origin': permitido,
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    // Drive (/g/*) necesita los métodos y cabeceras de la subida reanudable de Google.
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, Content-Range, Range, X-Upload-Content-Type, X-Upload-Content-Length',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Expose-Headers': 'Location, Content-Range, Content-Disposition',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin'
   };
@@ -357,7 +360,11 @@ const RUTAS = {
   '/leerCronograma': leerCronograma,
   // Avisos push (worker/avisos.js): la app sincroniza sus vencimientos y activa el teléfono.
   '/avisos/sync': (datos, uid, env) => sincronizarAvisos(env, uid, datos),
-  '/push/subscribe': (datos, uid, env) => guardarSuscripcion(env, uid, datos)
+  '/push/subscribe': (datos, uid, env) => guardarSuscripcion(env, uid, datos),
+  // Drive con la sesión de BPA Plus (worker/drive.js, spec 006).
+  '/drive/conectar': (datos, uid, env) => conectar(env, uid, datos),
+  '/drive/estado': (datos, uid, env) => estado(env, uid),
+  '/drive/desconectar': (datos, uid, env) => desconectar(env, uid)
 };
 
 export default {
@@ -375,6 +382,10 @@ export default {
     });
 
     try {
+      // Paso a Google Drive: cualquier método, el cuerpo tal cual (no es JSON).
+      if (new URL(request.url).pathname.startsWith('/g/')) {
+        return await pasarAGoogle(request, env, await verificarToken(request), cabeceras);
+      }
       if (request.method !== 'POST') throw new ErrorHttp(405, 'Método no permitido.');
       const ruta = RUTAS[new URL(request.url).pathname];
       if (!ruta) throw new ErrorHttp(404, 'No existe esa función.');
@@ -388,7 +399,7 @@ export default {
       return json(await ruta(datos || {}, uid, env));
     } catch (error) {
       const status = error.status || 500; // ErrorHttp, y los de avisos.js que traen su estado
-      return json({ error: error.message || 'Error inesperado.' }, status);
+      return json(error.codigo ? { error: error.message, codigo: error.codigo } : { error: error.message || 'Error inesperado.' }, status);
     }
   }
 };

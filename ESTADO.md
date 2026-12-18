@@ -17,6 +17,17 @@ abajo habla del PIN es historia. Los códigos aceptan una sola letra inicial si 
 
 ---
 
+
+## Drive con solo la sesión de BPA Plus (2026-12-17, spec 006)
+
+En una PC o un teléfono nuevo había que escribir el correo de Google para ver los archivos: el
+permiso de Drive vivía en cada navegador y duraba una hora. Ahora el worker guarda una vez el
+permiso de la cuenta dueña (code model de GIS, Client ID de Sentinel + `GOOGLE_CLIENT_SECRET`) y
+reenvía a Google todo lo de `drive.js` por `/g/` (`worker/drive.js`). El cliente cambió en un solo
+punto, `driveFetch`; `ensureAuth` y el token en `localStorage` se fueron. Las imágenes ya no usan
+el `iframe` de `drive.google.com` (pedía la sesión de Google): se bajan por el worker. Prueba sin
+red del worker: `node worker/test-drive.mjs`.
+
 ## Verificación
 
 ```bash

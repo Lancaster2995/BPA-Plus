@@ -1459,6 +1459,7 @@ function HojaMas({ byDg, dg, r, alertas, cerrar, abrirHoja }) {
       <button onClick={() => abrirHoja("alertas", true)}><Ico n="bell" />Alertas{alertas.length > 0 && <span className="cuenta">{alertas.length}</span>}</button>
       <AvisosFila />
       <button onClick={() => { cambiarTema(); setOscuro(esOscuro()); }}><Ico n={oscuro ? "sun" : "moon"} />{oscuro ? "Tema claro" : "Tema oscuro"}</button>
+      {Cloud && <button onClick={() => { cerrar(); Lector.cargarDrive().then(() => window.BPAPLUS.drive.cuentaDrive(), (e) => UI.note(e.message || String(e))); }}><Ico n="doc" />Google Drive</button>}
       <a href={WEB_URL} target="_blank" rel="noopener noreferrer"><Ico n="dashboard" />Abrir la versión web</a>
       <button className="peligro" onClick={salir}><Ico n="sal" />Cerrar sesión</button>
     </Hoja>

@@ -140,8 +140,20 @@ su espacio, según las reglas de Firestore.
 
 ## Conectar Google Drive
 
-La app se conecta directo a tu cuenta desde el navegador — no hay servidor
-propio en el medio. **Desde el 10/11/2026 usa el Client ID de Sentinel** (conector
+**Desde el 17/12/2026 (spec 006) basta la sesión de BPA Plus.** El navegador ya no habla con
+Google: cada pedido de archivos va al worker (`<workerUrl>/g/<ruta de la API de Drive>`) con el
+token de la sesión de Firebase, y el worker lo reenvía a Google con el permiso de la cuenta dueña.
+Ese permiso se da **una sola vez**: «Mi cuenta → Google Drive → Conectar Google Drive» (o el aviso
+que sale al abrir un archivo si no está conectado). Desde ahí ningún equipo pide Google. Solo la
+cuenta de BPA Plus que conectó puede usar ese Drive.
+
+Requisitos, una vez:
+- El proyecto de Google del Client ID de Sentinel en **In production** (en *Testing* Google corta
+  el permiso a los 7 días).
+- Una clave secreta de ese Client ID como secreto del worker:
+  `cd worker && npx wrangler secret put GOOGLE_CLIENT_SECRET`.
+
+Lo de abajo es la historia previa del Client ID. **Desde el 10/11/2026 usa el Client ID de Sentinel** (conector
 universal: todas las apps comparten uno, ver `MAPA.md`). En ese Client ID hay que agregar
 `https://bpa-db.web.app` a los orígenes autorizados. **Desde el 24/11/2026 viene puesto en
 `js/drive.js` (`SENTINEL_CLIENT_ID`)**: la app ya no lo pide. Los pasos de abajo son para crear
@@ -166,10 +178,8 @@ uno, si algún día hiciera falta.
 5. Copiá el Client ID (termina en `.apps.googleusercontent.com`) y ponelo en
    `SENTINEL_CLIENT_ID` de `js/drive.js`.
 
-El token de acceso vive solo en la memoria de la pestaña — se pierde al
-cerrarla y no se guarda en ningún lado; solo el Client ID (que no es
-secreto) queda guardado en este dispositivo para no tener que pegarlo
-cada vez.
+El navegador no guarda ningún token de Google: el permiso largo vive en el KV del worker
+(`drive/conexion`) y el de una hora, en `drive/acceso`.
 
 Drive no es solo de lectura: los archivos que cargues (documentos, formatos,
 material de capacitación) también se guardan ahí, en una carpeta `BPA-Plus`
@@ -250,10 +260,9 @@ funciona igual abriendo el archivo local o servida como PWA.
 
 Los registros se almacenan en el proyecto Firebase `bpa-db`, aislados por el
 UID de la cuenta. La configuración web de Firebase es pública por diseño; la
-protección real está en Authentication y `firestore.rules`. Los archivos no
-pasan por ningún servidor nuestro: van de tu navegador a tu Drive.
+protección real está en Authentication y `firestore.rules`. Los archivos pasan
+por el worker de BPA Plus (Cloudflare) camino a tu Drive: el worker exige la sesión
+de la cuenta que conectó Drive y no guarda los archivos, solo el permiso de Google.
 
-Si activás **Google Drive**, la app habla directo con la API de Google
-desde tu navegador para leer los archivos que elijas, y carga dos librerías de
-lectura (Mammoth, SheetJS y PDF.js) desde CDN la primera vez que las necesita.
-El token de acceso vive solo en la memoria de la pestaña.
+La lectura de archivos carga Mammoth, SheetJS y PDF.js desde CDN la primera vez
+que los necesita.

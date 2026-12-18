@@ -23,17 +23,8 @@
      Drive entra primero a Sentinel («Traer de Drive»). */
   var SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
-  var state = { token: null, tokenClient: null, expiresAt: 0, email: '' };
-  /* El acceso se recuerda, como en Sentinel: el token vale la hora que dura aunque se recargue, y al
-     vencer Google lo renueva para la misma cuenta (login_hint) sin elegirla de nuevo. */
-  var CLAVE_ACCESO = 'bpa-plus-drive';
-  try {
-    var guardado = JSON.parse(localStorage.getItem(CLAVE_ACCESO)) || {};
-    state.token = guardado.token || null; state.expiresAt = guardado.expiresAt || 0; state.email = guardado.email || '';
-  } catch (e) {}
-  function recordar() {
-    try { localStorage.setItem(CLAVE_ACCESO, JSON.stringify({ token: state.token, expiresAt: state.expiresAt, email: state.email })); } catch (e) {}
-  }
+  /* Antes cada navegador guardaba acá su permiso de Google (spec 006): ya no se usa. */
+  try { localStorage.removeItem('bpa-plus-drive'); } catch (e) {}
 
   /* Una promesa por script: si varios archivos lo piden a la vez, todos esperan a que termine de
      cargar (antes el segundo seguía sin esperar y su lectura fallaba en silencio). */
@@ -51,73 +42,134 @@
      (DataBase, Cosing). */
   var CLIENT_ID = '161641607766-vv5th22dmp45t78tlo7e7drtmr85p85j.apps.googleusercontent.com';
 
-  function isConnected() { return !!state.token && Date.now() < state.expiresAt; }
-
-  /* El navegador solo deja abrir la ventana de Google justo después de un clic. Si el token
-     venció a mitad de un flujo (p. ej. al volver del selector de archivos, que gasta el clic),
-     se pide un clic propio en vez de dejar que la ventana se bloquee. Un solo pedido a la vez. */
-  function ensureAuth() {
-    if (isConnected()) return Promise.resolve(state.token);
-    if (state.pending) return state.pending;
-    state.pending = loadScript(GIS_SRC).then(function () {
-      return new Promise(function (resolve, reject) {
-        try {
-          var popupTimer, abandono;
-          /* A los 3 s sin respuesta solo se avisa: la ventana puede estar abierta con el inicio
-             de sesión o la verificación en dos pasos, que tardan más. Si de verdad se bloqueó
-             en silencio, el flujo se corta a los 3 min. */
-          var pedir = function () {
-            popupTimer = setTimeout(function () {
-              if (document.hasFocus()) UI.note('Si no ves la ventana de Google, permite las ventanas emergentes de este sitio.');
-            }, 3000);
-            abandono = setTimeout(function () { reject(new Error('No se completó la autorización de Google.')); }, 180000);
-            client.requestAccessToken({ prompt: '' });
-          };
-          var client = google.accounts.oauth2.initTokenClient({
-            client_id: CLIENT_ID, scope: SCOPE, login_hint: state.email || undefined,
-            callback: function (resp) {
-              clearTimeout(popupTimer); clearTimeout(abandono);
-              if (resp.error) { reject(new Error(resp.error)); return; }
-              state.token = resp.access_token;
-              state.expiresAt = Date.now() + ((Number(resp.expires_in) || 3360) - 60) * 1000;
-              recordar();
-              if (!state.email) fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)', { headers: { Authorization: 'Bearer ' + state.token } })
-                .then(function (r) { return r.json(); })
-                .then(function (a) { state.email = (a.user && a.user.emailAddress) || ''; recordar(); })
-                .catch(function () {});
-              resolve(state.token);
-            },
-            error_callback: function (error) {
-              clearTimeout(popupTimer); clearTimeout(abandono);
-              reject(new Error(error && error.type === 'popup_failed_to_open'
-                ? 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.'
-                : 'No se completó la autorización de Google.'));
-            }
-          });
-          var ua = navigator.userActivation;
-          if (!ua || ua.isActive) { pedir(); return; }
-          var ok = false;
-          var m = UI.dialog({
-            title: 'Google Drive',
-            body: '<p class="dialog-note">La sesión de Google venció. Confirmá tu cuenta para continuar.</p>',
-            footer: '<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-google>Continuar con Google</button>',
-            onMount: function (root) { root.querySelector('[data-google]').onclick = function () { ok = true; m.close(); pedir(); }; },
-            onClose: function () { if (!ok) reject(new Error('Conexión con Google Drive cancelada.')); }
-          });
-        } catch (e) { reject(e); }
+  /* Todo pedido a Drive pasa por el worker (spec 006): misma ruta de Google bajo <workerUrl>/g/,
+     con la sesión de BPA Plus en vez de un token de Google. El worker pone el permiso de la cuenta
+     dueña, que se conecta una sola vez (conectarDrive). Así ningún equipo pide Google. */
+  var GOOGLE = 'https://www.googleapis.com/';
+  function base() {
+    var b = global.BPAPLUS_CONFIG && global.BPAPLUS_CONFIG.workerUrl;
+    if (!b) throw new Error('Falta configurar workerUrl en js/config.js.');
+    return b.replace(/\/+$/, '');
+  }
+  /* Expuesta en BPAPLUS.drive para que la regresión la reemplace (allí no hay Firebase). */
+  function sesion() {
+    var cloud = global.BPAPLUS.cloud;
+    if (!cloud) return Promise.reject(new Error('Inicia sesión en BPA Plus para usar los archivos.'));
+    return cloud.idToken();
+  }
+  function driveFetch(url, opts, reintento) {
+    return Promise.resolve().then(function () {
+      if (!navigator.onLine) throw new Error('Sin conexión.');
+      var destino = url.indexOf(GOOGLE) === 0 ? base() + '/g/' + url.slice(GOOGLE.length) : url;
+      return global.BPAPLUS.drive.sesion().then(function (token) {
+        var o = Object.assign({}, opts || {});
+        o.headers = Object.assign({}, o.headers || {}, { Authorization: 'Bearer ' + token });
+        return fetch(destino, o).catch(function () { throw new Error(navigator.onLine ? 'No se pudo llegar al servidor de BPA Plus.' : 'Sin conexión.'); });
       });
-    }).finally(function () { state.pending = null; });
-    return state.pending;
+    }).then(function (r) {
+      if (r.status !== 409 && r.status !== 401 && r.status !== 403) return r;
+      return (r.clone ? r.clone().json() : Promise.reject()).catch(function () { return {}; }).then(function (b) {
+        if (r.status === 409 && b.codigo === 'drive-desconectado') {
+          if (reintento) throw new Error('Drive no está conectado.');
+          return pedirConexion().then(function () { return driveFetch(url, opts, true); });
+        }
+        if (typeof b.error === 'string') throw new Error(b.error);   // del worker; los de Google siguen su camino
+        return r;
+      });
+    });
+  }
+
+  /* ------------------------------ Conexión de la cuenta dueña ------------------------------ */
+  function conectarDrive() {
+    return loadScript(GIS_SRC).then(function () {
+      return new Promise(function (resolve, reject) {
+        var client = google.accounts.oauth2.initCodeClient({
+          client_id: CLIENT_ID, scope: SCOPE, ux_mode: 'popup', prompt: 'consent',
+          callback: function (resp) {
+            if (resp.error || !resp.code) { reject(new Error('No se completó la autorización de Google.')); return; }
+            global.BPAPLUS.cloud.callFn('drive/conectar', { code: resp.code }).then(resolve, reject);
+          },
+          error_callback: function (error) {
+            reject(new Error(error && error.type === 'popup_failed_to_open'
+              ? 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.'
+              : 'No se completó la autorización de Google.'));
+          }
+        });
+        client.requestCode();
+      });
+    }).then(function (r) { UI.note('Google Drive conectado' + (r && r.email ? ': ' + r.email : '') + '.'); return r; });
+  }
+  function estadoDrive() { return global.BPAPLUS.cloud.callFn('drive/estado', {}); }
+  function desconectarDrive() { return global.BPAPLUS.cloud.callFn('drive/desconectar', {}); }
+
+  /* «Google Drive» del menú de cuenta (web y móvil): qué cuenta está conectada, conectar o
+     desconectar. El estado se pide al abrir: no hay nada guardado en el navegador. */
+  function cuentaDrive() {
+    var m = UI.dialog({
+      title: 'Google Drive',
+      body: '<p class="dialog-note" data-drive-txt>Consultando…</p>',
+      footer: '<button class="btn btn-ghost" data-close>Cerrar</button><button class="btn btn-primary" data-drive-acc hidden></button>',
+      onMount: function (root) {
+        var txt = root.querySelector('[data-drive-txt]'), btn = root.querySelector('[data-drive-acc]');
+        function pintar(e) {
+          btn.disabled = false; btn.hidden = false;
+          if (e.conectado) {
+            txt.textContent = 'Conectado con ' + (e.email || 'la cuenta de Google') + '. Los archivos se abren en cualquier equipo con tu sesión de BPA Plus.';
+            btn.textContent = 'Desconectar'; btn.className = 'btn btn-danger';
+            btn.onclick = function () {
+              btn.disabled = true;
+              desconectarDrive().then(pintar, fallo);
+            };
+          } else {
+            txt.textContent = e.otraCuenta ? 'Drive está conectado por otra cuenta de BPA Plus.' : 'Drive no está conectado. Conéctalo una vez con la cuenta de Google donde están los archivos.';
+            btn.textContent = 'Conectar Google Drive'; btn.className = 'btn btn-primary';
+            btn.hidden = !!e.otraCuenta;
+            btn.onclick = function () {
+              btn.disabled = true; btn.textContent = 'Conectando…';
+              conectarDrive().then(function () { return estadoDrive(); }).then(pintar, fallo);
+            };
+          }
+        }
+        function fallo(e) { btn.disabled = false; txt.textContent = (e && e.message) || String(e); estadoDrive().then(pintar, function () {}); }
+        estadoDrive().then(pintar, function (e) { txt.textContent = (e && e.message) || String(e); });
+      }
+    });
+    return m;
+  }
+
+  /* Un solo aviso aunque fallen varios pedidos a la vez (p. ej. un ZIP o un escaneo). El clic del
+     botón es el que abre la ventana de Google: el navegador no la deja abrir sin un clic. */
+  var esperandoConexion = null;
+  function pedirConexion() {
+    if (esperandoConexion) return esperandoConexion;
+    esperandoConexion = new Promise(function (resolve, reject) {
+      var listo = false;
+      var m = UI.dialog({
+        title: 'Google Drive',
+        body: '<p class="dialog-note">Drive no está conectado. Conecta una vez la cuenta de Google donde están los archivos de BPA Plus; después ningún equipo te lo volverá a pedir.</p><p class="dialog-note" data-drive-error hidden></p>',
+        footer: '<button class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" data-google>Conectar Google Drive</button>',
+        onMount: function (root) {
+          var btn = root.querySelector('[data-google]'), err = root.querySelector('[data-drive-error]');
+          btn.onclick = function () {
+            btn.disabled = true; btn.textContent = 'Conectando…'; err.hidden = true;
+            conectarDrive().then(function () { listo = true; m.close(); resolve(); }, function (e) {
+              btn.disabled = false; btn.textContent = 'Conectar Google Drive';
+              err.textContent = e.message || String(e); err.hidden = false;
+            });
+          };
+        },
+        onClose: function () { if (!listo) reject(new Error('Drive no está conectado.')); }
+      });
+    });
+    esperandoConexion.then(function () { esperandoConexion = null; }, function () { esperandoConexion = null; });
+    return esperandoConexion;
   }
 
   function api(path, params) {
     var url = 'https://www.googleapis.com/drive/v3/' + path + (params ? '?' + params : '');
-    return ensureAuth().then(function (token) {
-      return fetch(url, { headers: { Authorization: 'Bearer ' + token } }).then(function (r) {
-        if (r.status === 401) { state.token = null; recordar(); }   // revocado: el próximo intento lo pide
-        if (!r.ok) return r.text().then(function (t) { throw new Error('Drive API ' + r.status + ': ' + t.slice(0, 200)); });
-        return r;
-      });
+    return driveFetch(url).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error('Drive API ' + r.status + ': ' + t.slice(0, 200)); });
+      return r;
     });
   }
 
@@ -175,10 +227,12 @@
   }
 
   function downloadBinary(fileId) {
-    return ensureAuth().then(function (token) {
-      return fetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media', { headers: { Authorization: 'Bearer ' + token } })
-        .then(function (r) { if (!r.ok) throw new Error('No se pudo descargar el archivo'); return r.arrayBuffer(); });
-    });
+    return driveFetch('https://www.googleapis.com/drive/v3/files/' + fileId + '?alt=media')
+      .then(function (r) {
+        if (r.status === 404) throw new Error('El archivo ya no está en Drive.');
+        if (!r.ok) throw new Error('No se pudo descargar el archivo');
+        return r.arrayBuffer();
+      });
   }
 
   function extractIdFromUrl(s) {
@@ -308,10 +362,8 @@
     if (file.localFile || !/google-apps\.(spreadsheet|document)/.test(file.mimeType || '')) return binary(file);
     var hoja = /spreadsheet/.test(file.mimeType);
     var mime = hoja ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-    return ensureAuth().then(function (token) {
-      return fetch('https://www.googleapis.com/drive/v3/files/' + file.id + '/export?mimeType=' + encodeURIComponent(mime), { headers: { Authorization: 'Bearer ' + token } })
-        .then(function (r) { if (!r.ok) throw new Error('No se pudo exportar el archivo de Google'); return r.arrayBuffer(); });
-    });
+    return driveFetch('https://www.googleapis.com/drive/v3/files/' + file.id + '/export?mimeType=' + encodeURIComponent(mime))
+      .then(function (r) { if (!r.ok) throw new Error('No se pudo exportar el archivo de Google'); return r.arrayBuffer(); });
   }
   /* Devuelve { rows, texto, pdf?, imagen? }: rows para el lector local, el resto para Claude. */
   function leerArchivoCronograma(file) {
@@ -640,16 +692,14 @@
       .then(function (data) {
         var hit = (data.files || [])[0];
         if (hit) return hit.id;
-        return ensureAuth().then(function (token) {
-          return fetch('https://www.googleapis.com/drive/v3/files', {
-            method: 'POST',
-            headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8' },
-            body: JSON.stringify({ name: APP_FOLDER, mimeType: FOLDER_TYPE })
-          }).then(function (res) {
-            if (!res.ok) throw new Error('No se pudo crear la carpeta ' + APP_FOLDER + ' en Drive');
-            return res.json();
-          }).then(function (f) { return f.id; });
-        });
+        return driveFetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+          body: JSON.stringify({ name: APP_FOLDER, mimeType: FOLDER_TYPE })
+        }).then(function (res) {
+          if (!res.ok) throw new Error('No se pudo crear la carpeta ' + APP_FOLDER + ' en Drive');
+          return res.json();
+        }).then(function (f) { return f.id; });
       }).then(function (id) { folderId = id; return id; });
   }
 
@@ -677,22 +727,20 @@
     var contentType = mimeFromFile(file) || 'application/octet-stream';
     return driveRequest(function () {
       return appFolder().then(function (parent) {
-        return ensureAuth().then(function (token) {
-          return driveRequest(function () { return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
-            method: 'POST',
-            headers: {
-              Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8',
-              'X-Upload-Content-Type': contentType, 'X-Upload-Content-Length': file.size
-            },
-            body: JSON.stringify({ name: name, mimeType: contentType, parents: [parent] })
-          }); }, 'No se pudo iniciar la subida');
-        });
+        return driveRequest(function () { return driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json; charset=UTF-8',
+            'X-Upload-Content-Type': contentType, 'X-Upload-Content-Length': file.size
+          },
+          body: JSON.stringify({ name: name, mimeType: contentType, parents: [parent] })
+        }); }, 'No se pudo iniciar la subida');
       }).then(function (res) {
         var session = res.headers.get('Location');
         if (!session) throw new Error('Drive no devolvió la sesión de subida');
         var headers = { 'Content-Type': contentType };
         if (file.size) headers['Content-Range'] = 'bytes 0-' + (file.size - 1) + '/' + file.size;
-        return fetch(session, { method: 'PUT', headers: headers, body: file });
+        return driveFetch(session, { method: 'PUT', headers: headers, body: file });   // el worker reescribió la sesión a /g/
       });
     }, 'No se pudo subir el archivo', true).then(function (res) { return res.json(); }).then(function (f) {
       return {
@@ -748,9 +796,9 @@
   /* Papelera de Drive, no borrado: se recupera durante 30 días. Solo archivos que subió BPA Plus
      (`uploadedAt`); un archivo vinculado del cliente no se toca. Sin sesión de Google no la pide. */
   function papelera(meta) {
-    if (!meta.driveId || !meta.uploadedAt || !isConnected()) return Promise.resolve();
-    return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(meta.driveId), {
-      method: 'PATCH', headers: { Authorization: 'Bearer ' + state.token, 'Content-Type': 'application/json' },
+    if (!meta.driveId || !meta.uploadedAt) return Promise.resolve();
+    return driveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(meta.driveId), {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ trashed: true })
     }).catch(function () {});
   }
@@ -781,18 +829,16 @@
     var r = { doc: out, renombrados: 0, fallidos: 0, error: '' };
     if (!cambios.length) return Promise.resolve(r);
     function fallo(c, err) { c.g.name = c.antes; r.fallidos++; r.error = err && err.message || String(err); }
-    return ensureAuth().then(function (token) {
-      return cambios.reduce(function (p, c) {
-        return p.then(function () {
-          return driveRequest(function () {
-            return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(c.g.driveId) + '?fields=id', {
-              method: 'PATCH', body: JSON.stringify({ name: c.g.name }),
-              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8' }
-            });
-          }, 'No se pudo renombrar ' + c.antes).then(function () { r.renombrados++; }, function (err) { fallo(c, err); });
-        });
-      }, Promise.resolve());
-    }, function (err) { cambios.forEach(function (c) { fallo(c, err); }); }).then(function () { return r; });
+    return cambios.reduce(function (p, c) {
+      return p.then(function () {
+        return driveRequest(function () {
+          return driveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(c.g.driveId) + '?fields=id', {
+            method: 'PATCH', body: JSON.stringify({ name: c.g.name }),
+            headers: { 'Content-Type': 'application/json; charset=UTF-8' }
+          });
+        }, 'No se pudo renombrar ' + c.antes).then(function () { r.renombrados++; }, function (err) { fallo(c, err); });
+      });
+    }, Promise.resolve()).then(function () { return r; });
   }
   function sinArchivo(doc, index) {
     var resto = archivos(doc).filter(function (_, i) { return i !== index; });
@@ -1189,13 +1235,11 @@
     });
   }
 
-  /* ZIP de archivos guardados (`entradas` = [{ path, meta }]). La autorización va primero y una
-     sola vez: con las descargas en paralelo cada una abriría su propia ventana de Google.
-     Un archivo que ya no está en Drive no frena a los demás; se devuelve cuántos faltaron.
+  /* ZIP de archivos guardados (`entradas` = [{ path, meta }]). Un archivo que ya no está en Drive no frena a los demás; se devuelve cuántos faltaron.
      ponytail: todo se arma en memoria; con expedientes de cientos de MB, pasar a un ZIP por streaming. */
   function descargarZip(entradas, nombre) {
     var faltan = 0;
-    return ensureAuth().then(function () { return loadScript(JSZIP_SRC); }).then(function () {
+    return loadScript(JSZIP_SRC).then(function () {
       var zip = new JSZip();
       return Promise.all(entradas.map(function (e) {
         return downloadBinary(e.meta.driveId).then(function (buf) { zip.file(e.path, buf); }, function () { faltan++; });
@@ -1228,35 +1272,49 @@
       return F && F.detectarRequeridos ? F.detectarRequeridos(read, 'capacitaciones') : [];
     });
   }
-  /* .docx y .pdf se leen en el lector (js/lector.js, spec 005); el resto, en la vista de Drive. */
+  /* .docx, .pdf, .xlsx y .pptx se leen en el lector (js/lector.js, spec 005). Las imágenes se traen
+     por el worker y se muestran acá; el resto se descarga. Ya no se usa la vista de drive.google.com:
+     pedía la sesión de Google del navegador (spec 006). */
+  var IMAGEN = /\.(jpe?g|png|gif|webp|bmp|svg)$/i;
   function previewStored(meta, opts) {
     if (!meta || !meta.driveId) return Promise.reject(new Error('El archivo no está disponible.'));
     var L = global.BPAPLUS.lector;
     if (L && L.soporta(meta)) return L.abrir(meta, opts);
     var name = meta.name || meta.originalName || 'Documento';
+    var esImagen = IMAGEN.test(name) || /^image\//.test(meta.contentType || '');
+    var url = '';
     var m = UI.dialog({
       title: name,
       wide: true,
-      body: '<iframe class="file-preview" title="Vista previa de ' + UI.esc(name) + '" src="https://drive.google.com/file/d/' + encodeURIComponent(meta.driveId) + '/preview" allow="autoplay"></iframe>',
+      body: esImagen
+        ? '<div class="file-preview file-preview-img"><p class="dialog-note" data-preview-estado>Cargando…</p><img alt="' + UI.esc(name) + '" hidden></div>'
+        : '<div class="file-preview file-preview-img"><p class="dialog-note">Este tipo de archivo no tiene vista previa. Descárgalo para abrirlo.</p></div>',
       footer: '<button class="btn btn-ghost" data-close>Cerrar</button><button class="btn btn-primary" data-preview-download>Descargar</button>',
       onMount: function (root) {
         root.querySelector('[data-preview-download]').onclick = function () {
           downloadStored(meta).catch(function (error) { UI.note(error.message || error); });
         };
-      }
+        if (!esImagen) return;
+        global.BPAPLUS.drive.downloadBinary(meta.driveId).then(function (buf) {
+          url = URL.createObjectURL(new Blob([buf], { type: meta.contentType || '' }));
+          var img = root.querySelector('img');
+          img.src = url; img.hidden = false;
+          root.querySelector('[data-preview-estado]').remove();
+        }, function (error) {
+          root.querySelector('[data-preview-estado]').textContent = error.message || String(error);
+        });
+      },
+      onClose: function () { if (url) URL.revokeObjectURL(url); }
     });
     m.el.classList.add('file-preview-dialog');
     return Promise.resolve(m);
   }
   function deleteStored(meta) {
     if (!meta || !meta.driveId) return Promise.resolve();
-    return ensureAuth().then(function (token) {
-      return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(meta.driveId), {
-        method: 'DELETE', headers: { Authorization: 'Bearer ' + token }
-      }).then(function (r) {
+    return driveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(meta.driveId), { method: 'DELETE' })
+      .then(function (r) {
         if (!r.ok && r.status !== 404) throw new Error('No se pudo eliminar el archivo de Google Drive (' + r.status + ').');
       });
-    });
   }
   /* `opts.agregar` (documentos de inspección, adjuntos): suma archivos sin reemplazar el
      vigente y sin preguntar uso ni versión. */
@@ -1298,7 +1356,7 @@
   }
 
   function withAuth(run) {
-    ensureAuth().then(run).catch(function (e) {
+    Promise.resolve().then(run).catch(function (e) {
       UI.note('Google Drive: ' + (e && e.message || 'no se pudo conectar'));
     });
   }
@@ -1857,6 +1915,7 @@
     exportarFormato: exportarFormato, camposRequeridos: camposRequeridos, programaAnual: programaAnual, llenarPrograma: llenarPrograma,
     deleteStored: deleteStored, filePanel: filePanel,
     downloadBinary: downloadBinary, loadScript: loadScript, pdfDoc: pdfDoc, MAMMOTH_SRC: MAMMOTH_SRC, XLSX_SRC: XLSX_SRC, JSZIP_SRC: JSZIP_SRC,
-    linkPanel: linkPanel, carpetasSentinel: carpetasSentinel
+    linkPanel: linkPanel, carpetasSentinel: carpetasSentinel,
+    conectarDrive: conectarDrive, estadoDrive: estadoDrive, desconectarDrive: desconectarDrive, cuentaDrive: cuentaDrive, sesion: sesion
   };
 })(window);

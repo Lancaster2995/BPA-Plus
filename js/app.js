@@ -200,6 +200,7 @@
     if (A && A.soportado && A.soportado()) opts.push({ label: 'Activar avisos en este equipo', icon: 'bell', onClick: function () {
       A.activar().then(function () { UI.note('Avisos activados en este equipo'); }, function (e) { UI.note('No se pudieron activar: ' + (e && e.message || e)); });
     } });
+    if (global.BPAPLUS.drive && global.BPAPLUS.cloud) opts.push({ label: 'Google Drive', icon: 'doc', onClick: function () { global.BPAPLUS.drive.cuentaDrive(); } });
     if (opts.length) opts.push({ sep: true });
     opts.push({ label: 'Cerrar sesión', icon: 'sal', danger: true, onClick: logout });
     return opts;
